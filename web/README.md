@@ -27,6 +27,7 @@ Or run `docker compose up --build`. Use http://localhost:8080.
 Run the browser suite from the repository root with Chrome installed.
 
     npm install --prefix .plumb --ignore-scripts playwright-core@1.66.1
+    npm install --prefix .plumb/a11y --ignore-scripts axe-core@4.14.1
     node scripts/browser.mjs
 
 The tests serve local files through intercepted requests. No jobs or provider calls leave the browser.

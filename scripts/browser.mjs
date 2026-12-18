@@ -1,4 +1,5 @@
 // Run with the installed Chrome. All API and provider traffic stays mocked.
+import axe from "../.plumb/a11y/node_modules/axe-core/axe.js";
 import { chromium } from "../.plumb/node_modules/playwright-core/index.mjs";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -81,6 +82,26 @@ try {
     };
     return route.fulfill({ path: "web" + file, contentType: mime[file.split(".").at(-1)] });
   });
+  for (const colorScheme of ["light", "dark"]) {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    for (const [path, selector] of [
+      ["", ".example-row button"],
+      ["report.html?r=shivemn__Plumb", ".explorer"],
+      ["privacy.html", "main"],
+    ]) {
+      await page.goto("http://localhost:8080/" + path);
+      await page.locator(selector).first().waitFor();
+      await page.evaluate(axe.source);
+      const issues = await page.evaluate(async () => {
+        const audit = await window.axe.run({
+          runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+        });
+        return audit.violations.map(v => [v.id, v.nodes.map(n => [n.target, n.failureSummary])]);
+      });
+      assert.deepEqual(issues, [], colorScheme + " /" + path + " " + JSON.stringify(issues));
+    }
+  }
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.goto("http://localhost:8080/");
   await page.locator(".example-row button").first().click();
   await page.locator(".explorer").waitFor();

@@ -12,6 +12,7 @@ jobs:
         with:
           node-version: 24
       - run: npm install --prefix .plumb --ignore-scripts playwright-core@1.66.1
+      - run: npm install --prefix .plumb/a11y --ignore-scripts axe-core@4.14.1
       - run: node scripts/browser.mjs
       - uses: astral-sh/setup-uv@v10.3.3
       - name: Verify gallery metadata and source references

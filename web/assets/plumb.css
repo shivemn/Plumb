@@ -9,7 +9,7 @@
   --surface-sunk: #0e1714;
   --text: #e8efeb;
   --muted: #a0afa9;
-  --faint: #6f817a;
+  --faint: #99ada5;
   --line: #2b3c36;
   --line-strong: #465a53;
   --brass: #d6aa36;
@@ -46,11 +46,11 @@
     --surface-sunk: #e9eeea;
     --text: #1d2925;
     --muted: #53645d;
-    --faint: #718078;
+    --faint: #506159;
     --line: #d4ddd7;
     --line-strong: #aab9b0;
-    --brass: #997208;
-    --brass-bright: #ad820c;
+    --brass: #805c05;
+    --brass-bright: #825f09;
     --brass-soft: rgba(153, 114, 8, 0.1);
     --success: #3f7650;
     --shadow: 0 24px 80px rgba(44, 61, 52, 0.12);
@@ -59,7 +59,7 @@
     --warn: #a4532f;
     --block: #c9d3cd;
     --warm: #e3cf8f;
-    --hot: #997208;
+    --hot: #805c05;
     --btn-shadow: inset 0 1px rgba(255, 255, 255, 0.9), 0 1px 2px rgba(44, 61, 52, 0.08);
     --btn-press: inset 0 1px 3px rgba(44, 61, 52, 0.18);
     color-scheme: light;
@@ -72,11 +72,11 @@
   --surface-sunk: #e9eeea;
   --text: #1d2925;
   --muted: #53645d;
-  --faint: #718078;
+  --faint: #506159;
   --line: #d4ddd7;
   --line-strong: #aab9b0;
-  --brass: #997208;
-  --brass-bright: #ad820c;
+  --brass: #805c05;
+  --brass-bright: #825f09;
   --brass-soft: rgba(153, 114, 8, 0.1);
   --success: #3f7650;
   --shadow: 0 24px 80px rgba(44, 61, 52, 0.12);
@@ -85,7 +85,7 @@
   --warn: #a4532f;
   --block: #c9d3cd;
   --warm: #e3cf8f;
-  --hot: #997208;
+  --hot: #805c05;
   --btn-shadow: inset 0 1px rgba(255, 255, 255, 0.9), 0 1px 2px rgba(44, 61, 52, 0.08);
   --btn-press: inset 0 1px 3px rgba(44, 61, 52, 0.18);
   color-scheme: light;

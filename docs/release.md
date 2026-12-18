@@ -15,6 +15,7 @@ git diff --exit-code ../schema
 uv run python ../eval/run.py
 cd ..
 npm install --prefix .plumb --ignore-scripts playwright-core@1.66.1
+npm install --prefix .plumb/a11y --ignore-scripts axe-core@4.14.1
 node scripts/browser.mjs
 docker compose build api
 docker compose up -d --wait --wait-timeout 120
@@ -23,6 +24,8 @@ docker compose down
 ```
 
 The browser suite simulates provider errors and uses the seven examples.
+It checks the homepage, a report and privacy page with axe in both themes.
+These automated checks cover a subset of WCAG and complement user testing.
 The live suite checks the running API and worker through real HTTP. It
 submits [MarkupSafe 3.0.2](https://github.com/pallets/markupsafe/blob/28ace20b140d15c083e1cbc163ee6b7778ba098c/src/markupsafe/__init__.py)
 and checks the kind, absence of HTTP routes, four named exports, their
