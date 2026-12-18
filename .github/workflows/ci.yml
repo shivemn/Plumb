@@ -31,6 +31,9 @@ jobs:
     uses: ./.github/workflows/check-site.yml
 
   image:
+    strategy:
+      matrix:
+        storage: [sqlite, postgres]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -38,12 +41,24 @@ jobs:
         with:
           node-version: 24
       - run: npm install --prefix .plumb --ignore-scripts playwright-core@1.66.1
+      - name: Use a private local database
+        if: matrix.storage == 'postgres'
+        run: |
+          echo "COMPOSE_FILE=compose.yaml:compose.postgres.yaml" >> "$GITHUB_ENV"
+          echo "PLUMB_DB_PASSWORD=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - name: Start both services and wait for readiness
         run: |
           docker compose build api
           docker compose up -d --wait --wait-timeout 120
       - name: Submit a public commit through Chrome and check both exports
         run: node scripts/live.mjs
+      - name: Reopen the same snapshot after replacing all containers
+        if: matrix.storage == 'postgres'
+        run: |
+          curl -fsS localhost:8000/api/health | grep -q postgresql
+          docker compose down
+          docker compose up -d --wait --wait-timeout 120
+          node scripts/live.mjs --restore
       - if: failure()
         run: docker compose logs --tail 80
       - if: always()

@@ -10,6 +10,7 @@ This single-host queue relies on SQLite WAL mode and rowid for tie-breaking.
 
 from __future__ import annotations
 
+import os
 import sqlite3
 import threading
 import time
@@ -20,6 +21,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from pathlib import Path
+from typing import Any
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS jobs (
@@ -85,7 +87,7 @@ def _time(value: str | None) -> datetime | None:
     return datetime.fromisoformat(value) if value else None
 
 
-def _job(row: sqlite3.Row) -> Job:
+def _job(row: dict[str, Any]) -> Job:
     return Job(
         id=row["id"],
         repo=row["repo"],
@@ -103,17 +105,30 @@ def _job(row: sqlite3.Row) -> Job:
     )
 
 
-class _Rows:
+class Rows:
     """Rows read while holding the lock, so no cursor is shared between threads."""
 
-    def __init__(self, rows: list[sqlite3.Row]) -> None:
+    def __init__(self, rows: list[dict[str, Any]]) -> None:
         self.rows = rows
 
-    def fetchone(self) -> sqlite3.Row | None:
+    def fetchone(self) -> dict[str, Any] | None:
         return self.rows[0] if self.rows else None
 
 
+def open_store(path: Path | str) -> JobStore:
+    """Keep the connection string in the process environment, never in argv."""
+    url = os.environ.get("PLUMB_POSTGRES_URL")
+    if url:
+        from plumb.server.postgres import PostgresStore
+
+        return PostgresStore(url)
+    return JobStore(path)
+
+
 class JobStore:
+    backend = "sqlite"
+    _claim_lock = ""
+
     def __init__(self, path: Path | str) -> None:
         if isinstance(path, Path):
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -151,9 +166,9 @@ class JobStore:
             if column not in have:
                 self._db.execute(f"ALTER TABLE jobs ADD COLUMN {column} TEXT")
 
-    def _run(self, sql: str, args: tuple[object, ...] = ()) -> _Rows:
+    def _run(self, sql: str, args: tuple[object, ...] = ()) -> Rows:
         with self._lock:
-            return _Rows(self._db.execute(sql, args).fetchall())
+            return Rows([dict(row) for row in self._db.execute(sql, args)])
 
     @contextmanager
     def admission(self) -> Generator[None]:
@@ -171,11 +186,11 @@ class JobStore:
         if job.status != Status.QUEUED:
             return None
         row = self._run(
-            "SELECT COUNT(*) FROM jobs WHERE status='queued' AND (created_at,rowid) <= "
+            "SELECT COUNT(*) AS n FROM jobs WHERE status='queued' AND (created_at,rowid) <= "
             "(SELECT created_at,rowid FROM jobs WHERE id=?)",
             (job.id,),
         ).fetchone()
-        return int(row[0]) if row else None
+        return int(row["n"]) if row else None
 
     def add(
         self,
@@ -243,7 +258,7 @@ class JobStore:
         row = self._run(
             "UPDATE jobs SET status = ?, started_at = ?, stage=NULL WHERE id = ("
             "  SELECT id FROM jobs WHERE status = ? OR (status = ? AND started_at < ?)"
-            "  ORDER BY created_at,rowid LIMIT 1"
+            f"  ORDER BY created_at,rowid LIMIT 1{self._claim_lock}"
             ") RETURNING *",
             (
                 Status.RUNNING.value,
@@ -269,7 +284,8 @@ class JobStore:
         stamp = attempt.isoformat() if attempt else None
         self._run(
             "UPDATE jobs SET status = ?, finished_at = ?, commit_sha = ?, facts = ?, report = ?, "
-            "views = ?, note = ?, stage = NULL WHERE id = ? AND (? IS NULL OR started_at=?)",
+            "views = ?, note = ?, stage = NULL WHERE id = ? "
+            "AND (CAST(? AS TEXT) IS NULL OR started_at=?)",
             (
                 Status.DONE.value,
                 _now().isoformat(),
@@ -314,17 +330,17 @@ class JobStore:
     def reports_written_since(self, since: datetime) -> int:
         """Reports the server's own model wrote, for its daily cap."""
         row = self._run(
-            "SELECT COUNT(*) FROM jobs WHERE report IS NOT NULL AND finished_at >= ?",
+            "SELECT COUNT(*) AS n FROM jobs WHERE report IS NOT NULL AND finished_at >= ?",
             (since.isoformat(),),
         ).fetchone()
-        return int(row[0]) if row is not None else 0
+        return int(row["n"]) if row is not None else 0
 
     def requests_from(self, client: str, since: datetime) -> int:
         row = self._run(
-            "SELECT COUNT(*) FROM jobs WHERE client = ? AND created_at >= ?",
+            "SELECT COUNT(*) AS n FROM jobs WHERE client = ? AND created_at >= ?",
             (client, since.isoformat()),
         ).fetchone()
-        return int(row[0]) if row is not None else 0
+        return int(row["n"]) if row is not None else 0
 
     def latest_report(self, repo: str, commit: str) -> Job | None:
         """A finished job with a written report for this repo at this commit."""
@@ -343,9 +359,9 @@ class JobStore:
 
     def waiting(self) -> int:
         row = self._run(
-            "SELECT COUNT(*) FROM jobs WHERE status = ?", (Status.QUEUED.value,)
+            "SELECT COUNT(*) AS n FROM jobs WHERE status = ?", (Status.QUEUED.value,)
         ).fetchone()
-        return int(row[0]) if row is not None else 0
+        return int(row["n"]) if row is not None else 0
 
     def prune(self, days: int) -> None:
         """Opt-in retention. Preserve the rolling 24-hour quota and all active work."""

@@ -2,6 +2,7 @@
 // already analysed open at once. The layout follows the Figma design; every
 // number, sentence and step on the page comes from a real report or a real
 // job on the server.
+import { library } from "./library.js";
 import { repository, jobLink } from "./repo.js";
 import { getHealth, startJob } from "./api.js";
 import { getJSON, githubFile, h, plumbMark, plural, reducedMotion, shell, svg } from "./common.js";
@@ -19,6 +20,7 @@ const STEPS = ["Reading repository structure", "Tracing imports and routes", "Ma
 async function start() {
   const page = h("main", {id:"top"}, hero());
   root.replaceChildren(shell(page));
+  const saved = library();
   if (API) getHealth().catch(() => {});
   const want = new URLSearchParams(location.search).get("repo");
   if (want) {
@@ -33,7 +35,7 @@ async function start() {
   const row = document.querySelector(".example-row");
   if(row && reports.length) row.replaceChildren("Examples", ...reports.slice(0,3).map(example));
   featured = await pickFeatured();
-  page.append(preview(),how());
+  page.append(await saved, preview(),how());
   if(reports.length) page.append(recent());
   revealOnScroll();
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();

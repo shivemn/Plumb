@@ -697,3 +697,9 @@ main.job { max-width: 620px; padding-top: 28px; }
   .canvas {zoom:.7}
   .src .pop {display:none!important}
 }
+
+.library { padding-block: 2rem; scroll-margin-top: 5rem; }
+.saved-row, .save-report { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.saved-row { padding: 1rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.saved-row a { flex: 1 1 18rem; }
+.save-report .note:empty { display: none; }

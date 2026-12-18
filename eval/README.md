@@ -24,6 +24,13 @@ complement the manual counts. Missing repositories, keys, modules and
 changed method/path sets cause a failing exit status. Use new, unseen
 repositories to estimate generalization.
 
+## Launch checks
+
+The [source-based evaluation](results/launch.md) records first-pass results and retests
+on two additional sets. Run `uv run python ../eval/launch.py` and
+`uv run python ../eval/launch.py --confirmation` from core. Run the local
+load check only on a separate, empty Compose project with its model disabled.
+
 ## Running it
 
     cd core

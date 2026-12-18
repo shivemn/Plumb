@@ -291,6 +291,7 @@ DEPENDENCIES: dict[str, tuple[Role, str]] = {
     "com.h2database:h2": (Role.STORE, "H2"),
     "org.hsqldb:hsqldb": (Role.STORE, "HSQLDB"),
     "org.xerial:sqlite-jdbc": (Role.STORE, "SQLite"),
+    "sqlite3": (Role.STORE, "SQLite"),
     "better-sqlite3": (Role.STORE, "SQLite"),
     "aiosqlite": (Role.STORE, "SQLite"),
     "pymongo": (Role.STORE, "MongoDB"),

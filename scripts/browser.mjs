@@ -110,6 +110,18 @@ try {
     await page.setViewportSize({ width: 1280, height: 1080 });
     await page.screenshot({ path: ".plumb/desktop.png" });
   }
+  await page.getByRole("button", { name: "Save on device" }).click();
+  await page.getByText("View saved reports").click();
+  await page.locator(".saved-row a").click();
+  await page.getByText(/Saved on this device/).first().waitFor();
+  await page.reload();
+  await page.locator(".explorer").waitFor();
+  assert.equal(requests.length, 0);
+  await page.getByText("Saved reports", {exact:true}).click();
+  page.once("dialog", dialog => dialog.accept());
+  await page.locator(".saved-row button").click();
+  await page.getByText("No saved reports.").waitFor();
+  await page.goto("http://localhost:8080/report.html?r=shivemn__Plumb");
   await page.getByRole("button", { name: "Ask Plumb" }).click();
   await page.locator(".question input").fill("database");
   await page.locator(".question input").press("Enter");

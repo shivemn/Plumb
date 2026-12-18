@@ -270,6 +270,26 @@ def js_exports(
             local[name] = (kind, node.start_point.row + 1, params, _doc_before(node))
     found: list[PublicName] = []
     for node in root.named_children:
+        if node.type == "expression_statement" and node.named_children:
+            assignment = node.named_children[0]
+            if assignment.type != "assignment_expression":
+                continue
+            lhs = text_of(assignment.child_by_field_name("left"))
+            match = re.fullmatch(r"(?:module\.)?exports\.([a-zA-Z$][\w$]*)", lhs)
+            rhs = assignment.child_by_field_name("right")
+            if not match or rhs is None:
+                continue
+            public = match[1]
+            if rhs.type == "identifier" and text_of(rhs) in local:
+                kind, at, params, doc = local[text_of(rhs)]
+            else:
+                function = rhs.type in ("function_expression", "arrow_function")
+                kind = NameKind.FUNCTION if function else NameKind.VALUE
+                at = node.start_point.row + 1
+                params = _js_params(rhs.child_by_field_name("parameters")) if function else ""
+                doc = _doc_before(node)
+            found.append(PublicName(public, kind, path, at, params, doc))
+            continue
         if node.type != "export_statement":
             continue
         line = node.start_point.row + 1
@@ -310,13 +330,18 @@ def js_exports(
 
 def js_api(repo: Path, files: list[FileInfo]) -> PublicApi | None:
     manifest_path = repo / "package.json"
-    if not manifest_path.exists():
+    if not any(f.path == "package.json" for f in files) or not manifest_path.is_file():
         return None
     try:
-        manifest = cast("dict[str, object]", json.loads(manifest_path.read_text("utf-8")))
+        raw_manifest: object = json.loads(manifest_path.read_text("utf-8"))
     except (json.JSONDecodeError, UnicodeDecodeError):
         return None
     paths = {f.path for f in files if f.category is Category.SOURCE}
+    if not isinstance(raw_manifest, dict):
+        return None
+    manifest = cast("dict[str, object]", raw_manifest)
+    if manifest.get("private") is True:
+        return None
     entries = _package_entry(manifest) + ["src/index", "index"]
     entry = next((s for e in entries if (s := _source_for(e, paths))), None)
     if entry is None:

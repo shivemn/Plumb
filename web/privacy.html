@@ -34,6 +34,9 @@
 <p>When you write an explanation with your own key, your browser sends the key straight to the provider you picked, OpenRouter or Anthropic. Plumb's server never receives it. The server gets only the model's answers, which it checks against the facts before sending the report back.</p>
 <p>The key is kept only if you tick <em>Remember this key in this browser</em>. It is then stored in this browser's local storage, on this device, and nowhere else. Use Forget key for the selected provider, or clear the site’s data, to remove it.</p>
 
+<h2>Saved on this device</h2>
+<p>Save on device stores the report and its original link in this browser’s IndexedDB. Anyone using this browser profile can read it. No model key is included. Use Remove on the home page or clear site data to delete saved copies. Browser storage limits and private browsing can affect availability.</p>
+
 <h2>What the server receives and keeps</h2>
 <ul>
 <li><strong>The repo you ask for.</strong> The server keeps a record of each job for up to seven days on the configured public host, subject to hourly cleanup and earlier resets. Self-hosted installations can choose another retention period. Job data includes the repo, the commit, when it ran, and the facts and diagrams it found. A report its own model wrote is kept too, and shown to anyone who asks for the same repo at the same commit, so it is not written twice.</li>

@@ -154,6 +154,7 @@ def create_app(
         return {
             "ok": True,
             "ready": running is not False,
+            "storage": store.backend,
             "version": __version__,
             "queued": store.waiting(),
             "server_model": config.server_model,

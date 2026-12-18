@@ -1,4 +1,5 @@
 import { h, githubFile, githubCommit, githubIssue, pathText, plural } from "./common.js";
+import { saveButton } from "./library.js";
 import { startJob, getJob, getJobPart } from "./api.js";
 
 function action(label, onclick) {
@@ -53,7 +54,7 @@ export function markdown(report) {
   return rows.join("\n");
 }
 
-export function exportsFor(report) {
+export function exportsFor(report, saved) {
   const share = action("Copy link", async () => {
     try {
       await navigator.clipboard.writeText(location.href);
@@ -75,7 +76,8 @@ export function exportsFor(report) {
     action("Markdown", () => download(report, "md")),
     action("JSON", () => download(report, "json")),
     action("Print / PDF", () => window.print()),
-    share,
+    saved ? h("a", { class: "pill", href: saved, text: "Open original" }) : share,
+    saved ? h("a", { class: "pill", href: "./#saved", text: "Saved reports" }) : saveButton(report),
   );
 }
 

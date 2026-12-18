@@ -13,6 +13,8 @@ uv run pytest tests ../eval/test_gate.py
 uv run plumb schema
 git diff --exit-code ../schema
 uv run python ../eval/run.py
+uv run python ../eval/launch.py
+uv run python ../eval/launch.py --confirmation
 cd ..
 npm install --prefix .plumb --ignore-scripts playwright-core@1.66.1
 npm install --prefix .plumb/a11y --ignore-scripts axe-core@4.14.1

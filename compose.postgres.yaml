@@ -1,0 +1,25 @@
+# Optional durable server database. Use a random URL-safe password.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: plumb
+      POSTGRES_DB: plumb
+      POSTGRES_PASSWORD: ${PLUMB_DB_PASSWORD:?Set a random hex password}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U plumb -d plumb"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PLUMB_POSTGRES_URL: postgresql://plumb:${PLUMB_DB_PASSWORD}@db/plumb
+volumes:
+  pg-data:

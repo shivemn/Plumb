@@ -274,7 +274,7 @@ def test_api_reads_the_visitor_behind_a_proxy(store: JobStore) -> None:
     assert client.post("/api/jobs", json={"repo": "o/b"}, headers=first).status_code == 429
     assert client.post("/api/jobs", json={"repo": "o/b"}, headers=second).status_code == 202
     raw = store._run("SELECT client FROM jobs").rows  # pyright: ignore[reportPrivateUsage]
-    assert all("203.0.113" not in row[0] for row in raw)  # addresses are not stored
+    assert all("203.0.113" not in row["client"] for row in raw)  # addresses are not stored
 
 
 def test_api_prefers_the_header_the_proxy_sets(store: JobStore) -> None:

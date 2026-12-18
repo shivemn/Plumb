@@ -251,7 +251,7 @@ def serve(
         import uvicorn
 
         from plumb.server.app import create_app
-        from plumb.server.jobs import JobStore
+        from plumb.server.jobs import open_store
     except ImportError as error:
         typer.echo("The server needs extra packages: uv sync --extra server", err=True)
         raise typer.Exit(1) from error
@@ -263,11 +263,11 @@ def serve(
     settings = server_settings(os.environ)
     # Set up the job table before the worker opens it, so the two processes
     # never race to create it.
-    store = JobStore(database)
+    store = open_store(database)
     keeper = None
     if with_worker:
         keeper = WorkerKeeper(
-            lambda: multiprocessing.Process(
+            lambda: multiprocessing.get_context("spawn").Process(
                 target=_worker_process, args=(database, workdir), daemon=True, name="plumb-worker"
             )
         )
@@ -278,6 +278,7 @@ def serve(
     finally:
         if keeper is not None:
             keeper.stop()
+        store.close()
 
 
 def _worker_process(database: Path, workdir: Path) -> None:

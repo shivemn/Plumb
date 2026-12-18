@@ -98,6 +98,9 @@ def classify(path: str, head: bytes) -> tuple[str | None, Category]:
     # org/springframework/samples are real source.
     if parts[:1] and parts[0] in _EXAMPLE_DIRS and suffix not in (".md", ".rst", ".adoc"):
         return language, Category.EXAMPLE
+    # Exclude source shipped as scaffolding, including complete route modules.
+    if parts[:1] in (("templates",), ("template",)) and language in ("javascript", "typescript"):
+        return language, Category.EXAMPLE
     if parts[:1] == ("docs",) and language is not None:
         return language, Category.EXAMPLE
     if name.lower() in _CONFIG_NAMES or name.lower().startswith(("dockerfile", "docker-compose")):
@@ -106,7 +109,13 @@ def classify(path: str, head: bytes) -> tuple[str | None, Category]:
         return language, Category.CONFIG
     if language is not None:
         return language, Category.SOURCE
-    if suffix in _DOC_SUFFIXES or name.upper() in {"LICENSE", "LICENCE", "NOTICE", "AUTHORS"}:
+    if suffix in _DOC_SUFFIXES or name.upper() in {
+        "README",
+        "LICENSE",
+        "LICENCE",
+        "NOTICE",
+        "AUTHORS",
+    }:
         return None, Category.DOCS
     return None, Category.DATA
 

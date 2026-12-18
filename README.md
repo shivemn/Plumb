@@ -30,6 +30,13 @@ labeled local to avoid pointing to different remote lines. Untracked files
 are excluded. For reproducible runs use a clean checkout or a public
 GitHub repository with `--commit <sha>`.
 
+## Keeping reports
+
+Choose **Save on device** on a report, then reopen it from the home page.
+The local copy survives a server reset. Export JSON for a separate backup.
+Self-hosters can keep SQLite on a named volume or configure
+[PostgreSQL](docs/hosting.md#persistent-reports) across deployments.
+
 ## Reading the report
 
 - **Beginner** follows a handler or public API into its implementation.
@@ -134,4 +141,4 @@ lists every setting.
 
 MIT. See [LICENSE](LICENSE).
 
-See the [release checks](docs/release.md) for the browser and Docker tests.
+See the [load and accuracy results](eval/results/launch.md) and [release checks](docs/release.md) for the browser and Docker tests.

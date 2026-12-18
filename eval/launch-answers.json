@@ -1,0 +1,64 @@
+{
+  "pallets-eco/blinker": {
+    "kind": "library",
+    "api": [
+      "ANY",
+      "default_namespace",
+      "NamedSignal",
+      "Namespace",
+      "Signal",
+      "signal"
+    ],
+    "source": "src/blinker/__init__.py",
+    "commit": "c3364059663df1ddce32799d6b1922af89a345f6",
+    "routes": [],
+    "stores": []
+  },
+  "docker/getting-started-app": {
+    "kind": "service",
+    "routes": [
+      "GET /items",
+      "POST /items",
+      "PUT /items/:id",
+      "DELETE /items/:id"
+    ],
+    "stores": [
+      "SQLite",
+      "MySQL"
+    ],
+    "source": "src/index.js",
+    "persistence": "src/persistence/index.js",
+    "commit": "6b025fc53bc7b9bef435d6b09bcd1da5a871c9cc"
+  },
+  "pypa/pipx": {
+    "kind": "cli",
+    "command": "pipx (pipx.__main__:cli)",
+    "source": "pyproject.toml",
+    "commit": "18a5e3e6cb4ec6ae324c8f703ec9c4b46f014b45",
+    "routes": [],
+    "stores": []
+  },
+  "octocat/Hello-World": {
+    "kind": "docs",
+    "source": "README",
+    "commit": "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d",
+    "routes": [],
+    "stores": []
+  },
+  "expressjs/generator": {
+    "kind": "cli",
+    "command": "express (./bin/express-cli.js)",
+    "source": "package.json",
+    "commit": "a1f384101a59cbade670e09b4d6f267c0759e9f1",
+    "routes": [],
+    "stores": []
+  },
+  "pypa/sampleproject": {
+    "kind": "cli",
+    "command": "sample (sample:main)",
+    "source": "pyproject.toml",
+    "commit": "621e4974ca25ce531773def586ba3ed8e736b3fc",
+    "routes": [],
+    "stores": []
+  }
+}

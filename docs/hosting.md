@@ -1,5 +1,41 @@
 # Hosting
 
+## Persistent reports
+
+Use **Save on device** to keep a browser copy of a report across tab
+closures and server resets. Saved reports appear below the home form.
+The copy includes the report as displayed, including AI prose if selected.
+It is available in this browser profile until removed or evicted. Export
+JSON for a portable backup. Shared URLs still require server storage.
+
+The server uses SQLite under PLUMB_HOME by default. Compose mounts a
+named volume there. For a durable shared PostgreSQL database, configure
+`PLUMB_POSTGRES_URL` as a secret on the API and every worker. Use a
+dedicated database with permission to create the plumb schema, a direct
+connection and TLS for remote hosts. Do not put the URL in build arguments,
+the repository or a CLI flag. Startup fails if the configured database
+cannot be opened. Check `/api/health` for `"storage":"postgresql"` and
+`"ready":true`. Keep one worker for the shared writer quota.
+
+To run the full stack locally, set PLUMB_DB_PASSWORD to a random hex
+value in the ignored .env file. Keep it stable across restarts.
+
+```sh
+docker compose -f compose.yaml -f compose.postgres.yaml build api
+docker compose -f compose.yaml -f compose.postgres.yaml up -d --wait
+```
+
+The database has a named volume and no published port. Removing volumes
+deletes data. Schedule database backups separately and test a restore to
+another database. Leave PLUMB_RETENTION_DAYS unset or zero to keep jobs
+indefinitely on self-hosted instances. The public blueprint retains the
+advertised seven-day cleanup unless the operator changes the policy.
+Changing storage starts a separate job history. Drain the old queue and
+download reports before cutover. Reverting the URL reopens the previous
+store if its volume still exists.
+
+## Public host
+
 The site is static and lives on GitHub Pages. The API (`plumb serve`, with
 its worker) runs on Render's free plan from `render.yaml`.
 
@@ -51,11 +87,11 @@ Render rebuilds the API only when the server's code changes
 - The first visitor after a quiet spell waits about a minute. The site
   wakes the server as soon as the home page opens, and says so if a repo
   is pasted before it is up.
-- A sleep wipes the job table, so a report the server wrote is lost and a
-  job page left open stops working. Reports in `web/reports` are not
-  affected.
+- Without external PostgreSQL, a reset can erase jobs. A pinned link
+  offers to rerun the revision. Save on device keeps the exact copy in
+  that browser. Gallery snapshots are served independently.
 - The server writes at most `PLUMB_DAILY_REPORTS` reports a day with a
-  free model, so the key never costs money. A restart resets that count;
+  free model. Replacing temporary job storage resets that count.
   OpenRouter's own daily limit on free models still applies.
 
 ## Job recovery and limits

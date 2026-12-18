@@ -11,14 +11,14 @@ import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from plumb.server.jobs import JobStore
+from plumb.server.jobs import open_store
 
 
 def supervise(
     database: Path, workdir: Path, seconds: int, max_files: int, github: bool, once: bool
 ) -> None:
     workdir.mkdir(parents=True, exist_ok=True)
-    store = JobStore(database)
+    store = open_store(database)
     retention = os.environ.get("PLUMB_RETENTION_DAYS", "")
     prune_at = 0.0
     try:
@@ -80,7 +80,7 @@ def execute() -> None:
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     database, directory, job_id, files, github = sys.argv[1:]
-    store = JobStore(database)
+    store = open_store(database)
     client = GitHubClient(os.getenv("GITHUB_TOKEN"), GITHUB_CACHE) if github == "1" else None
     try:
         job = store.get(job_id)

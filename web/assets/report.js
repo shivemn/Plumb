@@ -21,6 +21,7 @@ import {
   whenSeen,
 } from "./common.js";
 
+import {stored} from "./library.js";
 import {explorer, exportsFor} from "./explore.js";
 
 const ORDER = {
@@ -49,6 +50,14 @@ start().catch((error) => {
 
 async function start() {
   const params = new URLSearchParams(location.search);
+  if (params.has("saved")) {
+    const copy = await stored(params.get("saved"));
+    if (!copy) {
+      root.replaceChildren(shell(h("p", { class: "wrap" }, "This copy is unavailable on this device. ", h("a", { href: "./", text: "Return home" }))));
+      return;
+    }
+    return show(root, render(copy.report, { saved: copy.url }));
+  }
   if (params.get("job")) {
     const { showJob } = await import("./job.js");
     return showJob(params.get("job"));
@@ -99,12 +108,12 @@ export function render(report, options = {}) {
         { class: "commit" },
         "At commit ",
         h("a", { href: githubCommit(report.repo, report.repo.commit), class: "mono", text: report.repo.commit.slice(0, 7) }),
-        options.snapshot ? " · Example snapshot" : " · Public analysis",
+        options.saved ? " · Saved on this device" : options.snapshot ? " · Example snapshot" : " · Public analysis",
         report.written_at ? " · "+niceDate(report.written_at) : "",
         report.mode === "analysis" ? " · Extracted from code" : " · AI interpretation by "+modelName(report.model),
         options.snapshot ? h("a",{class:"refresh",href:"./?repo="+encodeURIComponent(report.repo.owner+"/"+report.repo.name),text:"Analyze latest →"}) : null,
       ),
-      exportsFor(report),
+      exportsFor(report, options.saved),
     ),
     h(
       "div",

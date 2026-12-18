@@ -1,7 +1,7 @@
 // End-to-end release check. This really submits a public repository to Plumb.
 // The expected symbols were read directly from MarkupSafe 3.0.2 before analysis.
 import { chromium } from "../.plumb/node_modules/playwright-core/index.mjs";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 
 const hosted = process.argv.includes("--hosted");
@@ -27,6 +27,11 @@ try {
   const id = new URL(page.url()).searchParams.get("job");
   assert(id);
   console.log("Job accepted", id);
+  if (!hosted) {
+    const cache = ".plumb/integration-job.txt";
+    if (process.argv.includes("--restore")) assert.equal(id, await readFile(cache, "utf8"));
+    else await writeFile(cache, id);
+  }
   try {
     await page.locator(".explorer, .job .notice").first().waitFor({ timeout: 340000 });
     assert.equal(await page.locator(".job .notice").count(), 0);
