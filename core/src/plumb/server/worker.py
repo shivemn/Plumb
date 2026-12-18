@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import logging
 import shutil
-import signal
 import threading
 import time
 from collections.abc import Callable
@@ -20,6 +19,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from plumb.github import GitHubClient
+from plumb.gitutil import GitError
 from plumb.model import Report
 from plumb.pipeline import Analysis, analyse_repo
 from plumb.server.jobs import Job, JobStore
@@ -66,25 +66,18 @@ def make_analyser(
     return analyse
 
 
-class time_limit:  # noqa: N801 - used like a function: `with time_limit(300):`
-    """Stop the job after `seconds`. Works on the main thread only; elsewhere, no limit."""
+class time_limit:  # noqa: N801
+    """Cooperative deadline for embedded callers. CLI jobs have a hard process deadline."""
 
     def __init__(self, seconds: int) -> None:
         self.seconds = seconds
-        self.armed = seconds > 0 and threading.current_thread() is threading.main_thread()
-
-    def _stop(self, signum: int, frame: object) -> None:
-        raise JobTimeout(f"the analysis took longer than {self.seconds} seconds")
 
     def __enter__(self) -> None:
-        if self.armed:
-            self.previous = signal.signal(signal.SIGALRM, self._stop)
-            signal.alarm(self.seconds)
+        self.deadline = time.monotonic() + self.seconds
 
     def __exit__(self, *exc: object) -> None:
-        if self.armed:
-            signal.alarm(0)
-            signal.signal(signal.SIGALRM, self.previous)
+        if self.seconds > 0 and exc[0] is None and time.monotonic() >= self.deadline:
+            raise JobTimeout(f"the analysis took longer than {self.seconds} seconds")
 
 
 def run_once(
@@ -93,50 +86,60 @@ def run_once(
     writer: ServerWriter | None = None,
     seconds: int = 0,
     workdir: Path | None = None,
+    claimed: Job | None = None,
 ) -> Job | None:
     """Claim and run one job. Returns the job, or None if the queue was empty."""
-    job = store.claim()
+    job = claimed or store.claim()
     if job is None:
         return None
     started = time.monotonic()
 
+    previous = "Preparing job"
+    checkpoint = started
+
     def progress(stage: str) -> None:
+        nonlocal previous, checkpoint
+        now = time.monotonic()
+        log.info("job %s: %s took %.2f s", job.id, previous, now - checkpoint)
+        previous, checkpoint = stage, now
         store.set_stage(job.id, stage)
 
     analysis: Analysis | None = None
     try:
         with time_limit(seconds):
             analysis = analyse(job, progress)
+            facts = analysis.facts.model_dump_json()
+            commit = analysis.checkout.commit
+            views = build_views(analysis).model_dump_json()
             report = None
             note = None
             if writer is not None and writer.has_room(store):
-                progress("Writing and checking the report")
+                store.checkpoint(job, commit, facts, views)
                 try:
                     report = writer.write(analysis)
                 except ModelError as error:
-                    # The facts still stand; the visitor can write the report themselves.
-                    log.warning("job %s: the model failed: %s", job.id, error)
-                    note = f"The server's model could not write the report. {error}"[:400]
-    except SourceError as error:
-        store.fail(job.id, str(error))
-        log.info("job %s for %s failed: %s", job.id, job.repo, error)
-    except JobTimeout as error:
-        store.fail(job.id, f"{error}; try a smaller repo")
-        log.info("job %s for %s timed out", job.id, job.repo)
-    except Exception as error:  # noqa: BLE001 - a broken job must not stop the worker
-        store.fail(job.id, "the analysis stopped with an internal error")
-        log.exception("job %s for %s crashed: %s", job.id, job.repo, error)
-    else:
-        assert analysis is not None
+                    reason = "rate limited" if "rate limited" in str(error) else "unavailable"
+                    note = f"The model is {reason}. The code analysis is ready."
+                    log.warning("job %s: model %s", job.id, reason)
         store.finish(
             job.id,
-            analysis.checkout.commit,
-            analysis.facts.model_dump_json(),
-            report.model_dump_json() if report is not None else None,
-            build_views(analysis).model_dump_json(),
+            commit,
+            facts,
+            report.model_dump_json() if report else None,
+            views,
             note,
+            attempt=job.started_at,
         )
-        log.info("job %s for %s done in %.1f s", job.id, job.repo, time.monotonic() - started)
+        log.info("job %s done in %.1f s", job.id, time.monotonic() - started)
+    except SourceError as error:
+        store.interrupt(job, str(error))
+    except GitError:
+        store.interrupt(job, "Git could not read this repo. Check the URL and public access.")
+    except JobTimeout as error:
+        store.interrupt(job, f"{error}; try a smaller repo")
+    except Exception as error:
+        store.interrupt(job, "the analysis stopped with an internal error")
+        log.error("job %s stopped: %s", job.id, type(error).__name__)
     finally:
         # The facts and report are kept; the clone is not needed again.
         if workdir is not None:

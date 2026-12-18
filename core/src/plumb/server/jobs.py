@@ -5,9 +5,7 @@ analysis and stores the facts. Claiming is one UPDATE, so two workers never
 take the same job. A repo already analysed at the same commit is answered
 from the table instead of being analysed again.
 
-This uses SQLite, which is enough for one machine. The SQL is kept to what
-PostgreSQL also accepts, so moving the table there later is a change of
-driver, not of design.
+This single-host queue relies on SQLite WAL mode and rowid for tie-breaking.
 """
 
 from __future__ import annotations
@@ -16,6 +14,8 @@ import sqlite3
 import threading
 import time
 import uuid
+from collections.abc import Generator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
@@ -155,7 +155,47 @@ class JobStore:
         with self._lock:
             return _Rows(self._db.execute(sql, args).fetchall())
 
-    def add(self, repo: str, commit: str | None = None, client: str | None = None) -> Job:
+    @contextmanager
+    def admission(self) -> Generator[None]:
+        """Serialize quota checks, deduplication and insertion across processes."""
+        with self._lock:
+            self._db.execute("BEGIN IMMEDIATE")
+            try:
+                yield
+                self._db.commit()
+            except BaseException:
+                self._db.rollback()
+                raise
+
+    def position(self, job: Job) -> int | None:
+        if job.status != Status.QUEUED:
+            return None
+        row = self._run(
+            "SELECT COUNT(*) FROM jobs WHERE status='queued' AND (created_at,rowid) <= "
+            "(SELECT created_at,rowid FROM jobs WHERE id=?)",
+            (job.id,),
+        ).fetchone()
+        return int(row[0]) if row else None
+
+    def add(
+        self,
+        repo: str,
+        commit: str | None = None,
+        client: str | None = None,
+        *,
+        refresh: bool = False,
+    ) -> Job:
+        with self.admission():
+            return self.enqueue(repo, commit, client, refresh=refresh)
+
+    def enqueue(
+        self,
+        repo: str,
+        commit: str | None = None,
+        client: str | None = None,
+        *,
+        refresh: bool = False,
+    ) -> Job:
         """Queue a job, or return one that already answers the same request.
 
         With a commit, any job that ran or will run at that commit answers it.
@@ -180,7 +220,7 @@ class JobStore:
             if row is not None:
                 job = _job(row)
                 finished = job.finished_at
-                if finished is None or _now() - finished < FRESH_FOR:
+                if finished is None or (not refresh and _now() - finished < FRESH_FOR):
                     return job
         job_id = uuid.uuid4().hex
         self._run(
@@ -196,14 +236,14 @@ class JobStore:
         row = self._run("SELECT * FROM jobs WHERE id = ?", (job_id,)).fetchone()
         return _job(row) if row is not None else None
 
-    def claim(self) -> Job | None:
+    def claim(self, seconds: int = 0) -> Job | None:
         """Take the oldest queued job, or one whose worker stopped answering."""
         now = _now()
-        stale = (now - STALE_AFTER).isoformat()
+        stale = (now - max(STALE_AFTER, timedelta(seconds=seconds + 60))).isoformat()
         row = self._run(
-            "UPDATE jobs SET status = ?, started_at = ? WHERE id = ("
+            "UPDATE jobs SET status = ?, started_at = ?, stage=NULL WHERE id = ("
             "  SELECT id FROM jobs WHERE status = ? OR (status = ? AND started_at < ?)"
-            "  ORDER BY created_at LIMIT 1"
+            "  ORDER BY created_at,rowid LIMIT 1"
             ") RETURNING *",
             (
                 Status.RUNNING.value,
@@ -223,11 +263,49 @@ class JobStore:
         report: str | None = None,
         views: str | None = None,
         note: str | None = None,
+        *,
+        attempt: datetime | None = None,
     ) -> None:
+        stamp = attempt.isoformat() if attempt else None
         self._run(
             "UPDATE jobs SET status = ?, finished_at = ?, commit_sha = ?, facts = ?, report = ?, "
-            "views = ?, note = ?, stage = NULL WHERE id = ?",
-            (Status.DONE.value, _now().isoformat(), commit, facts, report, views, note, job_id),
+            "views = ?, note = ?, stage = NULL WHERE id = ? AND (? IS NULL OR started_at=?)",
+            (
+                Status.DONE.value,
+                _now().isoformat(),
+                commit,
+                facts,
+                report,
+                views,
+                note,
+                job_id,
+                stamp,
+                stamp,
+            ),
+        )
+
+    def checkpoint(self, job: Job, commit: str, facts: str, views: str) -> None:
+        self._run(
+            "UPDATE jobs SET commit_sha=?, facts=?, views=?, "
+            "stage='Writing and checking the report' "
+            "WHERE id=? AND started_at=? AND status='running'",
+            (commit, facts, views, job.id, job.started_at.isoformat() if job.started_at else None),
+        )
+
+    def interrupt(self, job: Job, reason: str) -> None:
+        """Recover an interrupted attempt without discarding a published analysis."""
+        self._run(
+            "UPDATE jobs SET status=CASE WHEN facts IS NULL THEN 'failed' ELSE 'done' END, "
+            "error=CASE WHEN facts IS NULL THEN ? END, "
+            "note=CASE WHEN facts IS NOT NULL THEN ? END, "
+            "stage=NULL, finished_at=? WHERE id=? AND started_at=? AND status='running'",
+            (
+                reason,
+                "Explanation interrupted. The code analysis is available.",
+                _now().isoformat(),
+                job.id,
+                job.started_at.isoformat() if job.started_at else None,
+            ),
         )
 
     def set_stage(self, job_id: str, stage: str) -> None:
@@ -268,6 +346,14 @@ class JobStore:
             "SELECT COUNT(*) FROM jobs WHERE status = ?", (Status.QUEUED.value,)
         ).fetchone()
         return int(row[0]) if row is not None else 0
+
+    def prune(self, days: int) -> None:
+        """Opt-in retention. Preserve the rolling 24-hour quota and all active work."""
+        if days > 0:
+            self._run(
+                "DELETE FROM jobs WHERE status IN ('done','failed') AND finished_at < ?",
+                ((_now() - timedelta(days=days)).isoformat(),),
+            )
 
     def close(self) -> None:
         self._db.close()

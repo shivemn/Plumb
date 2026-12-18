@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "analyzer_revision": 1,
   "repo": {
     "owner": "encode",
     "name": "httpx",

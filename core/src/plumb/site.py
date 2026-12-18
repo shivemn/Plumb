@@ -1,7 +1,7 @@
 """Build the reports the static site shows.
 
-The site lists the repos in web/repos.toml. Each is analysed, a model writes
-its report, and the result goes to web/reports/<owner>__<name>.json, with a
+The site lists the repos in web/repos.toml. Each is analysed and the direct or
+model-assisted report goes to web/reports/<owner>__<name>.json, with a
 Markdown copy beside it. A repo that already has a report is skipped, so a
 build that stops at a free model's daily limit carries on the next day where
 it left off. web/reports/index.json lists what is there, for the gallery.
@@ -83,6 +83,12 @@ def write_index(reports_dir: Path, order: list[SiteRepo]) -> Path:
                 "commit": report.repo.commit,
                 "kind": report.kind.value,
                 "language": language,
+                "featured": bool(
+                    report.views
+                    and report.views.flows
+                    and report.views.system
+                    and len(report.views.system.parts) >= 2
+                ),
                 "summary": summary_of(report),
                 "kept": kept,
                 "removed": removed,

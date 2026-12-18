@@ -34,4 +34,6 @@ test = "npm test"
 [expect]
 kind = "website"
 http_routes = 0
+# Regression identities from the pinned extraction snapshot, separate from hand counts.
+routes = []
 stores = []

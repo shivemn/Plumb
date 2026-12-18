@@ -131,16 +131,20 @@ def build_inventory(repo: Path) -> list[FileInfo]:
         full = repo / path
         if full.is_symlink() or not full.is_file():
             continue
-        data = full.read_bytes()
-        language, category = classify(path, data[:8192])
-        files.append(FileInfo(path, language, category, _count_lines(data, category), len(data)))
+        with full.open("rb") as stream:
+            head = stream.read(8192)
+            language, category = classify(path, head)
+            lines = 0
+            if category != Category.BINARY:
+                lines = head.count(b"\n")
+                last = head
+                while chunk := stream.read(65536):
+                    lines += chunk.count(b"\n")
+                    last = chunk
+                if last and not last.endswith(b"\n"):
+                    lines += 1
+        files.append(FileInfo(path, language, category, lines, full.stat().st_size))
     return files
-
-
-def _count_lines(data: bytes, category: Category) -> int:
-    if category is Category.BINARY or not data:
-        return 0
-    return data.count(b"\n") + (0 if data.endswith(b"\n") else 1)
 
 
 def language_lines(files: list[FileInfo]) -> Counter[str]:

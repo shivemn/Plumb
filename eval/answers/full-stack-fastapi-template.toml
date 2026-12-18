@@ -71,4 +71,30 @@ frontend_dev = "cd frontend && npm run dev"
 [expect]
 kind = "service"
 http_routes = 23
+# Regression identities from the pinned extraction snapshot, separate from hand counts.
+routes = [
+  "DELETE /api/v1/items/{id}",
+  "DELETE /api/v1/users/me",
+  "DELETE /api/v1/users/{user_id}",
+  "GET /api/v1/items/",
+  "GET /api/v1/items/{id}",
+  "GET /api/v1/users/",
+  "GET /api/v1/users/me",
+  "GET /api/v1/users/{user_id}",
+  "GET /api/v1/utils/health-check/",
+  "PATCH /api/v1/users/me",
+  "PATCH /api/v1/users/me/password",
+  "PATCH /api/v1/users/{user_id}",
+  "POST /api/v1/items/",
+  "POST /api/v1/login/access-token",
+  "POST /api/v1/login/test-token",
+  "POST /api/v1/password-recovery-html-content/{email}",
+  "POST /api/v1/password-recovery/{email}",
+  "POST /api/v1/private/users/",
+  "POST /api/v1/reset-password/",
+  "POST /api/v1/users/",
+  "POST /api/v1/users/signup",
+  "POST /api/v1/utils/test-email/",
+  "PUT /api/v1/items/{id}",
+]
 stores = ["PostgreSQL"]

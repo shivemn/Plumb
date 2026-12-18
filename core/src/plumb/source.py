@@ -28,6 +28,7 @@ class Limits:
     clone_timeout_s: float = 300
     max_files: int = 20_000
     max_bytes: int = 500 * 1024 * 1024
+    max_file_bytes: int = 8 * 1024 * 1024
 
 
 @dataclass(frozen=True)
@@ -36,6 +37,7 @@ class Checkout:
     name: str
     commit: str
     path: Path
+    dirty: bool = False
 
 
 class SourceError(RuntimeError):
@@ -46,7 +48,7 @@ def parse_github(ref: str) -> tuple[str, str] | None:
     """Return (owner, name) for a GitHub URL or "owner/name", else None."""
     for pattern in (_GITHUB_URL, _SHORT_NAME):
         match = pattern.match(ref.strip())
-        if match:
+        if match and match["name"] not in {".", ".."}:
             return match["owner"], match["name"]
     return None
 
@@ -66,13 +68,22 @@ def fetch(
     local = Path(ref).expanduser()
     if local.is_dir():
         checkout = _use_local(local.resolve())
+        if checkout.dirty and commit:
+            raise SourceError(
+                "tracked files have local edits; use a clean checkout for a pinned report"
+            )
         if commit and not checkout.commit.startswith(commit):
             raise SourceError(f"{local} is at {checkout.commit[:7]}, not {commit[:7]}")
     else:
         parsed = parse_github(ref)
         if parsed is None:
             raise SourceError(f"not a local folder or a GitHub repo: {ref}")
-        checkout = _clone(*parsed, workdir=workdir, limits=limits, commit=commit)
+        try:
+            checkout = _clone(*parsed, workdir=workdir, limits=limits, commit=commit)
+        except GitError as error:
+            raise SourceError(
+                "Git could not fetch this public repository. Check its URL and try again."
+            ) from error
     _check_size(checkout.path, limits)
     return checkout
 
@@ -91,7 +102,14 @@ def _use_local(path: Path) -> Checkout:
     parsed = parse_github(remote)
     if parsed:
         owner, name = parsed
-    return Checkout(owner=owner, name=name, commit=commit, path=top)
+    # Our isolated Git config omits Git for Windows' system autocrlf setting.
+    # Compare staged changes exactly, tolerating CRLF conversion only on disk.
+    diff = ("diff", "--no-ext-diff", "--no-textconv")
+    dirty = bool(
+        git(*diff, "--cached", "--name-only", "HEAD", "--", cwd=top)
+        or git(*diff, "--ignore-cr-at-eol", "--shortstat", "--", cwd=top)
+    )
+    return Checkout(owner=owner, name=name, commit=commit, path=top, dirty=dirty)
 
 
 def _clone(
@@ -99,26 +117,35 @@ def _clone(
 ) -> Checkout:
     dest = workdir / f"{owner}__{name}"
     if (dest / ".git").is_dir():
-        # A clone from an earlier run: bring it up to date before use.
+        # Never move a locally modified checkout.
+        if git("status", "--porcelain", "--untracked-files=no", cwd=dest):
+            raise SourceError("cached checkout has local edits; choose another work directory")
         git("fetch", "-q", "origin", cwd=dest, timeout=limits.clone_timeout_s)
-        if not commit:
-            git("checkout", "-q", "--detach", "origin/HEAD", cwd=dest)
+
     else:
         workdir.mkdir(parents=True, exist_ok=True)
         git(
             "clone",
             "--filter=blob:none",
+            "--no-checkout",
             "--single-branch",
             "--no-tags",
             f"https://github.com/{owner}/{name}.git",
             str(dest),
             timeout=limits.clone_timeout_s,
         )
-    if commit:
-        try:
-            git("checkout", "-q", "--detach", commit, cwd=dest, timeout=limits.clone_timeout_s)
-        except GitError as error:
-            raise SourceError(f"commit {commit[:7]} not found in {owner}/{name}") from error
+    target = commit or "origin/HEAD"
+    if commit and not re.fullmatch("[0-9a-fA-F]{7,40}", commit):
+        raise SourceError("commit must be a hexadecimal SHA")
+    try:
+        entries = git("ls-tree", "-r", "--name-only", "-z", target, cwd=dest)
+        if entries.count("\0") > limits.max_files:
+            raise SourceError(f"repo has more than {limits.max_files} tracked files")
+        git("checkout", "-q", "--detach", target, cwd=dest, timeout=limits.clone_timeout_s)
+        if git("status", "--porcelain", "--untracked-files=no", cwd=dest):
+            raise SourceError("cached checkout has local edits; choose another work directory")
+    except GitError as error:
+        raise SourceError(f"cannot check out {target[:12]} in {owner}/{name}") from error
     head = git("rev-parse", "HEAD", cwd=dest).strip()
     return Checkout(owner=owner, name=name, commit=head, path=dest)
 

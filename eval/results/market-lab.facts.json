@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "analyzer_revision": 1,
   "repo": {
     "owner": "shivemn",
     "name": "market-lab",
@@ -1005,6 +1006,12 @@
         {
           "kind": "file",
           "path": "src/marketlab/api/app.py",
+          "start_line": 767,
+          "end_line": 767
+        },
+        {
+          "kind": "file",
+          "path": "src/marketlab/api/app.py",
           "start_line": 329,
           "end_line": 329
         },
@@ -1025,6 +1032,12 @@
           "path": "src/marketlab/world.py",
           "start_line": 515,
           "end_line": 515
+        },
+        {
+          "kind": "file",
+          "path": "src/marketlab/api/app.py",
+          "start_line": 185,
+          "end_line": 185
         }
       ]
     },
@@ -1042,6 +1055,12 @@
         {
           "kind": "file",
           "path": "src/marketlab/api/app.py",
+          "start_line": 809,
+          "end_line": 809
+        },
+        {
+          "kind": "file",
+          "path": "src/marketlab/api/app.py",
           "start_line": 329,
           "end_line": 329
         },
@@ -1062,6 +1081,12 @@
           "path": "src/marketlab/world.py",
           "start_line": 515,
           "end_line": 515
+        },
+        {
+          "kind": "file",
+          "path": "src/marketlab/api/app.py",
+          "start_line": 185,
+          "end_line": 185
         }
       ]
     },
@@ -1075,6 +1100,12 @@
           "path": "src/marketlab/api/app.py",
           "start_line": 620,
           "end_line": 620
+        },
+        {
+          "kind": "file",
+          "path": "src/marketlab/api/app.py",
+          "start_line": 621,
+          "end_line": 621
         },
         {
           "kind": "file",
@@ -1100,6 +1131,12 @@
           "path": "src/marketlab/api/app.py",
           "start_line": 643,
           "end_line": 643
+        },
+        {
+          "kind": "file",
+          "path": "src/marketlab/api/app.py",
+          "start_line": 644,
+          "end_line": 644
         },
         {
           "kind": "file",
@@ -1183,7 +1220,7 @@
     {
       "id": "f76",
       "topic": "contribute",
-      "statement": "A CI step in job web of .github/workflows/ci.yml runs: npm ci",
+      "statement": "A CI step in job web of .github/workflows/ci.yml from web runs: npm ci",
       "evidence": [
         {
           "kind": "file",
@@ -1196,7 +1233,7 @@
     {
       "id": "f77",
       "topic": "contribute",
-      "statement": "A CI step in job web of .github/workflows/ci.yml runs: npm test",
+      "statement": "A CI step in job web of .github/workflows/ci.yml from web runs: npm test",
       "evidence": [
         {
           "kind": "file",
@@ -1209,7 +1246,7 @@
     {
       "id": "f78",
       "topic": "contribute",
-      "statement": "A CI step in job web of .github/workflows/ci.yml runs: npm run build",
+      "statement": "A CI step in job web of .github/workflows/ci.yml from web runs: npm run build",
       "evidence": [
         {
           "kind": "file",

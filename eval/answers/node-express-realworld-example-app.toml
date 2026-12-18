@@ -56,4 +56,27 @@ kind = "service"
 # Was 19 when first written: the key missed GET / in src/main.ts, which
 # Plumb found on its first run.
 http_routes = 20
+# Regression identities from the pinned extraction snapshot, separate from hand counts.
+routes = [
+  "DELETE /api/articles/:slug",
+  "DELETE /api/articles/:slug/comments/:id",
+  "DELETE /api/articles/:slug/favorite",
+  "DELETE /api/profiles/:username/follow",
+  "GET /",
+  "GET /api/articles",
+  "GET /api/articles/:slug",
+  "GET /api/articles/:slug/comments",
+  "GET /api/articles/feed",
+  "GET /api/profiles/:username",
+  "GET /api/tags",
+  "GET /api/user",
+  "POST /api/articles",
+  "POST /api/articles/:slug/comments",
+  "POST /api/articles/:slug/favorite",
+  "POST /api/profiles/:username/follow",
+  "POST /api/users",
+  "POST /api/users/login",
+  "PUT /api/articles/:slug",
+  "PUT /api/user",
+]
 stores = ["PostgreSQL"]

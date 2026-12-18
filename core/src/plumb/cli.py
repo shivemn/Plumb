@@ -10,12 +10,14 @@ from typing import Annotated
 import typer
 
 from plumb import __version__
+from plumb.baseline import baseline
 from plumb.github import GitHubClient
 from plumb.markdown import render_markdown
 from plumb.model import FactSet, Report
 from plumb.pipeline import Analysis, analyse_repo
 from plumb.site import load_repos, save_report, write_full_report, write_index
 from plumb.source import Limits, SourceError
+from plumb.views import build_views
 from plumb.writer.models import ModelError, ResponseCache, make_client
 from plumb.writer.plan import plan_report
 
@@ -147,7 +149,7 @@ def report(
             "openrouter:openai/gpt-oss-120b:free. Also groq:, gemini:, openai: and "
             "ollama:<model>. The key comes from <PROVIDER>_API_KEY, such as OPENROUTER_API_KEY."
         ),
-    ] = "anthropic:claude-opus-5-5",
+    ] = "analysis",
     out: Annotated[
         Path | None, typer.Option(help="Report JSON. Defaults to <name>.report.json.")
     ] = None,
@@ -173,7 +175,7 @@ def report(
     ] = True,
     cache: Annotated[Path, typer.Option(help="Where model answers are cached.")] = DEFAULT_CACHE,
 ) -> None:
-    """Analyse a repo, have a model write the report, and keep only claims that check out."""
+    """Write a source-linked report without a key. Pass --model to add AI prose."""
     analysis = _analyse_or_exit(repo, workdir, commit, window_days, max_files, github)
     name = analysis.checkout.name
     tasks = plan_report(analysis.facts)
@@ -192,19 +194,19 @@ def report(
         typer.echo(f"{len(tasks)} prompts written to {folder}, about {total:,} input tokens in all")
         return
 
-    try:
-        client = make_client(model)
-    except ModelError as error:
-        typer.echo(str(error), err=True)
-        raise typer.Exit(1) from error
-    answers = ResponseCache(cache)
-    try:
-        verified = write_full_report(analysis, client, answers)
-    except ModelError as error:
-        typer.echo(str(error), err=True)
-        raise typer.Exit(1) from error
-    finally:
-        answers.close()
+    if model == "analysis":
+        verified = baseline(analysis.facts, build_views(analysis))
+    else:
+        try:
+            client = make_client(model)
+            answers = ResponseCache(cache)
+            try:
+                verified = write_full_report(analysis, client, answers)
+            finally:
+                answers.close()
+        except ModelError as error:
+            typer.echo(str(error), err=True)
+            raise typer.Exit(1) from error
 
     json_path = out or Path(f"{name}.report.json")
     md_path = markdown or Path(f"{name}.report.md")
@@ -242,7 +244,7 @@ def serve(
     openrouter:nvidia/nemotron-3-ultra-550b-a55b:free, with its key in
     OPENROUTER_API_KEY), PLUMB_DAILY_REPORTS, PLUMB_ALLOWED_ORIGINS
     (comma-separated), PLUMB_JOBS_PER_HOUR, PLUMB_MAX_WAITING, PLUMB_JOB_SECONDS,
-    PLUMB_MAX_FILES, and behind a proxy PLUMB_CLIENT_IP_HEADER (a header the
+    PLUMB_MAX_FILES, PLUMB_RETENTION_DAYS, and behind a proxy PLUMB_CLIENT_IP_HEADER (a header the
     proxy sets to the visitor's address) or PLUMB_TRUST_PROXY=1.
     """
     try:
@@ -299,28 +301,18 @@ def worker(
     """Run queued jobs: analyse each repo and, within the daily cap, write its report."""
     import logging
 
-    from plumb.server.config import server_writer, worker_max_files, worker_seconds
-    from plumb.server.jobs import JobStore
-    from plumb.server.worker import make_analyser, run_forever, run_once
+    from plumb.server.config import worker_max_files, worker_seconds
+    from plumb.server.runner import supervise
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
-    store = JobStore(database)
-    client = (
-        GitHubClient(token=os.environ.get("GITHUB_TOKEN"), cache_dir=GITHUB_CACHE)
-        if github
-        else None
+    supervise(
+        database,
+        workdir,
+        worker_seconds(os.environ),
+        worker_max_files(os.environ, max_files),
+        github,
+        once,
     )
-    limits = Limits(max_files=worker_max_files(os.environ, max_files))
-    analyse = make_analyser(workdir, limits, client)
-    writer = server_writer(os.environ, DEFAULT_CACHE)
-    seconds = worker_seconds(os.environ)
-    if writer is None:
-        typer.echo("No PLUMB_MODEL set: jobs will produce facts, and no reports.", err=True)
-    if once:
-        job = run_once(store, analyse, writer, seconds, workdir)
-        typer.echo(f"{job.repo}: {job.status.value}" if job else "No jobs queued.")
-        return
-    run_forever(store, analyse, writer, seconds, workdir)
 
 
 site_app = typer.Typer(no_args_is_help=True, help="Build the reports for the static site.")
@@ -330,9 +322,7 @@ DEFAULT_WEB = Path(__file__).resolve().parents[3] / "web"
 
 @site_app.command("build")
 def site_build(
-    model: Annotated[
-        str, typer.Option(help="provider:model, as for plumb report.")
-    ] = "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free",
+    model: Annotated[str, typer.Option(help="provider:model, as for plumb report.")] = "analysis",
     web: Annotated[Path, typer.Option(help="The site folder, with repos.toml.")] = DEFAULT_WEB,
     force: Annotated[bool, typer.Option(help="Write reports that already exist again.")] = False,
     only: Annotated[
@@ -351,7 +341,7 @@ def site_build(
     repos = load_repos(web / "repos.toml")
     reports_dir = web / "reports"
     try:
-        client = make_client(model)
+        client = make_client(model) if model != "analysis" else None
     except ModelError as error:
         typer.echo(str(error), err=True)
         raise typer.Exit(1) from error
@@ -370,7 +360,11 @@ def site_build(
                 f"https://github.com/{repo.ref}", workdir, repo.commit, 90, 20_000, github
             )
             try:
-                report = write_full_report(analysis, client, answers)
+                report = (
+                    write_full_report(analysis, client, answers)
+                    if client
+                    else baseline(analysis.facts, build_views(analysis))
+                )
             except ModelError as error:
                 typer.echo(f"  stopped: {error}", err=True)
                 stopped = True

@@ -19,13 +19,19 @@ def _int(env: Mapping[str, str], name: str, default: int) -> int:
 
 def server_settings(env: Mapping[str, str]) -> Settings:
     origins = env.get("PLUMB_ALLOWED_ORIGINS", "https://shivemn.github.io")
+    spec = env.get("PLUMB_MODEL") or None
+    if spec:
+        try:
+            make_client(spec, dict(env))
+        except ModelError:
+            spec = None
     return Settings(
         allowed_origins=tuple(o.strip() for o in origins.split(",") if o.strip()),
         jobs_per_hour=_int(env, "PLUMB_JOBS_PER_HOUR", 10),
         max_waiting=_int(env, "PLUMB_MAX_WAITING", 25),
         trust_proxy=env.get("PLUMB_TRUST_PROXY", "") in ("1", "true", "yes"),
         client_ip_header=env.get("PLUMB_CLIENT_IP_HEADER", "").strip().lower() or None,
-        server_model=env.get("PLUMB_MODEL") or None,
+        server_model=spec,
         daily_reports=_int(env, "PLUMB_DAILY_REPORTS", 6),
     )
 

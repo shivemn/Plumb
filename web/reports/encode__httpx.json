@@ -1,41 +1,30 @@
 {
  "schema_version": 1,
+ "analyzer_revision": 1,
+ "prompt_revision": null,
  "repo": {
   "owner": "encode",
   "name": "httpx",
   "commit": "7cff5f79bc78649bbcd3fd9aa7a74c86e0f63016"
  },
  "kind": "library",
- "model": "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free",
+ "mode": "analysis",
+ "model": "plumb:analysis",
  "sections": [
   {
    "id": "overview",
-   "title": "Overview",
+   "title": "In short",
    "claims": [
     {
-     "text": "This is a library repository with a package definition whose only command needs an optional extra.",
+     "text": "Explore the public function delete in httpx/_api.py.",
      "fact_ids": [
-      "f1"
+      "f14"
      ]
     },
     {
-     "text": "It is built with Python across 23 source files totaling 8,827 lines.",
+     "text": "2 commands found.",
      "fact_ids": [
-      "f2"
-     ]
-    },
-    {
-     "text": "The project includes build or deploy files pyproject.toml and requirements.txt.",
-     "fact_ids": [
-      "f6",
-      "f7"
-     ]
-    },
-    {
-     "text": "GitHub Actions workflows are present at .github/workflows/publish.yml and .github/workflows/test-suite.yml.",
-     "fact_ids": [
-      "f4",
-      "f5"
+      "f10"
      ]
     }
    ]
@@ -45,114 +34,27 @@
    "title": "What it lets your code do",
    "claims": [
     {
-     "text": "The library exposes 10 public functions for making HTTP requests: delete, get, head, options, patch, post, put, request, stream, and create_ssl_context.",
+     "text": "httpx/__init__.py makes 67 names public for code that uses httpx: 10 functions, 27 classes, 2 names, 28 exceptions.",
      "fact_ids": [
-      "f13",
-      "f14",
-      "f15",
-      "f16",
-      "f17",
-      "f18",
-      "f19",
-      "f20",
-      "f21",
-      "f22",
-      "f23"
+      "f13"
      ]
     },
     {
-     "text": "The delete, get, head, options, patch, post, and put functions send HTTP requests using their respective methods.",
+     "text": "Public function get(url, *, params, headers, cookies, auth, proxy, follow_redirects, verify, timeout, trust_env) in httpx/_api.py: Sends a `GET` request.",
      "fact_ids": [
-      "f14",
-      "f15",
-      "f16",
-      "f17",
-      "f18",
-      "f19",
-      "f20"
+      "f15"
      ]
     },
     {
-     "text": "The request function sends an HTTP request with a configurable method.",
+     "text": "Public function head(url, *, params, headers, cookies, auth, proxy, follow_redirects, verify, timeout, trust_env) in httpx/_api.py: Sends a `HEAD` request.",
      "fact_ids": [
-      "f21"
+      "f16"
      ]
     },
     {
-     "text": "The stream function is an alternative to request that streams the response body instead of loading it into memory at once.",
+     "text": "Public function options(url, *, params, headers, cookies, auth, proxy, follow_redirects, verify, timeout, trust_env) in httpx/_api.py: Sends an `OPTIONS` request.",
      "fact_ids": [
-      "f22"
-     ]
-    },
-    {
-     "text": "The create_ssl_context function creates an SSL context for verified connections.",
-     "fact_ids": [
-      "f23"
-     ]
-    },
-    {
-     "text": "Client and AsyncClient provide synchronous and asynchronous HTTP clients with connection pooling, HTTP/2, redirects, and cookie persistence.",
-     "fact_ids": [
-      "f25",
-      "f28"
-     ]
-    },
-    {
-     "text": "ASGITransport and WSGITransport are custom transports for sending requests directly to ASGI and WSGI applications respectively.",
-     "fact_ids": [
-      "f24",
-      "f38"
-     ]
-    },
-    {
-     "text": "AsyncHTTPTransport, BaseTransport, and AsyncBaseTransport are transport base classes for custom connection handling.",
-     "fact_ids": [
-      "f39",
-      "f41",
-      "f42"
-     ]
-    },
-    {
-     "text": "Auth is the base class for authentication schemes, with BasicAuth for HTTP Basic authentication, FunctionAuth for callable authentication, and NetRCAuth for netrc file credentials.",
-     "fact_ids": [
-      "f26",
-      "f27",
-      "f31",
-      "f34"
-     ]
-    },
-    {
-     "text": "Headers provides case-insensitive multi-dict HTTP headers, Cookies provides mutable mapping HTTP cookies, and QueryParams provides multi-dict URL query parameters.",
-     "fact_ids": [
-      "f30",
-      "f32",
-      "f35"
-     ]
-    },
-    {
-     "text": "URL breaks down URL components.",
-     "fact_ids": [
-      "f37"
-     ]
-    },
-    {
-     "text": "Timeout configures timeout behavior and Limits configures limits on client behaviors.",
-     "fact_ids": [
-      "f33",
-      "f36"
-     ]
-    },
-    {
-     "text": "codes provides HTTP status codes and reason phrases.",
-     "fact_ids": [
-      "f29"
-     ]
-    },
-    {
-     "text": "ByteStream and AsyncByteStream handle synchronous and asynchronous byte streaming.",
-     "fact_ids": [
-      "f40",
-      "f43"
+      "f17"
      ]
     }
    ]
@@ -162,39 +64,21 @@
    "title": "Code map",
    "claims": [
     {
-     "text": "The repository contains 23 Python source files totaling 8,827 lines.",
+     "text": "Code in httpx/_transports uses code in httpx (12 references).",
      "fact_ids": [
-      "f2"
+      "f65"
      ]
     },
     {
-     "text": "The httpx package and httpx/_transports package have mutual dependencies, with httpx/_transports referencing httpx 12 times and httpx referencing httpx/_transports 3 times.",
+     "text": "Code in httpx uses code in httpx/_transports (3 references).",
      "fact_ids": [
-      "f67",
-      "f68",
-      "f71"
+      "f66"
      ]
     },
     {
-     "text": "The test directory references httpx 17 times, and tests/client references httpx 10 times.",
+     "text": "Code in tests uses code in httpx (17 references).",
      "fact_ids": [
-      "f69",
-      "f70"
-     ]
-    },
-    {
-     "text": "The most depended-upon file is httpx/__init__.py, used by 32 other files.",
-     "fact_ids": [
-      "f72"
-     ]
-    },
-    {
-     "text": "Other core modules with high usage include httpx/_models.py used by 13 files, httpx/_types.py used by 12 files, httpx/_exceptions.py used by 9 files, and httpx/_urls.py used by 8 files.",
-     "fact_ids": [
-      "f73",
-      "f74",
-      "f75",
-      "f76"
+      "f67"
      ]
     }
    ]
@@ -202,50 +86,53 @@
   {
    "id": "hot_spots",
    "title": "Hot spots",
-   "claims": []
+   "claims": [
+    {
+     "text": "4 commits between 18 Aug 2026 and 16 Nov 2026.",
+     "fact_ids": [
+      "f75"
+     ]
+    }
+   ]
   },
   {
    "id": "contribute",
    "title": "How to contribute",
    "claims": [
     {
-     "text": "The repository has two contribution guides at .github/CONTRIBUTING.md and docs/contributing.md.",
+     "text": "Contribution guide .github/CONTRIBUTING.md has a section \"Reporting Bugs\".",
      "fact_ids": [
-      "f45",
-      "f58"
+      "f45"
      ]
     },
     {
-     "text": "CI runs scripts/install to install dependencies, scripts/check for linting, scripts/test for tests, and scripts/coverage to enforce coverage.",
+     "text": "Contribution guide .github/CONTRIBUTING.md has a section \"Development\".",
      "fact_ids": [
-      "f52",
-      "f55",
-      "f56",
-      "f57"
+      "f46"
      ]
     },
     {
-     "text": "Recently closed pull requests were merged a median of 2 hours after opening, with first review a median of 2 hours after opening.",
+     "text": "Contribution guide .github/CONTRIBUTING.md has a section \"Testing and Linting\".",
      "fact_ids": [
-      "f65",
-      "f66"
+      "f47"
+     ]
+    },
+    {
+     "text": "Contribution guide .github/CONTRIBUTING.md has a section \"Documenting\".",
+     "fact_ids": [
+      "f48"
+     ]
+    },
+    {
+     "text": "Contribution guide .github/CONTRIBUTING.md has a section \"Resolving Build / CI Failures\".",
+     "fact_ids": [
+      "f49"
      ]
     }
    ]
   }
  ],
- "removed": [
-  {
-   "section": "api",
-   "text": "The library defines 28 public exceptions including CloseError, ConnectError, ConnectTimeout, CookieConflict, DecodingError, HTTPError, HTTPStatusError, InvalidURL, LocalProtocolError, NetworkError, PoolTimeout, ProtocolError, ProxyError, ReadError, and ReadTimeout.",
-   "reason": "states numbers its facts do not: 28"
-  },
-  {
-   "section": "contribute",
-   "text": "Both guides include sections for Reporting Bugs, Development, Testing and Linting, Documenting, Resolving Build/CI Failures, Releasing, and Development proxy setup.",
-   "reason": "names something its facts do not: Build/CI"
-  }
- ],
+ "removed": [],
  "facts": [
   {
    "id": "f1",
@@ -286,6 +173,19 @@
     {
      "kind": "file",
      "path": "httpx/_urls.py",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f3",
+   "topic": "skipped",
+   "statement": "2 example files left out of the analysis",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "docs/css/custom.css",
      "start_line": null,
      "end_line": null
     }
@@ -340,6 +240,77 @@
      "path": "requirements.txt",
      "start_line": null,
      "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f8",
+   "topic": "settings",
+   "statement": "Setting SSL_CERT_DIR is read from the environment in httpx/_config.py",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "httpx/_config.py",
+     "start_line": 36,
+     "end_line": 36
+    }
+   ]
+  },
+  {
+   "id": "f9",
+   "topic": "settings",
+   "statement": "Setting SSL_CERT_FILE is read from the environment in httpx/_config.py",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "httpx/_config.py",
+     "start_line": 34,
+     "end_line": 34
+    }
+   ]
+  },
+  {
+   "id": "f10",
+   "topic": "entry_points",
+   "statement": "2 commands found",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "httpx/_main.py",
+     "start_line": 313,
+     "end_line": 313
+    },
+    {
+     "kind": "file",
+     "path": "pyproject.toml",
+     "start_line": 59,
+     "end_line": 59
+    }
+   ]
+  },
+  {
+   "id": "f11",
+   "topic": "entry_points",
+   "statement": "Command main (click) in httpx/_main.py",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "httpx/_main.py",
+     "start_line": 313,
+     "end_line": 313
+    }
+   ]
+  },
+  {
+   "id": "f12",
+   "topic": "entry_points",
+   "statement": "Command httpx (httpx:main) (package, needs the cli extra) in pyproject.toml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "pyproject.toml",
+     "start_line": 59,
+     "end_line": 59
     }
    ]
   },
@@ -927,6 +898,43 @@
    ]
   },
   {
+   "id": "f44",
+   "topic": "public_api",
+   "statement": "Public exceptions: CloseError, ConnectError, ConnectTimeout, CookieConflict, DecodingError, HTTPError, HTTPStatusError, InvalidURL, LocalProtocolError, NetworkError, PoolTimeout, ProtocolError, ProxyError, ReadError, ReadTimeout and 13 more",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "httpx/_exceptions.py",
+     "start_line": 193,
+     "end_line": 193
+    },
+    {
+     "kind": "file",
+     "path": "httpx/_exceptions.py",
+     "start_line": 187,
+     "end_line": 187
+    },
+    {
+     "kind": "file",
+     "path": "httpx/_exceptions.py",
+     "start_line": 140,
+     "end_line": 140
+    },
+    {
+     "kind": "file",
+     "path": "httpx/_exceptions.py",
+     "start_line": 280,
+     "end_line": 280
+    },
+    {
+     "kind": "file",
+     "path": "httpx/_exceptions.py",
+     "start_line": 243,
+     "end_line": 243
+    }
+   ]
+  },
+  {
    "id": "f45",
    "topic": "contribute",
    "statement": "Contribution guide .github/CONTRIBUTING.md has a section \"Reporting Bugs\"",
@@ -940,6 +948,84 @@
    ]
   },
   {
+   "id": "f46",
+   "topic": "contribute",
+   "statement": "Contribution guide .github/CONTRIBUTING.md has a section \"Development\"",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/CONTRIBUTING.md",
+     "start_line": 29,
+     "end_line": 29
+    }
+   ]
+  },
+  {
+   "id": "f47",
+   "topic": "contribute",
+   "statement": "Contribution guide .github/CONTRIBUTING.md has a section \"Testing and Linting\"",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/CONTRIBUTING.md",
+     "start_line": 48,
+     "end_line": 48
+    }
+   ]
+  },
+  {
+   "id": "f48",
+   "topic": "contribute",
+   "statement": "Contribution guide .github/CONTRIBUTING.md has a section \"Documenting\"",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/CONTRIBUTING.md",
+     "start_line": 81,
+     "end_line": 81
+    }
+   ]
+  },
+  {
+   "id": "f49",
+   "topic": "contribute",
+   "statement": "Contribution guide .github/CONTRIBUTING.md has a section \"Resolving Build / CI Failures\"",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/CONTRIBUTING.md",
+     "start_line": 91,
+     "end_line": 91
+    }
+   ]
+  },
+  {
+   "id": "f50",
+   "topic": "contribute",
+   "statement": "Contribution guide .github/CONTRIBUTING.md has a section \"Releasing\"",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/CONTRIBUTING.md",
+     "start_line": 140,
+     "end_line": 140
+    }
+   ]
+  },
+  {
+   "id": "f51",
+   "topic": "contribute",
+   "statement": "Contribution guide .github/CONTRIBUTING.md has a section \"Development proxy setup\"",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/CONTRIBUTING.md",
+     "start_line": 169,
+     "end_line": 169
+    }
+   ]
+  },
+  {
    "id": "f52",
    "topic": "contribute",
    "statement": "CI step \"Install dependencies\" in job Publish release of .github/workflows/publish.yml runs: scripts/install",
@@ -949,6 +1035,32 @@
      "path": ".github/workflows/publish.yml",
      "start_line": 22,
      "end_line": 22
+    }
+   ]
+  },
+  {
+   "id": "f53",
+   "topic": "contribute",
+   "statement": "CI step \"Build package & docs\" in job Publish release of .github/workflows/publish.yml runs: scripts/build",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/publish.yml",
+     "start_line": 24,
+     "end_line": 24
+    }
+   ]
+  },
+  {
+   "id": "f54",
+   "topic": "contribute",
+   "statement": "CI step \"Publish to PyPI & deploy docs\" in job Publish release of .github/workflows/publish.yml runs: scripts/publish",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/publish.yml",
+     "start_line": 26,
+     "end_line": 26
     }
    ]
   },
@@ -1005,45 +1117,85 @@
    ]
   },
   {
+   "id": "f59",
+   "topic": "contribute",
+   "statement": "Contribution guide docs/contributing.md has a section \"Development\"",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "docs/contributing.md",
+     "start_line": 40,
+     "end_line": 40
+    }
+   ]
+  },
+  {
+   "id": "f60",
+   "topic": "contribute",
+   "statement": "Contribution guide docs/contributing.md has a section \"Testing and Linting\"",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "docs/contributing.md",
+     "start_line": 59,
+     "end_line": 59
+    }
+   ]
+  },
+  {
+   "id": "f61",
+   "topic": "contribute",
+   "statement": "Contribution guide docs/contributing.md has a section \"Documenting\"",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "docs/contributing.md",
+     "start_line": 94,
+     "end_line": 94
+    }
+   ]
+  },
+  {
+   "id": "f62",
+   "topic": "contribute",
+   "statement": "Contribution guide docs/contributing.md has a section \"Resolving Build / CI Failures\"",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "docs/contributing.md",
+     "start_line": 104,
+     "end_line": 104
+    }
+   ]
+  },
+  {
+   "id": "f63",
+   "topic": "contribute",
+   "statement": "Contribution guide docs/contributing.md has a section \"Releasing\"",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "docs/contributing.md",
+     "start_line": 153,
+     "end_line": 153
+    }
+   ]
+  },
+  {
+   "id": "f64",
+   "topic": "contribute",
+   "statement": "Contribution guide docs/contributing.md has a section \"Development proxy setup\"",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "docs/contributing.md",
+     "start_line": 182,
+     "end_line": 182
+    }
+   ]
+  },
+  {
    "id": "f65",
-   "topic": "activity",
-   "statement": "Recently closed pull requests were merged a median of 2 hours after being opened (9 merged pull requests measured)",
-   "evidence": [
-    {
-     "kind": "issue",
-     "number": 3836
-    },
-    {
-     "kind": "issue",
-     "number": 3832
-    },
-    {
-     "kind": "issue",
-     "number": 3834
-    }
-   ]
-  },
-  {
-   "id": "f66",
-   "topic": "activity",
-   "statement": "Their first review by someone other than the author came a median of 2 hours after opening (7 pull requests measured)",
-   "evidence": [
-    {
-     "kind": "issue",
-     "number": 3836
-    },
-    {
-     "kind": "issue",
-     "number": 3832
-    },
-    {
-     "kind": "issue",
-     "number": 3834
-    }
-   ]
-  },
-  {
-   "id": "f67",
    "topic": "structure",
    "statement": "Code in httpx/_transports uses code in httpx (12 references)",
    "evidence": [
@@ -1068,7 +1220,7 @@
    ]
   },
   {
-   "id": "f68",
+   "id": "f66",
    "topic": "structure",
    "statement": "Code in httpx uses code in httpx/_transports (3 references)",
    "evidence": [
@@ -1093,7 +1245,7 @@
    ]
   },
   {
-   "id": "f69",
+   "id": "f67",
    "topic": "structure",
    "statement": "Code in tests uses code in httpx (17 references)",
    "evidence": [
@@ -1118,7 +1270,7 @@
    ]
   },
   {
-   "id": "f70",
+   "id": "f68",
    "topic": "structure",
    "statement": "Code in tests/client uses code in httpx (10 references)",
    "evidence": [
@@ -1143,7 +1295,7 @@
    ]
   },
   {
-   "id": "f71",
+   "id": "f69",
    "topic": "structure",
    "statement": "httpx and httpx/_transports each use the other",
    "evidence": [
@@ -1162,7 +1314,7 @@
    ]
   },
   {
-   "id": "f72",
+   "id": "f70",
    "topic": "structure",
    "statement": "httpx/__init__.py is used by 32 other files",
    "evidence": [
@@ -1187,7 +1339,7 @@
    ]
   },
   {
-   "id": "f73",
+   "id": "f71",
    "topic": "structure",
    "statement": "httpx/_models.py is used by 13 other files",
    "evidence": [
@@ -1212,7 +1364,7 @@
    ]
   },
   {
-   "id": "f74",
+   "id": "f72",
    "topic": "structure",
    "statement": "httpx/_types.py is used by 12 other files",
    "evidence": [
@@ -1237,7 +1389,7 @@
    ]
   },
   {
-   "id": "f75",
+   "id": "f73",
    "topic": "structure",
    "statement": "httpx/_exceptions.py is used by 9 other files",
    "evidence": [
@@ -1262,7 +1414,7 @@
    ]
   },
   {
-   "id": "f76",
+   "id": "f74",
    "topic": "structure",
    "statement": "httpx/_urls.py is used by 8 other files",
    "evidence": [
@@ -1285,9 +1437,695 @@
      "end_line": 20
     }
    ]
+  },
+  {
+   "id": "f75",
+   "topic": "history",
+   "statement": "4 commits between 18 Aug 2026 and 16 Nov 2026",
+   "evidence": [
+    {
+     "kind": "commit",
+     "sha": "7cff5f79bc78649bbcd3fd9aa7a74c86e0f63016"
+    },
+    {
+     "kind": "commit",
+     "sha": "08cf535b34a242829883baab36ea7af08a35e2a8"
+    },
+    {
+     "kind": "commit",
+     "sha": "fdc0b4d62b8786be3528e89580ce7af4774ed3eb"
+    }
+   ]
   }
  ],
  "views": {
+  "imports": [
+   {
+    "source": "httpx/__init__.py",
+    "target": "httpx/__version__.py",
+    "line": 1
+   },
+   {
+    "source": "httpx/__init__.py",
+    "target": "httpx/_api.py",
+    "line": 2
+   },
+   {
+    "source": "httpx/__init__.py",
+    "target": "httpx/_auth.py",
+    "line": 3
+   },
+   {
+    "source": "httpx/__init__.py",
+    "target": "httpx/_client.py",
+    "line": 4
+   },
+   {
+    "source": "httpx/__init__.py",
+    "target": "httpx/_config.py",
+    "line": 5
+   },
+   {
+    "source": "httpx/__init__.py",
+    "target": "httpx/_content.py",
+    "line": 6
+   },
+   {
+    "source": "httpx/__init__.py",
+    "target": "httpx/_exceptions.py",
+    "line": 7
+   },
+   {
+    "source": "httpx/__init__.py",
+    "target": "httpx/_models.py",
+    "line": 8
+   },
+   {
+    "source": "httpx/__init__.py",
+    "target": "httpx/_status_codes.py",
+    "line": 9
+   },
+   {
+    "source": "httpx/__init__.py",
+    "target": "httpx/_transports/__init__.py",
+    "line": 10
+   },
+   {
+    "source": "httpx/__init__.py",
+    "target": "httpx/_types.py",
+    "line": 11
+   },
+   {
+    "source": "httpx/__init__.py",
+    "target": "httpx/_urls.py",
+    "line": 12
+   },
+   {
+    "source": "httpx/__init__.py",
+    "target": "httpx/_main.py",
+    "line": 15
+   },
+   {
+    "source": "httpx/_api.py",
+    "target": "httpx/_client.py",
+    "line": 6
+   },
+   {
+    "source": "httpx/_api.py",
+    "target": "httpx/_config.py",
+    "line": 7
+   },
+   {
+    "source": "httpx/_api.py",
+    "target": "httpx/_models.py",
+    "line": 8
+   },
+   {
+    "source": "httpx/_api.py",
+    "target": "httpx/_types.py",
+    "line": 9
+   },
+   {
+    "source": "httpx/_api.py",
+    "target": "httpx/_urls.py",
+    "line": 20
+   },
+   {
+    "source": "httpx/_auth.py",
+    "target": "httpx/_exceptions.py",
+    "line": 11
+   },
+   {
+    "source": "httpx/_auth.py",
+    "target": "httpx/_models.py",
+    "line": 12
+   },
+   {
+    "source": "httpx/_auth.py",
+    "target": "httpx/_utils.py",
+    "line": 13
+   },
+   {
+    "source": "httpx/_client.py",
+    "target": "httpx/__version__.py",
+    "line": 12
+   },
+   {
+    "source": "httpx/_client.py",
+    "target": "httpx/_auth.py",
+    "line": 13
+   },
+   {
+    "source": "httpx/_client.py",
+    "target": "httpx/_config.py",
+    "line": 14
+   },
+   {
+    "source": "httpx/_client.py",
+    "target": "httpx/_decoders.py",
+    "line": 22
+   },
+   {
+    "source": "httpx/_client.py",
+    "target": "httpx/_exceptions.py",
+    "line": 23
+   },
+   {
+    "source": "httpx/_client.py",
+    "target": "httpx/_models.py",
+    "line": 29
+   },
+   {
+    "source": "httpx/_client.py",
+    "target": "httpx/_status_codes.py",
+    "line": 30
+   },
+   {
+    "source": "httpx/_client.py",
+    "target": "httpx/_transports/base.py",
+    "line": 31
+   },
+   {
+    "source": "httpx/_client.py",
+    "target": "httpx/_transports/default.py",
+    "line": 32
+   },
+   {
+    "source": "httpx/_client.py",
+    "target": "httpx/_types.py",
+    "line": 33
+   },
+   {
+    "source": "httpx/_client.py",
+    "target": "httpx/_urls.py",
+    "line": 48
+   },
+   {
+    "source": "httpx/_client.py",
+    "target": "httpx/_utils.py",
+    "line": 49
+   },
+   {
+    "source": "httpx/_config.py",
+    "target": "httpx/_models.py",
+    "line": 6
+   },
+   {
+    "source": "httpx/_config.py",
+    "target": "httpx/_types.py",
+    "line": 7
+   },
+   {
+    "source": "httpx/_config.py",
+    "target": "httpx/_urls.py",
+    "line": 8
+   },
+   {
+    "source": "httpx/_content.py",
+    "target": "httpx/_exceptions.py",
+    "line": 16
+   },
+   {
+    "source": "httpx/_content.py",
+    "target": "httpx/_multipart.py",
+    "line": 17
+   },
+   {
+    "source": "httpx/_content.py",
+    "target": "httpx/_types.py",
+    "line": 18
+   },
+   {
+    "source": "httpx/_content.py",
+    "target": "httpx/_utils.py",
+    "line": 26
+   },
+   {
+    "source": "httpx/_decoders.py",
+    "target": "httpx/_exceptions.py",
+    "line": 14
+   },
+   {
+    "source": "httpx/_exceptions.py",
+    "target": "httpx/_models.py",
+    "line": 40
+   },
+   {
+    "source": "httpx/_main.py",
+    "target": "httpx/_client.py",
+    "line": 17
+   },
+   {
+    "source": "httpx/_main.py",
+    "target": "httpx/_exceptions.py",
+    "line": 18
+   },
+   {
+    "source": "httpx/_main.py",
+    "target": "httpx/_models.py",
+    "line": 19
+   },
+   {
+    "source": "httpx/_main.py",
+    "target": "httpx/_status_codes.py",
+    "line": 20
+   },
+   {
+    "source": "httpx/_models.py",
+    "target": "httpx/_content.py",
+    "line": 13
+   },
+   {
+    "source": "httpx/_models.py",
+    "target": "httpx/_decoders.py",
+    "line": 14
+   },
+   {
+    "source": "httpx/_models.py",
+    "target": "httpx/_exceptions.py",
+    "line": 24
+   },
+   {
+    "source": "httpx/_models.py",
+    "target": "httpx/_multipart.py",
+    "line": 33
+   },
+   {
+    "source": "httpx/_models.py",
+    "target": "httpx/_status_codes.py",
+    "line": 34
+   },
+   {
+    "source": "httpx/_models.py",
+    "target": "httpx/_types.py",
+    "line": 35
+   },
+   {
+    "source": "httpx/_models.py",
+    "target": "httpx/_urls.py",
+    "line": 48
+   },
+   {
+    "source": "httpx/_models.py",
+    "target": "httpx/_utils.py",
+    "line": 49
+   },
+   {
+    "source": "httpx/_multipart.py",
+    "target": "httpx/_types.py",
+    "line": 10
+   },
+   {
+    "source": "httpx/_multipart.py",
+    "target": "httpx/_utils.py",
+    "line": 18
+   },
+   {
+    "source": "httpx/_transports/__init__.py",
+    "target": "httpx/_transports/asgi.py",
+    "line": 1
+   },
+   {
+    "source": "httpx/_transports/__init__.py",
+    "target": "httpx/_transports/base.py",
+    "line": 2
+   },
+   {
+    "source": "httpx/_transports/__init__.py",
+    "target": "httpx/_transports/default.py",
+    "line": 3
+   },
+   {
+    "source": "httpx/_transports/__init__.py",
+    "target": "httpx/_transports/mock.py",
+    "line": 4
+   },
+   {
+    "source": "httpx/_transports/__init__.py",
+    "target": "httpx/_transports/wsgi.py",
+    "line": 5
+   },
+   {
+    "source": "httpx/_transports/asgi.py",
+    "target": "httpx/_models.py",
+    "line": 5
+   },
+   {
+    "source": "httpx/_transports/asgi.py",
+    "target": "httpx/_types.py",
+    "line": 6
+   },
+   {
+    "source": "httpx/_transports/asgi.py",
+    "target": "httpx/_transports/base.py",
+    "line": 7
+   },
+   {
+    "source": "httpx/_transports/base.py",
+    "target": "httpx/_models.py",
+    "line": 6
+   },
+   {
+    "source": "httpx/_transports/default.py",
+    "target": "httpx/__init__.py",
+    "line": 36
+   },
+   {
+    "source": "httpx/_transports/default.py",
+    "target": "httpx/_config.py",
+    "line": 38
+   },
+   {
+    "source": "httpx/_transports/default.py",
+    "target": "httpx/_exceptions.py",
+    "line": 39
+   },
+   {
+    "source": "httpx/_transports/default.py",
+    "target": "httpx/_models.py",
+    "line": 55
+   },
+   {
+    "source": "httpx/_transports/default.py",
+    "target": "httpx/_types.py",
+    "line": 56
+   },
+   {
+    "source": "httpx/_transports/default.py",
+    "target": "httpx/_urls.py",
+    "line": 57
+   },
+   {
+    "source": "httpx/_transports/default.py",
+    "target": "httpx/_transports/base.py",
+    "line": 58
+   },
+   {
+    "source": "httpx/_transports/mock.py",
+    "target": "httpx/_models.py",
+    "line": 5
+   },
+   {
+    "source": "httpx/_transports/mock.py",
+    "target": "httpx/_transports/base.py",
+    "line": 6
+   },
+   {
+    "source": "httpx/_transports/wsgi.py",
+    "target": "httpx/_models.py",
+    "line": 8
+   },
+   {
+    "source": "httpx/_transports/wsgi.py",
+    "target": "httpx/_types.py",
+    "line": 9
+   },
+   {
+    "source": "httpx/_transports/wsgi.py",
+    "target": "httpx/_transports/base.py",
+    "line": 10
+   },
+   {
+    "source": "httpx/_types.py",
+    "target": "httpx/_auth.py",
+    "line": 25
+   },
+   {
+    "source": "httpx/_types.py",
+    "target": "httpx/_config.py",
+    "line": 26
+   },
+   {
+    "source": "httpx/_types.py",
+    "target": "httpx/_models.py",
+    "line": 27
+   },
+   {
+    "source": "httpx/_types.py",
+    "target": "httpx/_urls.py",
+    "line": 28
+   },
+   {
+    "source": "httpx/_urlparse.py",
+    "target": "httpx/_exceptions.py",
+    "line": 27
+   },
+   {
+    "source": "httpx/_urls.py",
+    "target": "httpx/_types.py",
+    "line": 8
+   },
+   {
+    "source": "httpx/_urls.py",
+    "target": "httpx/_urlparse.py",
+    "line": 9
+   },
+   {
+    "source": "httpx/_urls.py",
+    "target": "httpx/_utils.py",
+    "line": 10
+   },
+   {
+    "source": "httpx/_utils.py",
+    "target": "httpx/_types.py",
+    "line": 9
+   },
+   {
+    "source": "httpx/_utils.py",
+    "target": "httpx/_urls.py",
+    "line": 12
+   },
+   {
+    "source": "httpx/_utils.py",
+    "target": "httpx/_urls.py",
+    "line": 163
+   },
+   {
+    "source": "tests/client/test_async_client.py",
+    "target": "httpx/__init__.py",
+    "line": 8
+   },
+   {
+    "source": "tests/client/test_auth.py",
+    "target": "httpx/__init__.py",
+    "line": 18
+   },
+   {
+    "source": "tests/client/test_auth.py",
+    "target": "tests/common.py",
+    "line": 20
+   },
+   {
+    "source": "tests/client/test_client.py",
+    "target": "httpx/__init__.py",
+    "line": 9
+   },
+   {
+    "source": "tests/client/test_cookies.py",
+    "target": "httpx/__init__.py",
+    "line": 5
+   },
+   {
+    "source": "tests/client/test_event_hooks.py",
+    "target": "httpx/__init__.py",
+    "line": 3
+   },
+   {
+    "source": "tests/client/test_headers.py",
+    "target": "httpx/__init__.py",
+    "line": 5
+   },
+   {
+    "source": "tests/client/test_properties.py",
+    "target": "httpx/__init__.py",
+    "line": 1
+   },
+   {
+    "source": "tests/client/test_proxies.py",
+    "target": "httpx/__init__.py",
+    "line": 4
+   },
+   {
+    "source": "tests/client/test_queryparams.py",
+    "target": "httpx/__init__.py",
+    "line": 1
+   },
+   {
+    "source": "tests/client/test_redirects.py",
+    "target": "httpx/__init__.py",
+    "line": 5
+   },
+   {
+    "source": "tests/conftest.py",
+    "target": "httpx/__init__.py",
+    "line": 20
+   },
+   {
+    "source": "tests/conftest.py",
+    "target": "tests/concurrency.py",
+    "line": 21
+   },
+   {
+    "source": "tests/models/test_cookies.py",
+    "target": "httpx/__init__.py",
+    "line": 5
+   },
+   {
+    "source": "tests/models/test_headers.py",
+    "target": "httpx/__init__.py",
+    "line": 3
+   },
+   {
+    "source": "tests/models/test_queryparams.py",
+    "target": "httpx/__init__.py",
+    "line": 3
+   },
+   {
+    "source": "tests/models/test_requests.py",
+    "target": "httpx/__init__.py",
+    "line": 6
+   },
+   {
+    "source": "tests/models/test_responses.py",
+    "target": "httpx/__init__.py",
+    "line": 8
+   },
+   {
+    "source": "tests/models/test_url.py",
+    "target": "httpx/__init__.py",
+    "line": 3
+   },
+   {
+    "source": "tests/models/test_whatwg.py",
+    "target": "httpx/_urlparse.py",
+    "line": 9
+   },
+   {
+    "source": "tests/test_api.py",
+    "target": "httpx/__init__.py",
+    "line": 5
+   },
+   {
+    "source": "tests/test_api.py",
+    "target": "httpx/__init__.py",
+    "line": 98
+   },
+   {
+    "source": "tests/test_asgi.py",
+    "target": "httpx/__init__.py",
+    "line": 5
+   },
+   {
+    "source": "tests/test_auth.py",
+    "target": "httpx/__init__.py",
+    "line": 11
+   },
+   {
+    "source": "tests/test_config.py",
+    "target": "httpx/__init__.py",
+    "line": 8
+   },
+   {
+    "source": "tests/test_content.py",
+    "target": "httpx/__init__.py",
+    "line": 6
+   },
+   {
+    "source": "tests/test_decoders.py",
+    "target": "httpx/__init__.py",
+    "line": 11
+   },
+   {
+    "source": "tests/test_exceptions.py",
+    "target": "httpx/__init__.py",
+    "line": 8
+   },
+   {
+    "source": "tests/test_exported_members.py",
+    "target": "httpx/__init__.py",
+    "line": 1
+   },
+   {
+    "source": "tests/test_main.py",
+    "target": "httpx/__init__.py",
+    "line": 6
+   },
+   {
+    "source": "tests/test_multipart.py",
+    "target": "httpx/__init__.py",
+    "line": 9
+   },
+   {
+    "source": "tests/test_status_codes.py",
+    "target": "httpx/__init__.py",
+    "line": 1
+   },
+   {
+    "source": "tests/test_timeouts.py",
+    "target": "httpx/__init__.py",
+    "line": 3
+   },
+   {
+    "source": "tests/test_utils.py",
+    "target": "httpx/__init__.py",
+    "line": 8
+   },
+   {
+    "source": "tests/test_utils.py",
+    "target": "httpx/_utils.py",
+    "line": 9
+   },
+   {
+    "source": "tests/test_wsgi.py",
+    "target": "httpx/__init__.py",
+    "line": 11
+   }
+  ],
+  "tests": [
+   "tests/__init__.py",
+   "tests/client/__init__.py",
+   "tests/client/test_async_client.py",
+   "tests/client/test_auth.py",
+   "tests/client/test_client.py",
+   "tests/client/test_cookies.py",
+   "tests/client/test_event_hooks.py",
+   "tests/client/test_headers.py",
+   "tests/client/test_properties.py",
+   "tests/client/test_proxies.py",
+   "tests/client/test_queryparams.py",
+   "tests/client/test_redirects.py",
+   "tests/common.py",
+   "tests/concurrency.py",
+   "tests/conftest.py",
+   "tests/fixtures/.netrc",
+   "tests/fixtures/.netrc-nopassword",
+   "tests/models/__init__.py",
+   "tests/models/test_cookies.py",
+   "tests/models/test_headers.py",
+   "tests/models/test_queryparams.py",
+   "tests/models/test_requests.py",
+   "tests/models/test_responses.py",
+   "tests/models/test_url.py",
+   "tests/models/test_whatwg.py",
+   "tests/models/whatwg.json",
+   "tests/test_api.py",
+   "tests/test_asgi.py",
+   "tests/test_auth.py",
+   "tests/test_config.py",
+   "tests/test_content.py",
+   "tests/test_decoders.py",
+   "tests/test_exceptions.py",
+   "tests/test_exported_members.py",
+   "tests/test_main.py",
+   "tests/test_multipart.py",
+   "tests/test_status_codes.py",
+   "tests/test_timeouts.py",
+   "tests/test_utils.py",
+   "tests/test_wsgi.py"
+  ],
+  "routes_total": 2,
+  "api_total": 67,
+  "history_days": 90,
   "stats": [
    {
     "label": "Commit",
@@ -1862,6 +2700,276 @@
      "path": "httpx/_exceptions.py",
      "line": 193
     }
+   },
+   {
+    "name": "ConnectError",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Failed to establish a connection.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 187
+    }
+   },
+   {
+    "name": "ConnectTimeout",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Timed out while connecting to the host.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 140
+    }
+   },
+   {
+    "name": "CookieConflict",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Attempted to lookup a cookie by name, but multiple cookies existed.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 280
+    }
+   },
+   {
+    "name": "DecodingError",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Decoding of the response failed, due to a malformed encoding.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 243
+    }
+   },
+   {
+    "name": "HTTPError",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Base class for `RequestError` and `HTTPStatusError`.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 74
+    }
+   },
+   {
+    "name": "HTTPStatusError",
+    "kind": "exception",
+    "signature": "",
+    "summary": "The response had an error HTTP status of 4xx or 5xx.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 258
+    }
+   },
+   {
+    "name": "InvalidURL",
+    "kind": "exception",
+    "signature": "",
+    "summary": "URL is improperly formed or cannot be parsed.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 271
+    }
+   },
+   {
+    "name": "LocalProtocolError",
+    "kind": "exception",
+    "signature": "",
+    "summary": "A protocol was violated by the client.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 222
+    }
+   },
+   {
+    "name": "NetworkError",
+    "kind": "exception",
+    "signature": "",
+    "summary": "The base class for network-related errors.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 167
+    }
+   },
+   {
+    "name": "PoolTimeout",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Timed out waiting to acquire a connection from the pool.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 158
+    }
+   },
+   {
+    "name": "ProtocolError",
+    "kind": "exception",
+    "signature": "",
+    "summary": "The protocol was violated.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 216
+    }
+   },
+   {
+    "name": "ProxyError",
+    "kind": "exception",
+    "signature": "",
+    "summary": "An error occurred while establishing a proxy connection.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 202
+    }
+   },
+   {
+    "name": "ReadError",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Failed to receive data from the network.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 175
+    }
+   },
+   {
+    "name": "ReadTimeout",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Timed out while receiving data from the host.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 146
+    }
+   },
+   {
+    "name": "RemoteProtocolError",
+    "kind": "exception",
+    "signature": "",
+    "summary": "The protocol was violated by the server.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 232
+    }
+   },
+   {
+    "name": "RequestError",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Base class for all exceptions that may occur when issuing a `.request()`.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 107
+    }
+   },
+   {
+    "name": "RequestNotRead",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Attempted to access streaming request content, without having called `read()`.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 351
+    }
+   },
+   {
+    "name": "ResponseNotRead",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Attempted to access streaming response content, without having called `read()`.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 338
+    }
+   },
+   {
+    "name": "StreamClosed",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Attempted to read or stream response content, but the request has been closed.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 327
+    }
+   },
+   {
+    "name": "StreamConsumed",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Attempted to read or stream content, but the content has already been streamed.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 309
+    }
+   },
+   {
+    "name": "StreamError",
+    "kind": "exception",
+    "signature": "",
+    "summary": "The base class for stream exceptions.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 297
+    }
+   },
+   {
+    "name": "TimeoutException",
+    "kind": "exception",
+    "signature": "",
+    "summary": "The base class for timeout errors.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 132
+    }
+   },
+   {
+    "name": "TooManyRedirects",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Too many redirects.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 249
+    }
+   },
+   {
+    "name": "TransportError",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Base class for all exceptions that occur at the level of the Transport API.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 123
+    }
+   },
+   {
+    "name": "UnsupportedProtocol",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Attempted to make a request to an unsupported protocol.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 208
+    }
+   },
+   {
+    "name": "WriteError",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Failed to send data through the network.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 181
+    }
+   },
+   {
+    "name": "WriteTimeout",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Timed out while sending data to the host.",
+    "place": {
+     "path": "httpx/_exceptions.py",
+     "line": 152
+    }
    }
   ],
   "api_root": "httpx/__init__.py",
@@ -1894,5 +3002,5 @@
    }
   ]
  },
- "written_at": "2026-11-20"
+ "written_at": "2026-12-18"
 }

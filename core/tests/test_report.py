@@ -56,7 +56,9 @@ def test_report_without_a_key_explains(
     repo: RepoBuilder, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    result = CliRunner().invoke(cli.app, ["report", str(repo.path), "--workdir", str(tmp_path)])
+    result = CliRunner().invoke(
+        cli.app, ["report", str(repo.path), "--model", "anthropic:test", "--workdir", str(tmp_path)]
+    )
     assert result.exit_code == 1
     assert "set ANTHROPIC_API_KEY" in result.output
 
@@ -71,7 +73,16 @@ def test_report_keeps_supported_claims_and_writes_markdown(
 
     monkeypatch.setattr(cli, "make_client", make_client)
     out, md = tmp_path / "r.json", tmp_path / "r.md"
-    args = ["report", str(repo.path), "--out", str(out), "--markdown", str(md)]
+    args = [
+        "report",
+        str(repo.path),
+        "--model",
+        "fake:test",
+        "--out",
+        str(out),
+        "--markdown",
+        str(md),
+    ]
     args += ["--workdir", str(tmp_path / "w"), "--cache", str(tmp_path / "c.sqlite")]
     result = CliRunner().invoke(cli.app, args)
     assert result.exit_code == 0, result.output

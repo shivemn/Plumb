@@ -1,61 +1,66 @@
 {
  "schema_version": 1,
+ "analyzer_revision": 1,
+ "prompt_revision": null,
  "repo": {
   "owner": "shivemn",
   "name": "Plumb",
-  "commit": "cc9ebcb41d2878dc0ea9394114c4dbbc4ade125e"
+  "commit": "158e5bffbd1ab32b18762ec9886e10e7d417ecf5"
  },
  "kind": "service",
- "model": "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free",
+ "mode": "analysis",
+ "model": "plumb:analysis",
  "sections": [
   {
    "id": "overview",
    "title": "In short",
    "claims": [
     {
-     "text": "This is a Python service built around a FastAPI server exposing four routes under /api for health checks and job management, backed by SQLite, with a Typer-based CLI offering eight commands including serve, worker, and analysis tools.",
+     "text": "Start with POST /api/jobs in core/src/plumb/server/app.py to see how Plumb handles a request.",
      "fact_ids": [
-      "f1",
-      "f11",
-      "f13",
-      "f14",
-      "f15",
-      "f16",
-      "f17",
-      "f18",
-      "f19",
-      "f20",
-      "f21",
-      "f22",
-      "f23",
-      "f24",
-      "f25",
-      "f26"
+      "f29"
      ]
     },
     {
-     "text": "It is run via the plumb CLI commands such as serve to start the API server or worker to process jobs, while continuous integration and deployment are handled through three GitHub Actions workflows and a pyproject.toml build configuration.",
+     "text": "8 HTTP routes found.",
      "fact_ids": [
-      "f7",
-      "f8",
-      "f9",
-      "f10",
-      "f19",
-      "f23",
-      "f24"
+      "f27"
+     ]
+    },
+    {
+     "text": "8 commands found.",
+     "fact_ids": [
+      "f36"
      ]
     }
    ]
   },
   {
    "id": "system",
-   "title": "System design",
+   "title": "How it connects",
    "claims": [
     {
-     "text": "The service stores data locally in SQLite and authenticates to GitHub using a GITHUB_TOKEN read from the environment at runtime.",
+     "text": "Service run from this repo: Plumb (Dockerfile, runs [\"plumb\", \"serve\", \"--host\", \"0.0.0.0\"]).",
      "fact_ids": [
-      "f11",
-      "f12"
+      "f14"
+     ]
+    },
+    {
+     "text": "Service run from this repo: api (Compose service built from .).",
+     "fact_ids": [
+      "f15"
+     ]
+    },
+    {
+     "text": "Service run from this repo: plumb-api (Render web service).",
+     "fact_ids": [
+      "f16"
+     ]
+    },
+    {
+     "text": "Database, cache or queue: SQLite (imports sqlite3).",
+     "fact_ids": [
+      "f17"
      ]
     }
    ]
@@ -65,10 +70,21 @@
    "title": "How a request moves",
    "claims": [
     {
-     "text": "Requests enter through route handlers in core/src/plumb/server/app.py (e.g., add_job for POST /api/jobs), which then delegate to core/src/plumb/source.py for parsing and to a _view function for further processing.",
+     "text": "POST /api/jobs/{job_id}/verify is handled by verify_answers in core/src/plumb/server/app.py; verify_answers calls plan_report in core/src/plumb/writer/plan.py, parse_answer in core/src/plumb/writer/write.py, verify in core/src/plumb/verify.py and today in core/src/plumb/views.py; plan_report calls _prompt; 4 more steps not shown.",
      "fact_ids": [
-      "f31",
-      "f32"
+      "f49"
+     ]
+    },
+    {
+     "text": "GET /api/jobs/{job_id}/tasks is handled by get_tasks in core/src/plumb/server/app.py; get_tasks calls plan_report in core/src/plumb/writer/plan.py; plan_report calls _prompt; _prompt calls _one_line.",
+     "fact_ids": [
+      "f50"
+     ]
+    },
+    {
+     "text": "POST /api/jobs is handled by add_job in core/src/plumb/server/app.py; add_job calls parse_github in core/src/plumb/source.py and _view.",
+     "fact_ids": [
+      "f51"
      ]
     }
    ]
@@ -78,30 +94,21 @@
    "title": "Ways in",
    "claims": [
     {
-     "text": "The service exposes a FastAPI HTTP interface with four routes defined in core/src/plumb/server/app.py, while the main CLI entry point plumb is declared in core/pyproject.toml and dispatches eight Typer commands implemented in core/src/plumb/cli.py.",
+     "text": "HTTP route GET /api/health (fastapi) in core/src/plumb/server/app.py.",
      "fact_ids": [
-      "f13",
-      "f14",
-      "f15",
-      "f16",
-      "f17",
-      "f19",
-      "f20",
-      "f21",
-      "f22",
-      "f23",
-      "f24",
-      "f25",
-      "f26"
+      "f28"
      ]
     },
     {
-     "text": "Separately, the eval directory contains three standalone script entry points (judge.py, provider_cors.py, run.py) that run independently of the core service and CLI.",
+     "text": "HTTP route GET /api/jobs/{job_id} (fastapi) in core/src/plumb/server/app.py.",
      "fact_ids": [
-      "f27",
-      "f28",
-      "f29",
       "f30"
+     ]
+    },
+    {
+     "text": "HTTP route GET /api/jobs/{job_id}/facts (fastapi) in core/src/plumb/server/app.py.",
+     "fact_ids": [
+      "f31"
      ]
     }
    ]
@@ -111,32 +118,21 @@
    "title": "Code map",
    "claims": [
     {
-     "text": "The core package (core/src/plumb) sits at the center with bidirectional dependencies to its server and writer submodules, while the separate eval module depends on core.",
+     "text": "Code in core/src/plumb/server uses code in core/src/plumb (11 references).",
      "fact_ids": [
-      "f41",
-      "f42",
-      "f43",
-      "f44",
-      "f45",
-      "f48",
-      "f49"
+      "f66"
      ]
     },
     {
-     "text": "Tests in core/tests rely heavily on core (78 references) and writer (7 references), and share a common conftest.py used by 20 test files.",
+     "text": "Code in core/src/plumb uses code in core/src/plumb/server (7 references).",
      "fact_ids": [
-      "f46",
-      "f47",
-      "f53"
+      "f67"
      ]
     },
     {
-     "text": "Within core, inventory.py (35 dependents), entrypoints.py (20), model.py (20), and imports.py (10) are the most reused files, making them key entry points for understanding the codebase.",
+     "text": "Code in core/src/plumb uses code in core/src/plumb/writer (6 references).",
      "fact_ids": [
-      "f50",
-      "f51",
-      "f52",
-      "f54"
+      "f68"
      ]
     }
    ]
@@ -146,26 +142,15 @@
    "title": "Hot spots",
    "claims": [
     {
-     "text": "Recent development centers on the core pipeline modules — facts.py, cli.py, entrypoints.py, model.py, and pipeline.py — which together account for most commits and frequently change in tandem.",
+     "text": "87 commits between 24 Aug 2026 and 22 Nov 2026.",
      "fact_ids": [
-      "f55",
-      "f56",
-      "f57",
-      "f58",
-      "f61",
-      "f63",
-      "f67",
-      "f69",
-      "f71",
-      "f73"
+      "f81"
      ]
     },
     {
-     "text": "The tightest change coupling appears between entrypoints.py and its test file (9 co-changes), cli.py with facts.py (9), and system.py with its test file (6), indicating feature work and test updates happen together.",
+     "text": "core/src/plumb/cli.py changed in 21 commits by 1 author between 24 Aug 2026 and 22 Nov 2026.",
      "fact_ids": [
-      "f66",
-      "f67",
-      "f70"
+      "f82"
      ]
     }
    ]
@@ -175,71 +160,163 @@
    "title": "How to contribute",
    "claims": [
     {
-     "text": "Set up the project by running uv sync --locked to install locked dependencies as the CI does.",
+     "text": "A CI step in job core of .github/workflows/ci.yml from core runs: uv sync --locked.",
      "fact_ids": [
-      "f33"
+      "f53"
      ]
     },
     {
-     "text": "Run linting and format checks across both the core and eval directories with uv run ruff check . ../eval and uv run ruff format --check . ../eval.",
+     "text": "A CI step in job core of .github/workflows/ci.yml from core runs: uv run pytest.",
      "fact_ids": [
-      "f34",
-      "f35"
+      "f57"
      ]
     },
     {
-     "text": "Type-check the codebase with uv run pyright and run the test suite with uv run pytest.",
+     "text": "A CI step in job core of .github/workflows/ci.yml from core runs: uv run ruff check . ../eval.",
      "fact_ids": [
-      "f36",
-      "f37"
+      "f54"
      ]
     },
     {
-     "text": "Validate the generated schema matches the Python models by running uv run plumb schema and confirming no uncommitted changes with git diff --exit-code ../schema.",
+     "text": "A CI step in job core of .github/workflows/ci.yml from core runs: uv run ruff format --check . ../eval.",
      "fact_ids": [
-      "f38",
-      "f39"
+      "f55"
      ]
     },
     {
-     "text": "Execute the evaluation suite with uv run python ../eval/run.py as the eval workflow does.",
+     "text": "A CI step in job core of .github/workflows/ci.yml from core runs: uv run pyright.",
      "fact_ids": [
-      "f40"
+      "f56"
      ]
     }
    ]
   }
  ],
- "removed": [
-  {
-   "section": "overview",
-   "text": "The codebase centers on a core package where server/app.py defines the HTTP endpoints and cli.py registers all commands, alongside a small set of JavaScript, CSS, and HTML assets and three evaluation scripts run as standalone entry points.",
-   "reason": "names something its facts do not: cli.py"
-  }
- ],
+ "removed": [],
  "facts": [
   {
    "id": "f1",
    "topic": "kind",
-   "statement": "Looks like a service repo: 4 route(s), consumer(s) or scheduled job(s)",
+   "statement": "Looks like a service repo: 3 deployable service(s) and 8 route(s), consumer(s) or scheduled job(s)",
    "evidence": [
     {
      "kind": "file",
-     "path": "core/src/plumb/server/app.py",
-     "start_line": 67,
-     "end_line": 67
+     "path": "Dockerfile",
+     "start_line": 13,
+     "end_line": 13
     },
     {
      "kind": "file",
-     "path": "core/src/plumb/server/app.py",
-     "start_line": 71,
-     "end_line": 71
+     "path": "compose.yaml",
+     "start_line": 12,
+     "end_line": 12
     },
     {
      "kind": "file",
-     "path": "core/src/plumb/server/app.py",
-     "start_line": 86,
-     "end_line": 86
+     "path": "render.yaml",
+     "start_line": 10,
+     "end_line": 10
+    }
+   ]
+  },
+  {
+   "id": "f2",
+   "topic": "languages",
+   "statement": "45 source files in python, 8,783 lines in all",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "core/src/plumb/entrypoints.py",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "file",
+     "path": "core/src/plumb/facts.py",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "file",
+     "path": "core/src/plumb/system.py",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f3",
+   "topic": "languages",
+   "statement": "9 source files in javascript, 1,869 lines in all",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "web/assets/report.js",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "file",
+     "path": "web/assets/home.js",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "file",
+     "path": "web/assets/job.js",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f4",
+   "topic": "languages",
+   "statement": "1 source file in css, 656 lines in all",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "web/assets/plumb.css",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f5",
+   "topic": "languages",
+   "statement": "3 source files in html, 121 lines in all",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "web/privacy.html",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "file",
+     "path": "web/index.html",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "file",
+     "path": "web/report.html",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f6",
+   "topic": "skipped",
+   "statement": "1 generated file left out of the analysis",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "core/uv.lock",
+     "start_line": null,
+     "end_line": null
     }
    ]
   },
@@ -285,6 +362,32 @@
   {
    "id": "f10",
    "topic": "build",
+   "statement": "Build or deploy file Dockerfile",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "Dockerfile",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f11",
+   "topic": "build",
+   "statement": "Build or deploy file compose.yaml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "compose.yaml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f12",
+   "topic": "build",
    "statement": "Build or deploy file core/pyproject.toml",
    "evidence": [
     {
@@ -296,7 +399,59 @@
    ]
   },
   {
-   "id": "f11",
+   "id": "f13",
+   "topic": "build",
+   "statement": "Build or deploy file render.yaml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "render.yaml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f14",
+   "topic": "system",
+   "statement": "Service run from this repo: Plumb (Dockerfile, runs [\"plumb\", \"serve\", \"--host\", \"0.0.0.0\"])",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "Dockerfile",
+     "start_line": 13,
+     "end_line": 13
+    }
+   ]
+  },
+  {
+   "id": "f15",
+   "topic": "system",
+   "statement": "Service run from this repo: api (Compose service built from .)",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "compose.yaml",
+     "start_line": 12,
+     "end_line": 12
+    }
+   ]
+  },
+  {
+   "id": "f16",
+   "topic": "system",
+   "statement": "Service run from this repo: plumb-api (Render web service)",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "render.yaml",
+     "start_line": 10,
+     "end_line": 10
+    }
+   ]
+  },
+  {
+   "id": "f17",
    "topic": "system",
    "statement": "Database, cache or queue: SQLite (imports sqlite3)",
    "evidence": [
@@ -315,97 +470,259 @@
    ]
   },
   {
-   "id": "f12",
+   "id": "f18",
+   "topic": "system",
+   "statement": "Other container: site (Compose service, image plumb:local)",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "compose.yaml",
+     "start_line": 28,
+     "end_line": 28
+    }
+   ]
+  },
+  {
+   "id": "f19",
    "topic": "settings",
-   "statement": "Setting GITHUB_TOKEN is read from the environment in core/src/plumb/cli.py",
+   "statement": "Setting ANTHROPIC_API_KEY is read from the environment in compose.yaml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "compose.yaml",
+     "start_line": 23,
+     "end_line": 23
+    }
+   ]
+  },
+  {
+   "id": "f20",
+   "topic": "settings",
+   "statement": "Setting GITHUB_TOKEN is read from the environment in compose.yaml, core/src/plumb/cli.py",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "compose.yaml",
+     "start_line": 24,
+     "end_line": 24
+    },
+    {
+     "kind": "file",
+     "path": "core/src/plumb/cli.py",
+     "start_line": 107,
+     "end_line": 107
+    }
+   ]
+  },
+  {
+   "id": "f21",
+   "topic": "settings",
+   "statement": "Setting OPENROUTER_API_KEY is read from the environment in compose.yaml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "compose.yaml",
+     "start_line": 22,
+     "end_line": 22
+    }
+   ]
+  },
+  {
+   "id": "f22",
+   "topic": "settings",
+   "statement": "Setting PLUMB_DAILY_REPORTS is read from the environment in compose.yaml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "compose.yaml",
+     "start_line": 21,
+     "end_line": 21
+    }
+   ]
+  },
+  {
+   "id": "f23",
+   "topic": "settings",
+   "statement": "Setting PLUMB_HOME is read from the environment in core/src/plumb/cli.py",
    "evidence": [
     {
      "kind": "file",
      "path": "core/src/plumb/cli.py",
-     "start_line": 104,
-     "end_line": 104
+     "start_line": 57,
+     "end_line": 57
     }
    ]
   },
   {
-   "id": "f13",
+   "id": "f24",
+   "topic": "settings",
+   "statement": "Setting PLUMB_MODEL is read from the environment in compose.yaml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "compose.yaml",
+     "start_line": 20,
+     "end_line": 20
+    }
+   ]
+  },
+  {
+   "id": "f25",
+   "topic": "settings",
+   "statement": "Setting PYTHON_IMAGE is read from the environment in Dockerfile",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "Dockerfile",
+     "start_line": 16,
+     "end_line": 16
+    }
+   ]
+  },
+  {
+   "id": "f26",
+   "topic": "settings",
+   "statement": "Setting UV_IMAGE is read from the environment in Dockerfile",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "Dockerfile",
+     "start_line": 13,
+     "end_line": 13
+    }
+   ]
+  },
+  {
+   "id": "f27",
    "topic": "entry_points",
-   "statement": "4 http routes found",
+   "statement": "8 http routes found",
    "evidence": [
     {
      "kind": "file",
      "path": "core/src/plumb/server/app.py",
-     "start_line": 67,
-     "end_line": 67
+     "start_line": 147,
+     "end_line": 147
     },
     {
      "kind": "file",
      "path": "core/src/plumb/server/app.py",
-     "start_line": 71,
-     "end_line": 71
+     "start_line": 161,
+     "end_line": 161
     },
     {
      "kind": "file",
      "path": "core/src/plumb/server/app.py",
-     "start_line": 86,
-     "end_line": 86
+     "start_line": 187,
+     "end_line": 187
     }
    ]
   },
   {
-   "id": "f14",
+   "id": "f28",
    "topic": "entry_points",
    "statement": "HTTP route GET /api/health (fastapi) in core/src/plumb/server/app.py",
    "evidence": [
     {
      "kind": "file",
      "path": "core/src/plumb/server/app.py",
-     "start_line": 67,
-     "end_line": 67
+     "start_line": 147,
+     "end_line": 147
     }
    ]
   },
   {
-   "id": "f15",
+   "id": "f29",
    "topic": "entry_points",
    "statement": "HTTP route POST /api/jobs (fastapi) in core/src/plumb/server/app.py",
    "evidence": [
     {
      "kind": "file",
      "path": "core/src/plumb/server/app.py",
-     "start_line": 71,
-     "end_line": 71
+     "start_line": 161,
+     "end_line": 161
     }
    ]
   },
   {
-   "id": "f16",
+   "id": "f30",
    "topic": "entry_points",
    "statement": "HTTP route GET /api/jobs/{job_id} (fastapi) in core/src/plumb/server/app.py",
    "evidence": [
     {
      "kind": "file",
      "path": "core/src/plumb/server/app.py",
-     "start_line": 86,
-     "end_line": 86
+     "start_line": 187,
+     "end_line": 187
     }
    ]
   },
   {
-   "id": "f17",
+   "id": "f31",
    "topic": "entry_points",
    "statement": "HTTP route GET /api/jobs/{job_id}/facts (fastapi) in core/src/plumb/server/app.py",
    "evidence": [
     {
      "kind": "file",
      "path": "core/src/plumb/server/app.py",
-     "start_line": 93,
-     "end_line": 93
+     "start_line": 194,
+     "end_line": 194
     }
    ]
   },
   {
-   "id": "f18",
+   "id": "f32",
+   "topic": "entry_points",
+   "statement": "HTTP route GET /api/jobs/{job_id}/views (fastapi) in core/src/plumb/server/app.py",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "core/src/plumb/server/app.py",
+     "start_line": 198,
+     "end_line": 198
+    }
+   ]
+  },
+  {
+   "id": "f33",
+   "topic": "entry_points",
+   "statement": "HTTP route GET /api/jobs/{job_id}/report (fastapi) in core/src/plumb/server/app.py",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "core/src/plumb/server/app.py",
+     "start_line": 205,
+     "end_line": 205
+    }
+   ]
+  },
+  {
+   "id": "f34",
+   "topic": "entry_points",
+   "statement": "HTTP route GET /api/jobs/{job_id}/tasks (fastapi) in core/src/plumb/server/app.py",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "core/src/plumb/server/app.py",
+     "start_line": 212,
+     "end_line": 212
+    }
+   ]
+  },
+  {
+   "id": "f35",
+   "topic": "entry_points",
+   "statement": "HTTP route POST /api/jobs/{job_id}/verify (fastapi) in core/src/plumb/server/app.py",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "core/src/plumb/server/app.py",
+     "start_line": 231,
+     "end_line": 231
+    }
+   ]
+  },
+  {
+   "id": "f36",
    "topic": "entry_points",
    "statement": "8 commands found",
    "evidence": [
@@ -424,13 +741,13 @@
     {
      "kind": "file",
      "path": "core/src/plumb/cli.py",
-     "start_line": 59,
-     "end_line": 59
+     "start_line": 62,
+     "end_line": 62
     }
    ]
   },
   {
-   "id": "f19",
+   "id": "f37",
    "topic": "entry_points",
    "statement": "Command plumb (plumb.cli:app) (package) in core/pyproject.toml",
    "evidence": [
@@ -443,7 +760,7 @@
    ]
   },
   {
-   "id": "f20",
+   "id": "f38",
    "topic": "entry_points",
    "statement": "Command schema (typer) in core/src/plumb/cli.py",
    "evidence": [
@@ -456,85 +773,85 @@
    ]
   },
   {
-   "id": "f21",
+   "id": "f39",
    "topic": "entry_points",
    "statement": "Command analyse (typer) in core/src/plumb/cli.py",
    "evidence": [
     {
      "kind": "file",
      "path": "core/src/plumb/cli.py",
-     "start_line": 59,
-     "end_line": 59
+     "start_line": 62,
+     "end_line": 62
     }
    ]
   },
   {
-   "id": "f22",
+   "id": "f40",
    "topic": "entry_points",
    "statement": "Command report (typer) in core/src/plumb/cli.py",
    "evidence": [
     {
      "kind": "file",
      "path": "core/src/plumb/cli.py",
-     "start_line": 137,
-     "end_line": 137
+     "start_line": 140,
+     "end_line": 140
     }
    ]
   },
   {
-   "id": "f23",
+   "id": "f41",
    "topic": "entry_points",
    "statement": "Command serve (typer) in core/src/plumb/cli.py",
    "evidence": [
     {
      "kind": "file",
      "path": "core/src/plumb/cli.py",
-     "start_line": 221,
-     "end_line": 221
+     "start_line": 224,
+     "end_line": 224
     }
    ]
   },
   {
-   "id": "f24",
+   "id": "f42",
    "topic": "entry_points",
    "statement": "Command worker (typer) in core/src/plumb/cli.py",
    "evidence": [
     {
      "kind": "file",
      "path": "core/src/plumb/cli.py",
-     "start_line": 238,
-     "end_line": 238
+     "start_line": 285,
+     "end_line": 285
     }
    ]
   },
   {
-   "id": "f25",
+   "id": "f43",
    "topic": "entry_points",
    "statement": "Command build (typer) in core/src/plumb/cli.py",
    "evidence": [
     {
      "kind": "file",
      "path": "core/src/plumb/cli.py",
-     "start_line": 274,
-     "end_line": 274
+     "start_line": 331,
+     "end_line": 331
     }
    ]
   },
   {
-   "id": "f26",
+   "id": "f44",
    "topic": "entry_points",
    "statement": "Command index (typer) in core/src/plumb/cli.py",
    "evidence": [
     {
      "kind": "file",
      "path": "core/src/plumb/cli.py",
-     "start_line": 333,
-     "end_line": 333
+     "start_line": 390,
+     "end_line": 390
     }
    ]
   },
   {
-   "id": "f27",
+   "id": "f45",
    "topic": "entry_points",
    "statement": "3 program entrys found",
    "evidence": [
@@ -559,7 +876,7 @@
    ]
   },
   {
-   "id": "f28",
+   "id": "f46",
    "topic": "entry_points",
    "statement": "Program entry run as a script in eval/judge.py",
    "evidence": [
@@ -572,7 +889,7 @@
    ]
   },
   {
-   "id": "f29",
+   "id": "f47",
    "topic": "entry_points",
    "statement": "Program entry run as a script in eval/provider_cors.py",
    "evidence": [
@@ -585,7 +902,7 @@
    ]
   },
   {
-   "id": "f30",
+   "id": "f48",
    "topic": "entry_points",
    "statement": "Program entry run as a script in eval/run.py",
    "evidence": [
@@ -598,15 +915,107 @@
    ]
   },
   {
-   "id": "f31",
+   "id": "f49",
+   "topic": "flow",
+   "statement": "POST /api/jobs/{job_id}/verify is handled by verify_answers in core/src/plumb/server/app.py; verify_answers calls plan_report in core/src/plumb/writer/plan.py, parse_answer in core/src/plumb/writer/write.py, verify in core/src/plumb/verify.py and today in core/src/plumb/views.py; plan_report calls _prompt; 4 more steps not shown",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "core/src/plumb/server/app.py",
+     "start_line": 231,
+     "end_line": 231
+    },
+    {
+     "kind": "file",
+     "path": "core/src/plumb/server/app.py",
+     "start_line": 232,
+     "end_line": 232
+    },
+    {
+     "kind": "file",
+     "path": "core/src/plumb/writer/plan.py",
+     "start_line": 172,
+     "end_line": 172
+    },
+    {
+     "kind": "file",
+     "path": "core/src/plumb/writer/write.py",
+     "start_line": 39,
+     "end_line": 39
+    },
+    {
+     "kind": "file",
+     "path": "core/src/plumb/verify.py",
+     "start_line": 143,
+     "end_line": 143
+    },
+    {
+     "kind": "file",
+     "path": "core/src/plumb/views.py",
+     "start_line": 428,
+     "end_line": 428
+    },
+    {
+     "kind": "file",
+     "path": "core/src/plumb/writer/plan.py",
+     "start_line": 185,
+     "end_line": 185
+    }
+   ]
+  },
+  {
+   "id": "f50",
+   "topic": "flow",
+   "statement": "GET /api/jobs/{job_id}/tasks is handled by get_tasks in core/src/plumb/server/app.py; get_tasks calls plan_report in core/src/plumb/writer/plan.py; plan_report calls _prompt; _prompt calls _one_line",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "core/src/plumb/server/app.py",
+     "start_line": 212,
+     "end_line": 212
+    },
+    {
+     "kind": "file",
+     "path": "core/src/plumb/server/app.py",
+     "start_line": 213,
+     "end_line": 213
+    },
+    {
+     "kind": "file",
+     "path": "core/src/plumb/writer/plan.py",
+     "start_line": 172,
+     "end_line": 172
+    },
+    {
+     "kind": "file",
+     "path": "core/src/plumb/writer/plan.py",
+     "start_line": 185,
+     "end_line": 185
+    },
+    {
+     "kind": "file",
+     "path": "core/src/plumb/writer/plan.py",
+     "start_line": 196,
+     "end_line": 196
+    }
+   ]
+  },
+  {
+   "id": "f51",
    "topic": "flow",
    "statement": "POST /api/jobs is handled by add_job in core/src/plumb/server/app.py; add_job calls parse_github in core/src/plumb/source.py and _view",
    "evidence": [
     {
      "kind": "file",
      "path": "core/src/plumb/server/app.py",
-     "start_line": 71,
-     "end_line": 71
+     "start_line": 161,
+     "end_line": 161
+    },
+    {
+     "kind": "file",
+     "path": "core/src/plumb/server/app.py",
+     "start_line": 162,
+     "end_line": 162
     },
     {
      "kind": "file",
@@ -617,34 +1026,40 @@
     {
      "kind": "file",
      "path": "core/src/plumb/server/app.py",
-     "start_line": 50,
-     "end_line": 50
+     "start_line": 95,
+     "end_line": 95
     }
    ]
   },
   {
-   "id": "f32",
+   "id": "f52",
    "topic": "flow",
    "statement": "GET /api/jobs/{job_id} is handled by get_job in core/src/plumb/server/app.py; get_job calls _view",
    "evidence": [
     {
      "kind": "file",
      "path": "core/src/plumb/server/app.py",
-     "start_line": 86,
-     "end_line": 86
+     "start_line": 187,
+     "end_line": 187
     },
     {
      "kind": "file",
      "path": "core/src/plumb/server/app.py",
-     "start_line": 50,
-     "end_line": 50
+     "start_line": 188,
+     "end_line": 188
+    },
+    {
+     "kind": "file",
+     "path": "core/src/plumb/server/app.py",
+     "start_line": 95,
+     "end_line": 95
     }
    ]
   },
   {
-   "id": "f33",
+   "id": "f53",
    "topic": "contribute",
-   "statement": "A CI step in job core of .github/workflows/ci.yml runs: uv sync --locked",
+   "statement": "A CI step in job core of .github/workflows/ci.yml from core runs: uv sync --locked",
    "evidence": [
     {
      "kind": "file",
@@ -655,9 +1070,9 @@
    ]
   },
   {
-   "id": "f34",
+   "id": "f54",
    "topic": "contribute",
-   "statement": "A CI step in job core of .github/workflows/ci.yml runs: uv run ruff check . ../eval",
+   "statement": "A CI step in job core of .github/workflows/ci.yml from core runs: uv run ruff check . ../eval",
    "evidence": [
     {
      "kind": "file",
@@ -668,9 +1083,9 @@
    ]
   },
   {
-   "id": "f35",
+   "id": "f55",
    "topic": "contribute",
-   "statement": "A CI step in job core of .github/workflows/ci.yml runs: uv run ruff format --check . ../eval",
+   "statement": "A CI step in job core of .github/workflows/ci.yml from core runs: uv run ruff format --check . ../eval",
    "evidence": [
     {
      "kind": "file",
@@ -681,9 +1096,9 @@
    ]
   },
   {
-   "id": "f36",
+   "id": "f56",
    "topic": "contribute",
-   "statement": "A CI step in job core of .github/workflows/ci.yml runs: uv run pyright",
+   "statement": "A CI step in job core of .github/workflows/ci.yml from core runs: uv run pyright",
    "evidence": [
     {
      "kind": "file",
@@ -694,9 +1109,9 @@
    ]
   },
   {
-   "id": "f37",
+   "id": "f57",
    "topic": "contribute",
-   "statement": "A CI step in job core of .github/workflows/ci.yml runs: uv run pytest",
+   "statement": "A CI step in job core of .github/workflows/ci.yml from core runs: uv run pytest",
    "evidence": [
     {
      "kind": "file",
@@ -707,9 +1122,9 @@
    ]
   },
   {
-   "id": "f38",
+   "id": "f58",
    "topic": "contribute",
-   "statement": "CI step \"Schema matches the Python models\" in job core of .github/workflows/ci.yml runs: uv run plumb schema",
+   "statement": "CI step \"Schema matches the Python models\" in job core of .github/workflows/ci.yml from core runs: uv run plumb schema",
    "evidence": [
     {
      "kind": "file",
@@ -720,9 +1135,9 @@
    ]
   },
   {
-   "id": "f39",
+   "id": "f59",
    "topic": "contribute",
-   "statement": "CI step \"Schema matches the Python models\" in job core of .github/workflows/ci.yml runs: git diff --exit-code ../schema",
+   "statement": "CI step \"Schema matches the Python models\" in job core of .github/workflows/ci.yml from core runs: git diff --exit-code ../schema",
    "evidence": [
     {
      "kind": "file",
@@ -733,9 +1148,74 @@
    ]
   },
   {
-   "id": "f40",
+   "id": "f60",
    "topic": "contribute",
-   "statement": "A CI step in job eval of .github/workflows/eval.yml runs: uv run python ../eval/run.py",
+   "statement": "A CI step in job image of .github/workflows/ci.yml runs: docker build -t plumb .",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/ci.yml",
+     "start_line": 31,
+     "end_line": 31
+    }
+   ]
+  },
+  {
+   "id": "f61",
+   "topic": "contribute",
+   "statement": "CI step \"The container starts and answers\" in job image of .github/workflows/ci.yml runs: docker run -d --name plumb -p 8000:7860 plumb",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/ci.yml",
+     "start_line": 34,
+     "end_line": 34
+    }
+   ]
+  },
+  {
+   "id": "f62",
+   "topic": "contribute",
+   "statement": "CI step \"The container starts and answers\" in job image of .github/workflows/ci.yml runs: for i in $(seq 1 30); do curl -sf localhost:8000/api/health && exit 0; sleep 1; done",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/ci.yml",
+     "start_line": 35,
+     "end_line": 35
+    }
+   ]
+  },
+  {
+   "id": "f63",
+   "topic": "contribute",
+   "statement": "CI step \"The container starts and answers\" in job image of .github/workflows/ci.yml runs: docker logs plumb",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/ci.yml",
+     "start_line": 36,
+     "end_line": 36
+    }
+   ]
+  },
+  {
+   "id": "f64",
+   "topic": "contribute",
+   "statement": "CI step \"The container starts and answers\" in job image of .github/workflows/ci.yml runs: exit 1",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/ci.yml",
+     "start_line": 37,
+     "end_line": 37
+    }
+   ]
+  },
+  {
+   "id": "f65",
+   "topic": "contribute",
+   "statement": "A CI step in job eval of .github/workflows/eval.yml from core runs: uv run python ../eval/run.py",
    "evidence": [
     {
      "kind": "file",
@@ -746,7 +1226,57 @@
    ]
   },
   {
-   "id": "f41",
+   "id": "f66",
+   "topic": "structure",
+   "statement": "Code in core/src/plumb/server uses code in core/src/plumb (11 references)",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "core/src/plumb/server/app.py",
+     "start_line": 35,
+     "end_line": 35
+    },
+    {
+     "kind": "file",
+     "path": "core/src/plumb/server/app.py",
+     "start_line": 36,
+     "end_line": 36
+    },
+    {
+     "kind": "file",
+     "path": "core/src/plumb/server/app.py",
+     "start_line": 38,
+     "end_line": 38
+    }
+   ]
+  },
+  {
+   "id": "f67",
+   "topic": "structure",
+   "statement": "Code in core/src/plumb uses code in core/src/plumb/server (7 references)",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "core/src/plumb/cli.py",
+     "start_line": 251,
+     "end_line": 251
+    },
+    {
+     "kind": "file",
+     "path": "core/src/plumb/cli.py",
+     "start_line": 252,
+     "end_line": 252
+    },
+    {
+     "kind": "file",
+     "path": "core/src/plumb/cli.py",
+     "start_line": 258,
+     "end_line": 258
+    }
+   ]
+  },
+  {
+   "id": "f68",
    "topic": "structure",
    "statement": "Code in core/src/plumb uses code in core/src/plumb/writer (6 references)",
    "evidence": [
@@ -771,7 +1301,7 @@
    ]
   },
   {
-   "id": "f42",
+   "id": "f69",
    "topic": "structure",
    "statement": "Code in eval uses code in core/src/plumb (6 references)",
    "evidence": [
@@ -796,57 +1326,32 @@
    ]
   },
   {
-   "id": "f43",
+   "id": "f70",
    "topic": "structure",
-   "statement": "Code in core/src/plumb/server uses code in core/src/plumb (5 references)",
+   "statement": "Code in core/src/plumb/server uses code in core/src/plumb/writer (4 references)",
    "evidence": [
     {
      "kind": "file",
      "path": "core/src/plumb/server/app.py",
-     "start_line": 26,
-     "end_line": 26
+     "start_line": 41,
+     "end_line": 41
     },
     {
      "kind": "file",
      "path": "core/src/plumb/server/app.py",
-     "start_line": 28,
-     "end_line": 28
+     "start_line": 42,
+     "end_line": 42
     },
     {
      "kind": "file",
-     "path": "core/src/plumb/server/worker.py",
+     "path": "core/src/plumb/server/config.py",
      "start_line": 10,
      "end_line": 10
     }
    ]
   },
   {
-   "id": "f44",
-   "topic": "structure",
-   "statement": "Code in core/src/plumb uses code in core/src/plumb/server (3 references)",
-   "evidence": [
-    {
-     "kind": "file",
-     "path": "core/src/plumb/cli.py",
-     "start_line": 231,
-     "end_line": 231
-    },
-    {
-     "kind": "file",
-     "path": "core/src/plumb/cli.py",
-     "start_line": 251,
-     "end_line": 251
-    },
-    {
-     "kind": "file",
-     "path": "core/src/plumb/cli.py",
-     "start_line": 252,
-     "end_line": 252
-    }
-   ]
-  },
-  {
-   "id": "f45",
+   "id": "f71",
    "topic": "structure",
    "statement": "Code in core/src/plumb/writer uses code in core/src/plumb (1 reference)",
    "evidence": [
@@ -859,7 +1364,7 @@
    ]
   },
   {
-   "id": "f46",
+   "id": "f72",
    "topic": "structure",
    "statement": "Code in core/tests uses code in core/src/plumb (78 references)",
    "evidence": [
@@ -884,10 +1389,16 @@
    ]
   },
   {
-   "id": "f47",
+   "id": "f73",
    "topic": "structure",
-   "statement": "Code in core/tests uses code in core/src/plumb/writer (7 references)",
+   "statement": "Code in core/tests uses code in core/src/plumb/writer (9 references)",
    "evidence": [
+    {
+     "kind": "file",
+     "path": "core/tests/test_server.py",
+     "start_line": 28,
+     "end_line": 28
+    },
     {
      "kind": "file",
      "path": "core/tests/test_site.py",
@@ -899,36 +1410,30 @@
      "path": "core/tests/test_verify.py",
      "start_line": 5,
      "end_line": 5
-    },
-    {
-     "kind": "file",
-     "path": "core/tests/test_verify.py",
-     "start_line": 6,
-     "end_line": 6
     }
    ]
   },
   {
-   "id": "f48",
+   "id": "f74",
    "topic": "structure",
    "statement": "core/src/plumb and core/src/plumb/server each use the other",
    "evidence": [
     {
      "kind": "file",
      "path": "core/src/plumb/cli.py",
-     "start_line": 231,
-     "end_line": 231
+     "start_line": 251,
+     "end_line": 251
     },
     {
      "kind": "file",
      "path": "core/src/plumb/server/app.py",
-     "start_line": 26,
-     "end_line": 26
+     "start_line": 35,
+     "end_line": 35
     }
    ]
   },
   {
-   "id": "f49",
+   "id": "f75",
    "topic": "structure",
    "statement": "core/src/plumb and core/src/plumb/writer each use the other",
    "evidence": [
@@ -947,7 +1452,7 @@
    ]
   },
   {
-   "id": "f50",
+   "id": "f76",
    "topic": "structure",
    "statement": "core/src/plumb/inventory.py is used by 35 other files",
    "evidence": [
@@ -972,7 +1477,57 @@
    ]
   },
   {
-   "id": "f51",
+   "id": "f77",
+   "topic": "structure",
+   "statement": "core/src/plumb/model.py is used by 22 other files",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "core/src/plumb/model.py",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "file",
+     "path": "core/src/plumb/cli.py",
+     "start_line": 15,
+     "end_line": 15
+    },
+    {
+     "kind": "file",
+     "path": "core/src/plumb/facts.py",
+     "start_line": 19,
+     "end_line": 19
+    }
+   ]
+  },
+  {
+   "id": "f78",
+   "topic": "structure",
+   "statement": "core/tests/conftest.py is used by 21 other files",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "core/tests/conftest.py",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "file",
+     "path": "core/tests/test_contrib.py",
+     "start_line": 6,
+     "end_line": 6
+    },
+    {
+     "kind": "file",
+     "path": "core/tests/test_deps.py",
+     "start_line": 13,
+     "end_line": 13
+    }
+   ]
+  },
+  {
+   "id": "f79",
    "topic": "structure",
    "statement": "core/src/plumb/entrypoints.py is used by 20 other files",
    "evidence": [
@@ -997,57 +1552,7 @@
    ]
   },
   {
-   "id": "f52",
-   "topic": "structure",
-   "statement": "core/src/plumb/model.py is used by 20 other files",
-   "evidence": [
-    {
-     "kind": "file",
-     "path": "core/src/plumb/model.py",
-     "start_line": null,
-     "end_line": null
-    },
-    {
-     "kind": "file",
-     "path": "core/src/plumb/cli.py",
-     "start_line": 15,
-     "end_line": 15
-    },
-    {
-     "kind": "file",
-     "path": "core/src/plumb/facts.py",
-     "start_line": 19,
-     "end_line": 19
-    }
-   ]
-  },
-  {
-   "id": "f53",
-   "topic": "structure",
-   "statement": "core/tests/conftest.py is used by 20 other files",
-   "evidence": [
-    {
-     "kind": "file",
-     "path": "core/tests/conftest.py",
-     "start_line": null,
-     "end_line": null
-    },
-    {
-     "kind": "file",
-     "path": "core/tests/test_contrib.py",
-     "start_line": 6,
-     "end_line": 6
-    },
-    {
-     "kind": "file",
-     "path": "core/tests/test_deps.py",
-     "start_line": 13,
-     "end_line": 13
-    }
-   ]
-  },
-  {
-   "id": "f54",
+   "id": "f80",
    "topic": "structure",
    "statement": "core/src/plumb/imports.py is used by 10 other files",
    "evidence": [
@@ -1072,28 +1577,53 @@
    ]
   },
   {
-   "id": "f55",
+   "id": "f81",
    "topic": "history",
-   "statement": "70 commits between 22 Aug 2026 and 20 Nov 2026",
+   "statement": "87 commits between 24 Aug 2026 and 22 Nov 2026",
    "evidence": [
     {
      "kind": "commit",
-     "sha": "cc9ebcb41d2878dc0ea9394114c4dbbc4ade125e"
+     "sha": "158e5bffbd1ab32b18762ec9886e10e7d417ecf5"
     },
     {
      "kind": "commit",
-     "sha": "391a3d8a5e527dacb86f5cc70868638cee7373b1"
+     "sha": "4595628c456944c3664e21edf0221d318afbabaa"
     },
     {
      "kind": "commit",
-     "sha": "88506d8043b46a4401cca8b1a8b5861fdd2677c5"
+     "sha": "37c7dbeaef9e541b3df387b184a2e0e0317926f7"
     }
    ]
   },
   {
-   "id": "f56",
+   "id": "f82",
    "topic": "history",
-   "statement": "core/src/plumb/facts.py changed in 18 commits by 1 author between 22 Aug 2026 and 20 Nov 2026",
+   "statement": "core/src/plumb/cli.py changed in 21 commits by 1 author between 24 Aug 2026 and 22 Nov 2026",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "core/src/plumb/cli.py",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "commit",
+     "sha": "a27a4a0ff17746cafa1ad18b7af65e6547e9b142"
+    },
+    {
+     "kind": "commit",
+     "sha": "068c9adb774d5cc5351998f2b3ef3526e44d7dba"
+    },
+    {
+     "kind": "commit",
+     "sha": "a813040b117f7ce3ccf44fa19a306060cf93296f"
+    }
+   ]
+  },
+  {
+   "id": "f83",
+   "topic": "history",
+   "statement": "core/src/plumb/facts.py changed in 18 commits by 1 author between 24 Aug 2026 and 22 Nov 2026",
    "evidence": [
     {
      "kind": "file",
@@ -1116,34 +1646,9 @@
    ]
   },
   {
-   "id": "f57",
+   "id": "f84",
    "topic": "history",
-   "statement": "core/src/plumb/cli.py changed in 15 commits by 1 author between 22 Aug 2026 and 20 Nov 2026",
-   "evidence": [
-    {
-     "kind": "file",
-     "path": "core/src/plumb/cli.py",
-     "start_line": null,
-     "end_line": null
-    },
-    {
-     "kind": "commit",
-     "sha": "775d9298b69bd532832fdace1162c00ca94353e4"
-    },
-    {
-     "kind": "commit",
-     "sha": "2f5477def222b68563648934824ed2b89fdc7a15"
-    },
-    {
-     "kind": "commit",
-     "sha": "970ae3bf07c31668f6eeff6a675bfad56ce9e1ad"
-    }
-   ]
-  },
-  {
-   "id": "f58",
-   "topic": "history",
-   "statement": "core/src/plumb/entrypoints.py changed in 12 commits by 1 author between 22 Aug 2026 and 20 Nov 2026",
+   "statement": "core/src/plumb/entrypoints.py changed in 12 commits by 1 author between 24 Aug 2026 and 22 Nov 2026",
    "evidence": [
     {
      "kind": "file",
@@ -1166,9 +1671,84 @@
    ]
   },
   {
-   "id": "f61",
+   "id": "f85",
    "topic": "history",
-   "statement": "core/src/plumb/model.py changed in 8 commits by 1 author between 22 Aug 2026 and 20 Nov 2026",
+   "statement": "eval/run.py changed in 10 commits by 1 author between 24 Aug 2026 and 22 Nov 2026",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "eval/run.py",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "commit",
+     "sha": "1cea4d20a900356556c697405f277ff229a549b8"
+    },
+    {
+     "kind": "commit",
+     "sha": "4cf1b1fa48db0a88587810a3856354a2d001c806"
+    },
+    {
+     "kind": "commit",
+     "sha": "43c22e5ce3579b42b85ee626b33198377b666381"
+    }
+   ]
+  },
+  {
+   "id": "f86",
+   "topic": "history",
+   "statement": "core/tests/test_entrypoints.py changed in 9 commits by 1 author between 24 Aug 2026 and 22 Nov 2026",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "core/tests/test_entrypoints.py",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "commit",
+     "sha": "88aaddc3400b5f9f0bb822ac718f8b03eb6f44a9"
+    },
+    {
+     "kind": "commit",
+     "sha": "0ca099a34b3db50722f5f9fe53d2b024939cf145"
+    },
+    {
+     "kind": "commit",
+     "sha": "82c06621640a64ff117b713b5e290091adb65e93"
+    }
+   ]
+  },
+  {
+   "id": "f87",
+   "topic": "history",
+   "statement": "web/assets/plumb.css changed in 9 commits by 1 author between 24 Aug 2026 and 22 Nov 2026",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "web/assets/plumb.css",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "commit",
+     "sha": "158e5bffbd1ab32b18762ec9886e10e7d417ecf5"
+    },
+    {
+     "kind": "commit",
+     "sha": "4595628c456944c3664e21edf0221d318afbabaa"
+    },
+    {
+     "kind": "commit",
+     "sha": "fbfcbcf5ae31bd26f9cc2237ead8bd2385dcb38d"
+    }
+   ]
+  },
+  {
+   "id": "f88",
+   "topic": "history",
+   "statement": "core/src/plumb/model.py changed in 8 commits by 1 author between 24 Aug 2026 and 22 Nov 2026",
    "evidence": [
     {
      "kind": "file",
@@ -1191,9 +1771,59 @@
    ]
   },
   {
-   "id": "f63",
+   "id": "f89",
    "topic": "history",
-   "statement": "core/src/plumb/pipeline.py changed in 6 commits by 1 author between 22 Aug 2026 and 20 Nov 2026",
+   "statement": "core/src/plumb/system.py changed in 8 commits by 1 author between 24 Aug 2026 and 22 Nov 2026",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "core/src/plumb/system.py",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "commit",
+     "sha": "ee58de9f2f4b90f7f7a635b35e1e4ff815f12814"
+    },
+    {
+     "kind": "commit",
+     "sha": "b50106fa5c429100614f651891df2bd6e85b134c"
+    },
+    {
+     "kind": "commit",
+     "sha": "7bead857b6785db2e760a99fe720cee945424920"
+    }
+   ]
+  },
+  {
+   "id": "f90",
+   "topic": "history",
+   "statement": "core/src/plumb/writer/plan.py changed in 8 commits by 1 author between 24 Aug 2026 and 22 Nov 2026",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "core/src/plumb/writer/plan.py",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "commit",
+     "sha": "fbfcbcf5ae31bd26f9cc2237ead8bd2385dcb38d"
+    },
+    {
+     "kind": "commit",
+     "sha": "3bece2bc1429c898ce768a62b1654483b384b459"
+    },
+    {
+     "kind": "commit",
+     "sha": "5ef9fd4eb5ab4a2296dfeb0cf75267cc7c2cf6b3"
+    }
+   ]
+  },
+  {
+   "id": "f91",
+   "topic": "history",
+   "statement": "core/src/plumb/pipeline.py changed in 7 commits by 1 author between 24 Aug 2026 and 22 Nov 2026",
    "evidence": [
     {
      "kind": "file",
@@ -1203,22 +1833,22 @@
     },
     {
      "kind": "commit",
+     "sha": "62b1eead46520f3bb20a46ce306c177c17d380c0"
+    },
+    {
+     "kind": "commit",
      "sha": "5ef9fd4eb5ab4a2296dfeb0cf75267cc7c2cf6b3"
     },
     {
      "kind": "commit",
      "sha": "6eab98a4744245022d4f5bb8fe1477c2a0db06af"
-    },
-    {
-     "kind": "commit",
-     "sha": "376e4b2a0973d5c76d828d86c33c0a4fb9fd86cb"
     }
    ]
   },
   {
-   "id": "f66",
+   "id": "f92",
    "topic": "history",
-   "statement": "core/src/plumb/entrypoints.py and core/tests/test_entrypoints.py changed in the same commit 9 times between 22 Aug 2026 and 20 Nov 2026",
+   "statement": "core/src/plumb/entrypoints.py and core/tests/test_entrypoints.py changed in the same commit 9 times between 24 Aug 2026 and 22 Nov 2026",
    "evidence": [
     {
      "kind": "file",
@@ -1235,9 +1865,9 @@
    ]
   },
   {
-   "id": "f67",
+   "id": "f93",
    "topic": "history",
-   "statement": "core/src/plumb/cli.py and core/src/plumb/facts.py changed in the same commit 9 times between 22 Aug 2026 and 20 Nov 2026",
+   "statement": "core/src/plumb/cli.py and core/src/plumb/facts.py changed in the same commit 9 times between 24 Aug 2026 and 22 Nov 2026",
    "evidence": [
     {
      "kind": "file",
@@ -1254,28 +1884,66 @@
    ]
   },
   {
-   "id": "f69",
+   "id": "f94",
    "topic": "history",
-   "statement": "core/src/plumb/facts.py and core/src/plumb/pipeline.py changed in the same commit 6 times between 22 Aug 2026 and 20 Nov 2026",
+   "statement": "web/assets/plumb.css and web/assets/report.js changed in the same commit 7 times between 24 Aug 2026 and 22 Nov 2026",
    "evidence": [
     {
      "kind": "file",
-     "path": "core/src/plumb/facts.py",
+     "path": "web/assets/plumb.css",
      "start_line": null,
      "end_line": null
     },
     {
      "kind": "file",
-     "path": "core/src/plumb/pipeline.py",
+     "path": "web/assets/report.js",
      "start_line": null,
      "end_line": null
     }
    ]
   },
   {
-   "id": "f70",
+   "id": "f95",
    "topic": "history",
-   "statement": "core/src/plumb/system.py and core/tests/test_system.py changed in the same commit 6 times between 22 Aug 2026 and 20 Nov 2026",
+   "statement": "core/src/plumb/cli.py and eval/run.py changed in the same commit 7 times between 24 Aug 2026 and 22 Nov 2026",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "core/src/plumb/cli.py",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "file",
+     "path": "eval/run.py",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f96",
+   "topic": "history",
+   "statement": "core/src/plumb/server/app.py and core/tests/test_server.py changed in the same commit 6 times between 24 Aug 2026 and 22 Nov 2026",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "core/src/plumb/server/app.py",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "file",
+     "path": "core/tests/test_server.py",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f97",
+   "topic": "history",
+   "statement": "core/src/plumb/system.py and core/tests/test_system.py changed in the same commit 6 times between 24 Aug 2026 and 22 Nov 2026",
    "evidence": [
     {
      "kind": "file",
@@ -1292,9 +1960,47 @@
    ]
   },
   {
-   "id": "f71",
+   "id": "f98",
    "topic": "history",
-   "statement": "core/src/plumb/facts.py and core/src/plumb/model.py changed in the same commit 6 times between 22 Aug 2026 and 20 Nov 2026",
+   "statement": "web/assets/common.js and web/assets/plumb.css changed in the same commit 6 times between 24 Aug 2026 and 22 Nov 2026",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "web/assets/common.js",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "file",
+     "path": "web/assets/plumb.css",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f99",
+   "topic": "history",
+   "statement": "core/src/plumb/facts.py and core/src/plumb/pipeline.py changed in the same commit 6 times between 24 Aug 2026 and 22 Nov 2026",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "core/src/plumb/facts.py",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "file",
+     "path": "core/src/plumb/pipeline.py",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f100",
+   "topic": "history",
+   "statement": "core/src/plumb/facts.py and core/src/plumb/model.py changed in the same commit 6 times between 24 Aug 2026 and 22 Nov 2026",
    "evidence": [
     {
      "kind": "file",
@@ -1311,19 +2017,19 @@
    ]
   },
   {
-   "id": "f73",
+   "id": "f101",
    "topic": "history",
-   "statement": "core/src/plumb/model.py and core/src/plumb/pipeline.py changed in the same commit 5 times between 22 Aug 2026 and 20 Nov 2026",
+   "statement": "core/src/plumb/facts.py and eval/run.py changed in the same commit 6 times between 24 Aug 2026 and 22 Nov 2026",
    "evidence": [
     {
      "kind": "file",
-     "path": "core/src/plumb/model.py",
+     "path": "core/src/plumb/facts.py",
      "start_line": null,
      "end_line": null
     },
     {
      "kind": "file",
-     "path": "core/src/plumb/pipeline.py",
+     "path": "eval/run.py",
      "start_line": null,
      "end_line": null
     }
@@ -1331,10 +2037,1440 @@
   }
  ],
  "views": {
+  "imports": [
+   {
+    "source": "core/src/plumb/activity.py",
+    "target": "core/src/plumb/github.py",
+    "line": 20
+   },
+   {
+    "source": "core/src/plumb/cli.py",
+    "target": "core/src/plumb/__init__.py",
+    "line": 12
+   },
+   {
+    "source": "core/src/plumb/cli.py",
+    "target": "core/src/plumb/github.py",
+    "line": 13
+   },
+   {
+    "source": "core/src/plumb/cli.py",
+    "target": "core/src/plumb/markdown.py",
+    "line": 14
+   },
+   {
+    "source": "core/src/plumb/cli.py",
+    "target": "core/src/plumb/model.py",
+    "line": 15
+   },
+   {
+    "source": "core/src/plumb/cli.py",
+    "target": "core/src/plumb/pipeline.py",
+    "line": 16
+   },
+   {
+    "source": "core/src/plumb/cli.py",
+    "target": "core/src/plumb/site.py",
+    "line": 17
+   },
+   {
+    "source": "core/src/plumb/cli.py",
+    "target": "core/src/plumb/source.py",
+    "line": 18
+   },
+   {
+    "source": "core/src/plumb/cli.py",
+    "target": "core/src/plumb/writer/models.py",
+    "line": 19
+   },
+   {
+    "source": "core/src/plumb/cli.py",
+    "target": "core/src/plumb/writer/plan.py",
+    "line": 20
+   },
+   {
+    "source": "core/src/plumb/cli.py",
+    "target": "core/src/plumb/server/app.py",
+    "line": 251
+   },
+   {
+    "source": "core/src/plumb/cli.py",
+    "target": "core/src/plumb/server/jobs.py",
+    "line": 252
+   },
+   {
+    "source": "core/src/plumb/cli.py",
+    "target": "core/src/plumb/server/config.py",
+    "line": 258
+   },
+   {
+    "source": "core/src/plumb/cli.py",
+    "target": "core/src/plumb/server/keeper.py",
+    "line": 259
+   },
+   {
+    "source": "core/src/plumb/cli.py",
+    "target": "core/src/plumb/server/config.py",
+    "line": 302
+   },
+   {
+    "source": "core/src/plumb/cli.py",
+    "target": "core/src/plumb/server/jobs.py",
+    "line": 303
+   },
+   {
+    "source": "core/src/plumb/cli.py",
+    "target": "core/src/plumb/server/worker.py",
+    "line": 304
+   },
+   {
+    "source": "core/src/plumb/contrib.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 18
+   },
+   {
+    "source": "core/src/plumb/deps.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 17
+   },
+   {
+    "source": "core/src/plumb/django.py",
+    "target": "core/src/plumb/entrypoints.py",
+    "line": 19
+   },
+   {
+    "source": "core/src/plumb/django.py",
+    "target": "core/src/plumb/imports.py",
+    "line": 28
+   },
+   {
+    "source": "core/src/plumb/django.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 29
+   },
+   {
+    "source": "core/src/plumb/entrypoints.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 25
+   },
+   {
+    "source": "core/src/plumb/entrypoints.py",
+    "target": "core/src/plumb/jsimports.py",
+    "line": 26
+   },
+   {
+    "source": "core/src/plumb/entrypoints.py",
+    "target": "core/src/plumb/springconfig.py",
+    "line": 27
+   },
+   {
+    "source": "core/src/plumb/entrypoints.py",
+    "target": "core/src/plumb/openapi.py",
+    "line": 542
+   },
+   {
+    "source": "core/src/plumb/entrypoints.py",
+    "target": "core/src/plumb/django.py",
+    "line": 546
+   },
+   {
+    "source": "core/src/plumb/entrypoints.py",
+    "target": "core/src/plumb/mounts.py",
+    "line": 550
+   },
+   {
+    "source": "core/src/plumb/entrypoints.py",
+    "target": "core/src/plumb/expressmounts.py",
+    "line": 554
+   },
+   {
+    "source": "core/src/plumb/expressmounts.py",
+    "target": "core/src/plumb/entrypoints.py",
+    "line": 18
+   },
+   {
+    "source": "core/src/plumb/expressmounts.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 19
+   },
+   {
+    "source": "core/src/plumb/expressmounts.py",
+    "target": "core/src/plumb/jsimports.py",
+    "line": 20
+   },
+   {
+    "source": "core/src/plumb/facts.py",
+    "target": "core/src/plumb/activity.py",
+    "line": 9
+   },
+   {
+    "source": "core/src/plumb/facts.py",
+    "target": "core/src/plumb/contrib.py",
+    "line": 10
+   },
+   {
+    "source": "core/src/plumb/facts.py",
+    "target": "core/src/plumb/entrypoints.py",
+    "line": 11
+   },
+   {
+    "source": "core/src/plumb/facts.py",
+    "target": "core/src/plumb/flow.py",
+    "line": 12
+   },
+   {
+    "source": "core/src/plumb/facts.py",
+    "target": "core/src/plumb/flow.py",
+    "line": 13
+   },
+   {
+    "source": "core/src/plumb/facts.py",
+    "target": "core/src/plumb/graph.py",
+    "line": 14
+   },
+   {
+    "source": "core/src/plumb/facts.py",
+    "target": "core/src/plumb/history.py",
+    "line": 15
+   },
+   {
+    "source": "core/src/plumb/facts.py",
+    "target": "core/src/plumb/imports.py",
+    "line": 16
+   },
+   {
+    "source": "core/src/plumb/facts.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 17
+   },
+   {
+    "source": "core/src/plumb/facts.py",
+    "target": "core/src/plumb/kind.py",
+    "line": 18
+   },
+   {
+    "source": "core/src/plumb/facts.py",
+    "target": "core/src/plumb/model.py",
+    "line": 19
+   },
+   {
+    "source": "core/src/plumb/facts.py",
+    "target": "core/src/plumb/publicapi.py",
+    "line": 30
+   },
+   {
+    "source": "core/src/plumb/facts.py",
+    "target": "core/src/plumb/source.py",
+    "line": 31
+   },
+   {
+    "source": "core/src/plumb/facts.py",
+    "target": "core/src/plumb/system.py",
+    "line": 32
+   },
+   {
+    "source": "core/src/plumb/flow.py",
+    "target": "core/src/plumb/entrypoints.py",
+    "line": 25
+   },
+   {
+    "source": "core/src/plumb/flow.py",
+    "target": "core/src/plumb/graph.py",
+    "line": 26
+   },
+   {
+    "source": "core/src/plumb/flow.py",
+    "target": "core/src/plumb/imports.py",
+    "line": 27
+   },
+   {
+    "source": "core/src/plumb/flow.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 28
+   },
+   {
+    "source": "core/src/plumb/flow.py",
+    "target": "core/src/plumb/javaflow.py",
+    "line": 310
+   },
+   {
+    "source": "core/src/plumb/graph.py",
+    "target": "core/src/plumb/imports.py",
+    "line": 15
+   },
+   {
+    "source": "core/src/plumb/graph.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 16
+   },
+   {
+    "source": "core/src/plumb/graph.py",
+    "target": "core/src/plumb/jsimports.py",
+    "line": 17
+   },
+   {
+    "source": "core/src/plumb/history.py",
+    "target": "core/src/plumb/gitutil.py",
+    "line": 15
+   },
+   {
+    "source": "core/src/plumb/imports.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 18
+   },
+   {
+    "source": "core/src/plumb/inventory.py",
+    "target": "core/src/plumb/gitutil.py",
+    "line": 15
+   },
+   {
+    "source": "core/src/plumb/javaflow.py",
+    "target": "core/src/plumb/entrypoints.py",
+    "line": 24
+   },
+   {
+    "source": "core/src/plumb/javaflow.py",
+    "target": "core/src/plumb/flow.py",
+    "line": 25
+   },
+   {
+    "source": "core/src/plumb/jsimports.py",
+    "target": "core/src/plumb/imports.py",
+    "line": 24
+   },
+   {
+    "source": "core/src/plumb/jsimports.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 25
+   },
+   {
+    "source": "core/src/plumb/kind.py",
+    "target": "core/src/plumb/deps.py",
+    "line": 13
+   },
+   {
+    "source": "core/src/plumb/kind.py",
+    "target": "core/src/plumb/entrypoints.py",
+    "line": 14
+   },
+   {
+    "source": "core/src/plumb/kind.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 15
+   },
+   {
+    "source": "core/src/plumb/kind.py",
+    "target": "core/src/plumb/model.py",
+    "line": 16
+   },
+   {
+    "source": "core/src/plumb/kind.py",
+    "target": "core/src/plumb/system.py",
+    "line": 17
+   },
+   {
+    "source": "core/src/plumb/libapi.py",
+    "target": "core/src/plumb/entrypoints.py",
+    "line": 26
+   },
+   {
+    "source": "core/src/plumb/libapi.py",
+    "target": "core/src/plumb/imports.py",
+    "line": 27
+   },
+   {
+    "source": "core/src/plumb/libapi.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 28
+   },
+   {
+    "source": "core/src/plumb/libapi.py",
+    "target": "core/src/plumb/jsimports.py",
+    "line": 29
+   },
+   {
+    "source": "core/src/plumb/libapi.py",
+    "target": "core/src/plumb/publicapi.py",
+    "line": 30
+   },
+   {
+    "source": "core/src/plumb/markdown.py",
+    "target": "core/src/plumb/model.py",
+    "line": 5
+   },
+   {
+    "source": "core/src/plumb/mounts.py",
+    "target": "core/src/plumb/entrypoints.py",
+    "line": 20
+   },
+   {
+    "source": "core/src/plumb/mounts.py",
+    "target": "core/src/plumb/imports.py",
+    "line": 21
+   },
+   {
+    "source": "core/src/plumb/mounts.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 22
+   },
+   {
+    "source": "core/src/plumb/openapi.py",
+    "target": "core/src/plumb/entrypoints.py",
+    "line": 19
+   },
+   {
+    "source": "core/src/plumb/openapi.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 20
+   },
+   {
+    "source": "core/src/plumb/pipeline.py",
+    "target": "core/src/plumb/activity.py",
+    "line": 9
+   },
+   {
+    "source": "core/src/plumb/pipeline.py",
+    "target": "core/src/plumb/contrib.py",
+    "line": 10
+   },
+   {
+    "source": "core/src/plumb/pipeline.py",
+    "target": "core/src/plumb/deps.py",
+    "line": 11
+   },
+   {
+    "source": "core/src/plumb/pipeline.py",
+    "target": "core/src/plumb/entrypoints.py",
+    "line": 12
+   },
+   {
+    "source": "core/src/plumb/pipeline.py",
+    "target": "core/src/plumb/facts.py",
+    "line": 13
+   },
+   {
+    "source": "core/src/plumb/pipeline.py",
+    "target": "core/src/plumb/flow.py",
+    "line": 14
+   },
+   {
+    "source": "core/src/plumb/pipeline.py",
+    "target": "core/src/plumb/github.py",
+    "line": 15
+   },
+   {
+    "source": "core/src/plumb/pipeline.py",
+    "target": "core/src/plumb/graph.py",
+    "line": 16
+   },
+   {
+    "source": "core/src/plumb/pipeline.py",
+    "target": "core/src/plumb/history.py",
+    "line": 17
+   },
+   {
+    "source": "core/src/plumb/pipeline.py",
+    "target": "core/src/plumb/imports.py",
+    "line": 18
+   },
+   {
+    "source": "core/src/plumb/pipeline.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 19
+   },
+   {
+    "source": "core/src/plumb/pipeline.py",
+    "target": "core/src/plumb/kind.py",
+    "line": 20
+   },
+   {
+    "source": "core/src/plumb/pipeline.py",
+    "target": "core/src/plumb/libapi.py",
+    "line": 21
+   },
+   {
+    "source": "core/src/plumb/pipeline.py",
+    "target": "core/src/plumb/model.py",
+    "line": 22
+   },
+   {
+    "source": "core/src/plumb/pipeline.py",
+    "target": "core/src/plumb/publicapi.py",
+    "line": 23
+   },
+   {
+    "source": "core/src/plumb/pipeline.py",
+    "target": "core/src/plumb/source.py",
+    "line": 24
+   },
+   {
+    "source": "core/src/plumb/pipeline.py",
+    "target": "core/src/plumb/system.py",
+    "line": 25
+   },
+   {
+    "source": "core/src/plumb/publicapi.py",
+    "target": "core/src/plumb/entrypoints.py",
+    "line": 19
+   },
+   {
+    "source": "core/src/plumb/publicapi.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 20
+   },
+   {
+    "source": "core/src/plumb/server/app.py",
+    "target": "core/src/plumb/__init__.py",
+    "line": 35
+   },
+   {
+    "source": "core/src/plumb/server/app.py",
+    "target": "core/src/plumb/model.py",
+    "line": 36
+   },
+   {
+    "source": "core/src/plumb/server/app.py",
+    "target": "core/src/plumb/server/jobs.py",
+    "line": 37
+   },
+   {
+    "source": "core/src/plumb/server/app.py",
+    "target": "core/src/plumb/source.py",
+    "line": 38
+   },
+   {
+    "source": "core/src/plumb/server/app.py",
+    "target": "core/src/plumb/verify.py",
+    "line": 39
+   },
+   {
+    "source": "core/src/plumb/server/app.py",
+    "target": "core/src/plumb/views.py",
+    "line": 40
+   },
+   {
+    "source": "core/src/plumb/server/app.py",
+    "target": "core/src/plumb/writer/plan.py",
+    "line": 41
+   },
+   {
+    "source": "core/src/plumb/server/app.py",
+    "target": "core/src/plumb/writer/write.py",
+    "line": 42
+   },
+   {
+    "source": "core/src/plumb/server/config.py",
+    "target": "core/src/plumb/server/app.py",
+    "line": 8
+   },
+   {
+    "source": "core/src/plumb/server/config.py",
+    "target": "core/src/plumb/server/worker.py",
+    "line": 9
+   },
+   {
+    "source": "core/src/plumb/server/config.py",
+    "target": "core/src/plumb/writer/models.py",
+    "line": 10
+   },
+   {
+    "source": "core/src/plumb/server/worker.py",
+    "target": "core/src/plumb/github.py",
+    "line": 22
+   },
+   {
+    "source": "core/src/plumb/server/worker.py",
+    "target": "core/src/plumb/model.py",
+    "line": 23
+   },
+   {
+    "source": "core/src/plumb/server/worker.py",
+    "target": "core/src/plumb/pipeline.py",
+    "line": 24
+   },
+   {
+    "source": "core/src/plumb/server/worker.py",
+    "target": "core/src/plumb/server/jobs.py",
+    "line": 25
+   },
+   {
+    "source": "core/src/plumb/server/worker.py",
+    "target": "core/src/plumb/site.py",
+    "line": 26
+   },
+   {
+    "source": "core/src/plumb/server/worker.py",
+    "target": "core/src/plumb/source.py",
+    "line": 27
+   },
+   {
+    "source": "core/src/plumb/server/worker.py",
+    "target": "core/src/plumb/views.py",
+    "line": 28
+   },
+   {
+    "source": "core/src/plumb/server/worker.py",
+    "target": "core/src/plumb/writer/models.py",
+    "line": 29
+   },
+   {
+    "source": "core/src/plumb/site.py",
+    "target": "core/src/plumb/markdown.py",
+    "line": 17
+   },
+   {
+    "source": "core/src/plumb/site.py",
+    "target": "core/src/plumb/model.py",
+    "line": 18
+   },
+   {
+    "source": "core/src/plumb/site.py",
+    "target": "core/src/plumb/pipeline.py",
+    "line": 19
+   },
+   {
+    "source": "core/src/plumb/site.py",
+    "target": "core/src/plumb/verify.py",
+    "line": 20
+   },
+   {
+    "source": "core/src/plumb/site.py",
+    "target": "core/src/plumb/views.py",
+    "line": 21
+   },
+   {
+    "source": "core/src/plumb/site.py",
+    "target": "core/src/plumb/writer/models.py",
+    "line": 22
+   },
+   {
+    "source": "core/src/plumb/site.py",
+    "target": "core/src/plumb/writer/plan.py",
+    "line": 23
+   },
+   {
+    "source": "core/src/plumb/site.py",
+    "target": "core/src/plumb/writer/write.py",
+    "line": 24
+   },
+   {
+    "source": "core/src/plumb/source.py",
+    "target": "core/src/plumb/gitutil.py",
+    "line": 15
+   },
+   {
+    "source": "core/src/plumb/springconfig.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 19
+   },
+   {
+    "source": "core/src/plumb/system.py",
+    "target": "core/src/plumb/deps.py",
+    "line": 19
+   },
+   {
+    "source": "core/src/plumb/system.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 20
+   },
+   {
+    "source": "core/src/plumb/system.py",
+    "target": "core/src/plumb/django.py",
+    "line": 419
+   },
+   {
+    "source": "core/src/plumb/verify.py",
+    "target": "core/src/plumb/model.py",
+    "line": 28
+   },
+   {
+    "source": "core/src/plumb/verify.py",
+    "target": "core/src/plumb/system.py",
+    "line": 29
+   },
+   {
+    "source": "core/src/plumb/verify.py",
+    "target": "core/src/plumb/writer/write.py",
+    "line": 30
+   },
+   {
+    "source": "core/src/plumb/views.py",
+    "target": "core/src/plumb/entrypoints.py",
+    "line": 15
+   },
+   {
+    "source": "core/src/plumb/views.py",
+    "target": "core/src/plumb/flow.py",
+    "line": 16
+   },
+   {
+    "source": "core/src/plumb/views.py",
+    "target": "core/src/plumb/graph.py",
+    "line": 17
+   },
+   {
+    "source": "core/src/plumb/views.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 18
+   },
+   {
+    "source": "core/src/plumb/views.py",
+    "target": "core/src/plumb/model.py",
+    "line": 19
+   },
+   {
+    "source": "core/src/plumb/views.py",
+    "target": "core/src/plumb/pipeline.py",
+    "line": 38
+   },
+   {
+    "source": "core/src/plumb/views.py",
+    "target": "core/src/plumb/system.py",
+    "line": 39
+   },
+   {
+    "source": "core/src/plumb/writer/plan.py",
+    "target": "core/src/plumb/model.py",
+    "line": 14
+   },
+   {
+    "source": "core/src/plumb/writer/write.py",
+    "target": "core/src/plumb/writer/models.py",
+    "line": 16
+   },
+   {
+    "source": "core/src/plumb/writer/write.py",
+    "target": "core/src/plumb/writer/plan.py",
+    "line": 17
+   },
+   {
+    "source": "core/tests/test_activity.py",
+    "target": "core/src/plumb/activity.py",
+    "line": 7
+   },
+   {
+    "source": "core/tests/test_activity.py",
+    "target": "core/src/plumb/facts.py",
+    "line": 16
+   },
+   {
+    "source": "core/tests/test_activity.py",
+    "target": "core/src/plumb/github.py",
+    "line": 17
+   },
+   {
+    "source": "core/tests/test_activity.py",
+    "target": "core/src/plumb/model.py",
+    "line": 18
+   },
+   {
+    "source": "core/tests/test_cli.py",
+    "target": "core/src/plumb/__init__.py",
+    "line": 6
+   },
+   {
+    "source": "core/tests/test_cli.py",
+    "target": "core/src/plumb/cli.py",
+    "line": 7
+   },
+   {
+    "source": "core/tests/test_contrib.py",
+    "target": "core/src/plumb/contrib.py",
+    "line": 3
+   },
+   {
+    "source": "core/tests/test_contrib.py",
+    "target": "core/src/plumb/facts.py",
+    "line": 4
+   },
+   {
+    "source": "core/tests/test_contrib.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 5
+   },
+   {
+    "source": "core/tests/test_contrib.py",
+    "target": "core/tests/conftest.py",
+    "line": 6
+   },
+   {
+    "source": "core/tests/test_deps.py",
+    "target": "core/src/plumb/deps.py",
+    "line": 3
+   },
+   {
+    "source": "core/tests/test_deps.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 12
+   },
+   {
+    "source": "core/tests/test_deps.py",
+    "target": "core/tests/conftest.py",
+    "line": 13
+   },
+   {
+    "source": "core/tests/test_django.py",
+    "target": "core/src/plumb/django.py",
+    "line": 5
+   },
+   {
+    "source": "core/tests/test_django.py",
+    "target": "core/src/plumb/entrypoints.py",
+    "line": 6
+   },
+   {
+    "source": "core/tests/test_django.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 7
+   },
+   {
+    "source": "core/tests/test_django.py",
+    "target": "core/src/plumb/system.py",
+    "line": 8
+   },
+   {
+    "source": "core/tests/test_django.py",
+    "target": "core/tests/conftest.py",
+    "line": 9
+   },
+   {
+    "source": "core/tests/test_entrypoints.py",
+    "target": "core/src/plumb/entrypoints.py",
+    "line": 4
+   },
+   {
+    "source": "core/tests/test_entrypoints.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 16
+   },
+   {
+    "source": "core/tests/test_entrypoints.py",
+    "target": "core/tests/conftest.py",
+    "line": 17
+   },
+   {
+    "source": "core/tests/test_facts.py",
+    "target": "core/src/plumb/cli.py",
+    "line": 8
+   },
+   {
+    "source": "core/tests/test_facts.py",
+    "target": "core/src/plumb/facts.py",
+    "line": 9
+   },
+   {
+    "source": "core/tests/test_facts.py",
+    "target": "core/src/plumb/history.py",
+    "line": 10
+   },
+   {
+    "source": "core/tests/test_facts.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 11
+   },
+   {
+    "source": "core/tests/test_facts.py",
+    "target": "core/src/plumb/model.py",
+    "line": 12
+   },
+   {
+    "source": "core/tests/test_facts.py",
+    "target": "core/src/plumb/source.py",
+    "line": 13
+   },
+   {
+    "source": "core/tests/test_facts.py",
+    "target": "core/tests/conftest.py",
+    "line": 14
+   },
+   {
+    "source": "core/tests/test_flow.py",
+    "target": "core/src/plumb/entrypoints.py",
+    "line": 5
+   },
+   {
+    "source": "core/tests/test_flow.py",
+    "target": "core/src/plumb/facts.py",
+    "line": 6
+   },
+   {
+    "source": "core/tests/test_flow.py",
+    "target": "core/src/plumb/flow.py",
+    "line": 7
+   },
+   {
+    "source": "core/tests/test_flow.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 8
+   },
+   {
+    "source": "core/tests/test_flow.py",
+    "target": "core/tests/conftest.py",
+    "line": 9
+   },
+   {
+    "source": "core/tests/test_github.py",
+    "target": "core/src/plumb/github.py",
+    "line": 9
+   },
+   {
+    "source": "core/tests/test_graph.py",
+    "target": "core/src/plumb/graph.py",
+    "line": 1
+   },
+   {
+    "source": "core/tests/test_graph.py",
+    "target": "core/src/plumb/imports.py",
+    "line": 2
+   },
+   {
+    "source": "core/tests/test_history.py",
+    "target": "core/src/plumb/history.py",
+    "line": 5
+   },
+   {
+    "source": "core/tests/test_history.py",
+    "target": "core/tests/conftest.py",
+    "line": 6
+   },
+   {
+    "source": "core/tests/test_imports.py",
+    "target": "core/src/plumb/imports.py",
+    "line": 3
+   },
+   {
+    "source": "core/tests/test_imports.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 4
+   },
+   {
+    "source": "core/tests/test_imports.py",
+    "target": "core/tests/conftest.py",
+    "line": 5
+   },
+   {
+    "source": "core/tests/test_inventory.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 5
+   },
+   {
+    "source": "core/tests/test_inventory.py",
+    "target": "core/tests/conftest.py",
+    "line": 6
+   },
+   {
+    "source": "core/tests/test_javaflow.py",
+    "target": "core/src/plumb/entrypoints.py",
+    "line": 5
+   },
+   {
+    "source": "core/tests/test_javaflow.py",
+    "target": "core/src/plumb/flow.py",
+    "line": 6
+   },
+   {
+    "source": "core/tests/test_javaflow.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 7
+   },
+   {
+    "source": "core/tests/test_javaflow.py",
+    "target": "core/tests/conftest.py",
+    "line": 8
+   },
+   {
+    "source": "core/tests/test_jsimports.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 5
+   },
+   {
+    "source": "core/tests/test_jsimports.py",
+    "target": "core/src/plumb/jsimports.py",
+    "line": 6
+   },
+   {
+    "source": "core/tests/test_jsimports.py",
+    "target": "core/tests/conftest.py",
+    "line": 15
+   },
+   {
+    "source": "core/tests/test_judge.py",
+    "target": "core/src/plumb/model.py",
+    "line": 9
+   },
+   {
+    "source": "core/tests/test_keeper.py",
+    "target": "core/src/plumb/server/keeper.py",
+    "line": 3
+   },
+   {
+    "source": "core/tests/test_kind.py",
+    "target": "core/src/plumb/deps.py",
+    "line": 1
+   },
+   {
+    "source": "core/tests/test_kind.py",
+    "target": "core/src/plumb/entrypoints.py",
+    "line": 2
+   },
+   {
+    "source": "core/tests/test_kind.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 3
+   },
+   {
+    "source": "core/tests/test_kind.py",
+    "target": "core/src/plumb/kind.py",
+    "line": 4
+   },
+   {
+    "source": "core/tests/test_kind.py",
+    "target": "core/src/plumb/model.py",
+    "line": 5
+   },
+   {
+    "source": "core/tests/test_kind.py",
+    "target": "core/src/plumb/system.py",
+    "line": 6
+   },
+   {
+    "source": "core/tests/test_libapi.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 6
+   },
+   {
+    "source": "core/tests/test_libapi.py",
+    "target": "core/src/plumb/libapi.py",
+    "line": 7
+   },
+   {
+    "source": "core/tests/test_libapi.py",
+    "target": "core/src/plumb/publicapi.py",
+    "line": 8
+   },
+   {
+    "source": "core/tests/test_libapi.py",
+    "target": "core/tests/conftest.py",
+    "line": 9
+   },
+   {
+    "source": "core/tests/test_model.py",
+    "target": "core/src/plumb/model.py",
+    "line": 4
+   },
+   {
+    "source": "core/tests/test_openapi.py",
+    "target": "core/src/plumb/entrypoints.py",
+    "line": 3
+   },
+   {
+    "source": "core/tests/test_openapi.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 4
+   },
+   {
+    "source": "core/tests/test_openapi.py",
+    "target": "core/src/plumb/openapi.py",
+    "line": 5
+   },
+   {
+    "source": "core/tests/test_openapi.py",
+    "target": "core/src/plumb/system.py",
+    "line": 6
+   },
+   {
+    "source": "core/tests/test_openapi.py",
+    "target": "core/tests/conftest.py",
+    "line": 7
+   },
+   {
+    "source": "core/tests/test_publicapi.py",
+    "target": "core/src/plumb/facts.py",
+    "line": 6
+   },
+   {
+    "source": "core/tests/test_publicapi.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 7
+   },
+   {
+    "source": "core/tests/test_publicapi.py",
+    "target": "core/src/plumb/publicapi.py",
+    "line": 8
+   },
+   {
+    "source": "core/tests/test_publicapi.py",
+    "target": "core/tests/conftest.py",
+    "line": 9
+   },
+   {
+    "source": "core/tests/test_report.py",
+    "target": "core/src/plumb/cli.py",
+    "line": 8
+   },
+   {
+    "source": "core/tests/test_report.py",
+    "target": "core/src/plumb/markdown.py",
+    "line": 9
+   },
+   {
+    "source": "core/tests/test_report.py",
+    "target": "core/src/plumb/model.py",
+    "line": 10
+   },
+   {
+    "source": "core/tests/test_report.py",
+    "target": "core/tests/conftest.py",
+    "line": 11
+   },
+   {
+    "source": "core/tests/test_report.py",
+    "target": "core/tests/test_facts.py",
+    "line": 12
+   },
+   {
+    "source": "core/tests/test_server.py",
+    "target": "core/src/plumb/model.py",
+    "line": 15
+   },
+   {
+    "source": "core/tests/test_server.py",
+    "target": "core/src/plumb/pipeline.py",
+    "line": 16
+   },
+   {
+    "source": "core/tests/test_server.py",
+    "target": "core/src/plumb/server/worker.py",
+    "line": 17
+   },
+   {
+    "source": "core/tests/test_server.py",
+    "target": "core/src/plumb/server/app.py",
+    "line": 18
+   },
+   {
+    "source": "core/tests/test_server.py",
+    "target": "core/src/plumb/server/config.py",
+    "line": 19
+   },
+   {
+    "source": "core/tests/test_server.py",
+    "target": "core/src/plumb/server/jobs.py",
+    "line": 25
+   },
+   {
+    "source": "core/tests/test_server.py",
+    "target": "core/src/plumb/server/worker.py",
+    "line": 26
+   },
+   {
+    "source": "core/tests/test_server.py",
+    "target": "core/src/plumb/source.py",
+    "line": 27
+   },
+   {
+    "source": "core/tests/test_server.py",
+    "target": "core/src/plumb/writer/models.py",
+    "line": 28
+   },
+   {
+    "source": "core/tests/test_server.py",
+    "target": "core/tests/conftest.py",
+    "line": 29
+   },
+   {
+    "source": "core/tests/test_server.py",
+    "target": "core/tests/test_facts.py",
+    "line": 30
+   },
+   {
+    "source": "core/tests/test_server.py",
+    "target": "core/tests/test_report.py",
+    "line": 31
+   },
+   {
+    "source": "core/tests/test_site.py",
+    "target": "core/src/plumb/cli.py",
+    "line": 8
+   },
+   {
+    "source": "core/tests/test_site.py",
+    "target": "core/src/plumb/model.py",
+    "line": 9
+   },
+   {
+    "source": "core/tests/test_site.py",
+    "target": "core/src/plumb/pipeline.py",
+    "line": 10
+   },
+   {
+    "source": "core/tests/test_site.py",
+    "target": "core/src/plumb/writer/models.py",
+    "line": 11
+   },
+   {
+    "source": "core/tests/test_site.py",
+    "target": "core/tests/conftest.py",
+    "line": 12
+   },
+   {
+    "source": "core/tests/test_site.py",
+    "target": "core/tests/test_facts.py",
+    "line": 13
+   },
+   {
+    "source": "core/tests/test_site.py",
+    "target": "core/tests/test_report.py",
+    "line": 14
+   },
+   {
+    "source": "core/tests/test_source.py",
+    "target": "core/src/plumb/source.py",
+    "line": 6
+   },
+   {
+    "source": "core/tests/test_source.py",
+    "target": "core/tests/conftest.py",
+    "line": 7
+   },
+   {
+    "source": "core/tests/test_springconfig.py",
+    "target": "core/src/plumb/entrypoints.py",
+    "line": 3
+   },
+   {
+    "source": "core/tests/test_springconfig.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 4
+   },
+   {
+    "source": "core/tests/test_springconfig.py",
+    "target": "core/src/plumb/springconfig.py",
+    "line": 5
+   },
+   {
+    "source": "core/tests/test_springconfig.py",
+    "target": "core/tests/conftest.py",
+    "line": 6
+   },
+   {
+    "source": "core/tests/test_system.py",
+    "target": "core/src/plumb/deps.py",
+    "line": 3
+   },
+   {
+    "source": "core/tests/test_system.py",
+    "target": "core/src/plumb/inventory.py",
+    "line": 4
+   },
+   {
+    "source": "core/tests/test_system.py",
+    "target": "core/src/plumb/system.py",
+    "line": 5
+   },
+   {
+    "source": "core/tests/test_system.py",
+    "target": "core/tests/conftest.py",
+    "line": 21
+   },
+   {
+    "source": "core/tests/test_verify.py",
+    "target": "core/src/plumb/model.py",
+    "line": 3
+   },
+   {
+    "source": "core/tests/test_verify.py",
+    "target": "core/src/plumb/verify.py",
+    "line": 4
+   },
+   {
+    "source": "core/tests/test_verify.py",
+    "target": "core/src/plumb/writer/plan.py",
+    "line": 5
+   },
+   {
+    "source": "core/tests/test_verify.py",
+    "target": "core/src/plumb/writer/write.py",
+    "line": 6
+   },
+   {
+    "source": "core/tests/test_views.py",
+    "target": "core/src/plumb/pipeline.py",
+    "line": 4
+   },
+   {
+    "source": "core/tests/test_views.py",
+    "target": "core/src/plumb/views.py",
+    "line": 5
+   },
+   {
+    "source": "core/tests/test_views.py",
+    "target": "core/tests/conftest.py",
+    "line": 6
+   },
+   {
+    "source": "core/tests/test_views.py",
+    "target": "core/tests/test_facts.py",
+    "line": 7
+   },
+   {
+    "source": "core/tests/test_writer.py",
+    "target": "core/src/plumb/model.py",
+    "line": 7
+   },
+   {
+    "source": "core/tests/test_writer.py",
+    "target": "core/src/plumb/writer/models.py",
+    "line": 8
+   },
+   {
+    "source": "core/tests/test_writer.py",
+    "target": "core/src/plumb/writer/models.py",
+    "line": 9
+   },
+   {
+    "source": "core/tests/test_writer.py",
+    "target": "core/src/plumb/writer/plan.py",
+    "line": 10
+   },
+   {
+    "source": "core/tests/test_writer.py",
+    "target": "core/src/plumb/writer/write.py",
+    "line": 11
+   },
+   {
+    "source": "core/tests/test_writer.py",
+    "target": "core/src/plumb/writer/plan.py",
+    "line": 239
+   },
+   {
+    "source": "eval/judge.py",
+    "target": "core/src/plumb/model.py",
+    "line": 37
+   },
+   {
+    "source": "eval/run.py",
+    "target": "core/src/plumb/entrypoints.py",
+    "line": 29
+   },
+   {
+    "source": "eval/run.py",
+    "target": "core/src/plumb/graph.py",
+    "line": 30
+   },
+   {
+    "source": "eval/run.py",
+    "target": "core/src/plumb/pipeline.py",
+    "line": 31
+   },
+   {
+    "source": "eval/run.py",
+    "target": "core/src/plumb/source.py",
+    "line": 32
+   },
+   {
+    "source": "eval/run.py",
+    "target": "core/src/plumb/system.py",
+    "line": 33
+   },
+   {
+    "source": "web/assets/api.js",
+    "target": "web/assets/config.js",
+    "line": 2
+   },
+   {
+    "source": "web/assets/home.js",
+    "target": "web/assets/api.js",
+    "line": 5
+   },
+   {
+    "source": "web/assets/home.js",
+    "target": "web/assets/common.js",
+    "line": 6
+   },
+   {
+    "source": "web/assets/home.js",
+    "target": "web/assets/config.js",
+    "line": 7
+   },
+   {
+    "source": "web/assets/job.js",
+    "target": "web/assets/api.js",
+    "line": 6
+   },
+   {
+    "source": "web/assets/job.js",
+    "target": "web/assets/common.js",
+    "line": 7
+   },
+   {
+    "source": "web/assets/job.js",
+    "target": "web/assets/models.js",
+    "line": 8
+   },
+   {
+    "source": "web/assets/job.js",
+    "target": "web/assets/report.js",
+    "line": 9
+   },
+   {
+    "source": "web/assets/page.js",
+    "target": "web/assets/common.js",
+    "line": 2
+   },
+   {
+    "source": "web/assets/report.js",
+    "target": "web/assets/common.js",
+    "line": 5
+   },
+   {
+    "source": "web/assets/report.js",
+    "target": "web/assets/job.js",
+    "line": 51
+   }
+  ],
+  "tests": [
+   "core/tests/__init__.py",
+   "core/tests/conftest.py",
+   "core/tests/test_activity.py",
+   "core/tests/test_cli.py",
+   "core/tests/test_contrib.py",
+   "core/tests/test_deps.py",
+   "core/tests/test_django.py",
+   "core/tests/test_entrypoints.py",
+   "core/tests/test_facts.py",
+   "core/tests/test_flow.py",
+   "core/tests/test_github.py",
+   "core/tests/test_graph.py",
+   "core/tests/test_history.py",
+   "core/tests/test_imports.py",
+   "core/tests/test_inventory.py",
+   "core/tests/test_javaflow.py",
+   "core/tests/test_jsimports.py",
+   "core/tests/test_judge.py",
+   "core/tests/test_keeper.py",
+   "core/tests/test_kind.py",
+   "core/tests/test_libapi.py",
+   "core/tests/test_model.py",
+   "core/tests/test_openapi.py",
+   "core/tests/test_publicapi.py",
+   "core/tests/test_report.py",
+   "core/tests/test_server.py",
+   "core/tests/test_site.py",
+   "core/tests/test_source.py",
+   "core/tests/test_springconfig.py",
+   "core/tests/test_system.py",
+   "core/tests/test_verify.py",
+   "core/tests/test_views.py",
+   "core/tests/test_writer.py"
+  ],
+  "routes_total": 19,
+  "api_total": 0,
+  "history_days": 90,
   "stats": [
    {
     "label": "Commit",
-    "value": "cc9ebcb"
+    "value": "158e5bf"
    },
    {
     "label": "Language",
@@ -1342,11 +3478,11 @@
    },
    {
     "label": "Source files",
-    "value": "49"
+    "value": "58"
    },
    {
     "label": "Lines of code",
-    "value": "9,325"
+    "value": "11,429"
    },
    {
     "label": "Authors in 90 days",
@@ -1373,20 +3509,61 @@
        "line": 23
       }
      ]
+    },
+    {
+     "name": "Plumb",
+     "role": "service",
+     "detail": "Dockerfile, runs [\"plumb\", \"serve\", \"--host\", \"0.0.0.0\"]",
+     "places": [
+      {
+       "path": "Dockerfile",
+       "line": 13
+      }
+     ]
+    },
+    {
+     "name": "api",
+     "role": "service",
+     "detail": "Compose service built from .",
+     "places": [
+      {
+       "path": "compose.yaml",
+       "line": 12
+      }
+     ]
+    },
+    {
+     "name": "site",
+     "role": "container",
+     "detail": "Compose service, image plumb:local",
+     "places": [
+      {
+       "path": "compose.yaml",
+       "line": 28
+      }
+     ]
+    },
+    {
+     "name": "plumb-api",
+     "role": "service",
+     "detail": "Render web service",
+     "places": [
+      {
+       "path": "render.yaml",
+       "line": 10
+      }
+     ]
     }
    ],
    "links": [
     {
-     "source": "Clients",
-     "target": "Plumb",
-     "label": "HTTP",
-     "place": null
-    },
-    {
-     "source": "Plumb",
-     "target": "SQLite",
-     "label": "uses",
-     "place": null
+     "source": "site",
+     "target": "api",
+     "label": "depends on",
+     "place": {
+      "path": "compose.yaml",
+      "line": 28
+     }
     }
    ],
    "links_known": true
@@ -1396,55 +3573,91 @@
     [
      {
       "path": "web/assets",
-      "files": 3,
-      "lines": 852,
+      "files": 9,
+      "lines": 1869,
       "blocks": [
        {
         "path": "web/assets/report.js",
-        "lines": 631,
-        "commits": 1
+        "lines": 581,
+        "commits": 7
+       },
+       {
+        "path": "web/assets/home.js",
+        "lines": 557,
+        "commits": 6
+       },
+       {
+        "path": "web/assets/job.js",
+        "lines": 337,
+        "commits": 5
        },
        {
         "path": "web/assets/common.js",
-        "lines": 141,
+        "lines": 235,
+        "commits": 6
+       },
+       {
+        "path": "web/assets/models.js",
+        "lines": 91,
+        "commits": 2
+       },
+       {
+        "path": "web/assets/api.js",
+        "lines": 45,
+        "commits": 2
+       },
+       {
+        "path": "web/assets/config.js",
+        "lines": 10,
+        "commits": 3
+       },
+       {
+        "path": "web/assets/theme.js",
+        "lines": 8,
         "commits": 1
        },
        {
-        "path": "web/assets/gallery.js",
-        "lines": 80,
-        "commits": 1
+        "path": "web/assets/page.js",
+        "lines": 5,
+        "commits": 2
        }
       ],
       "uses": []
      },
      {
-      "path": "core/src/plumb/writer",
-      "files": 4,
-      "lines": 488,
+      "path": "core/src/plumb/server",
+      "files": 5,
+      "lines": 804,
       "blocks": [
        {
-        "path": "core/src/plumb/writer/models.py",
-        "lines": 222,
-        "commits": 3
+        "path": "core/src/plumb/server/jobs.py",
+        "lines": 273,
+        "commits": 5
        },
        {
-        "path": "core/src/plumb/writer/plan.py",
-        "lines": 176,
+        "path": "core/src/plumb/server/app.py",
+        "lines": 255,
         "commits": 6
        },
        {
-        "path": "core/src/plumb/writer/write.py",
-        "lines": 89,
+        "path": "core/src/plumb/server/worker.py",
+        "lines": 158,
         "commits": 3
        },
        {
-        "path": "core/src/plumb/writer/__init__.py",
-        "lines": 1,
+        "path": "core/src/plumb/server/keeper.py",
+        "lines": 67,
         "commits": 1
+       },
+       {
+        "path": "core/src/plumb/server/config.py",
+        "lines": 51,
+        "commits": 2
        }
       ],
       "uses": [
-       "core/src/plumb"
+       "core/src/plumb",
+       "core/src/plumb/writer"
       ]
      },
      {
@@ -1471,38 +3684,13 @@
       "uses": [
        "core/src/plumb"
       ]
-     },
-     {
-      "path": "core/src/plumb/server",
-      "files": 3,
-      "lines": 335,
-      "blocks": [
-       {
-        "path": "core/src/plumb/server/jobs.py",
-        "lines": 175,
-        "commits": 1
-       },
-       {
-        "path": "core/src/plumb/server/app.py",
-        "lines": 106,
-        "commits": 1
-       },
-       {
-        "path": "core/src/plumb/server/worker.py",
-        "lines": 54,
-        "commits": 1
-       }
-      ],
-      "uses": [
-       "core/src/plumb"
-      ]
      }
     ],
     [
      {
       "path": "core/src/plumb",
       "files": 32,
-      "lines": 6901,
+      "lines": 6991,
       "blocks": [
        {
         "path": "core/src/plumb/entrypoints.py",
@@ -1525,6 +3713,11 @@
         "commits": 1
        },
        {
+        "path": "core/src/plumb/cli.py",
+        "lines": 395,
+        "commits": 21
+       },
+       {
         "path": "core/src/plumb/libapi.py",
         "lines": 348,
         "commits": 1
@@ -1533,11 +3726,6 @@
         "path": "core/src/plumb/flow.py",
         "lines": 342,
         "commits": 3
-       },
-       {
-        "path": "core/src/plumb/cli.py",
-        "lines": 338,
-        "commits": 15
        },
        {
         "path": "core/src/plumb/publicapi.py",
@@ -1575,14 +3763,14 @@
         "commits": 2
        },
        {
+        "path": "core/src/plumb/verify.py",
+        "lines": 175,
+        "commits": 4
+       },
+       {
         "path": "core/src/plumb/django.py",
         "lines": 160,
         "commits": 1
-       },
-       {
-        "path": "core/src/plumb/verify.py",
-        "lines": 159,
-        "commits": 2
        },
        {
         "path": "core/src/plumb/mounts.py",
@@ -1620,6 +3808,11 @@
         "commits": 1
        },
        {
+        "path": "core/src/plumb/pipeline.py",
+        "lines": 127,
+        "commits": 7
+       },
+       {
         "path": "core/src/plumb/kind.py",
         "lines": 123,
         "commits": 2
@@ -1630,18 +3823,13 @@
         "commits": 1
        },
        {
-        "path": "core/src/plumb/pipeline.py",
-        "lines": 115,
-        "commits": 6
+        "path": "core/src/plumb/site.py",
+        "lines": 96,
+        "commits": 3
        },
        {
         "path": "core/src/plumb/openapi.py",
         "lines": 93,
-        "commits": 1
-       },
-       {
-        "path": "core/src/plumb/site.py",
-        "lines": 91,
         "commits": 1
        }
       ],
@@ -1649,15 +3837,54 @@
        "core/src/plumb/server",
        "core/src/plumb/writer"
       ]
+     },
+     {
+      "path": "core/src/plumb/writer",
+      "files": 4,
+      "lines": 511,
+      "blocks": [
+       {
+        "path": "core/src/plumb/writer/models.py",
+        "lines": 222,
+        "commits": 3
+       },
+       {
+        "path": "core/src/plumb/writer/plan.py",
+        "lines": 199,
+        "commits": 8
+       },
+       {
+        "path": "core/src/plumb/writer/write.py",
+        "lines": 89,
+        "commits": 4
+       },
+       {
+        "path": "core/src/plumb/writer/__init__.py",
+        "lines": 1,
+        "commits": 1
+       }
+      ],
+      "uses": [
+       "core/src/plumb"
+      ]
      }
     ]
    ],
-   "shown_files": 45,
+   "shown_files": 53,
    "left_out": "Tests, examples and configuration are left out.",
    "warm": 3,
-   "hot": 8
+   "hot": 7
   },
   "hot_spots": [
+   {
+    "path": "core/src/plumb/cli.py",
+    "commits": 21,
+    "authors": 1,
+    "changes_with": [
+     "core/src/plumb/facts.py",
+     "eval/run.py"
+    ]
+   },
    {
     "path": "core/src/plumb/facts.py",
     "commits": 18,
@@ -1665,15 +3892,6 @@
     "changes_with": [
      "core/src/plumb/cli.py",
      "core/src/plumb/pipeline.py"
-    ]
-   },
-   {
-    "path": "core/src/plumb/cli.py",
-    "commits": 15,
-    "authors": 1,
-    "changes_with": [
-     "core/src/plumb/facts.py",
-     "eval/run.py"
     ]
    },
    {
@@ -1703,6 +3921,15 @@
     ]
    },
    {
+    "path": "web/assets/plumb.css",
+    "commits": 9,
+    "authors": 1,
+    "changes_with": [
+     "web/assets/report.js",
+     "web/assets/common.js"
+    ]
+   },
+   {
     "path": "core/src/plumb/model.py",
     "commits": 8,
     "authors": 1,
@@ -1719,88 +3946,114 @@
      "core/tests/test_system.py",
      "core/src/plumb/cli.py"
     ]
-   },
-   {
-    "path": "core/src/plumb/pipeline.py",
-    "commits": 6,
-    "authors": 1,
-    "changes_with": [
-     "core/src/plumb/facts.py",
-     "core/src/plumb/model.py"
-    ]
    }
   ],
-  "window": "22 Aug 2026 and 20 Nov 2026",
+  "window": "24 Aug 2026 and 22 Nov 2026",
   "api": [],
   "api_root": "",
   "flows": [
    {
-    "route": "POST /api/jobs",
+    "route": "POST /api/jobs/{job_id}/verify",
     "place": {
      "path": "core/src/plumb/server/app.py",
-     "line": 71
+     "line": 231
     },
     "steps": [
      {
-      "name": "add_job",
+      "name": "verify_answers",
       "place": {
        "path": "core/src/plumb/server/app.py",
-       "line": 72
+       "line": 232
       },
       "caller": null,
       "before": false
      },
      {
-      "name": "parse_github",
+      "name": "plan_report",
       "place": {
-       "path": "core/src/plumb/source.py",
-       "line": 45
+       "path": "core/src/plumb/writer/plan.py",
+       "line": 172
       },
       "caller": 0,
       "before": false
      },
      {
-      "name": "_view",
+      "name": "parse_answer",
       "place": {
-       "path": "core/src/plumb/server/app.py",
-       "line": 50
+       "path": "core/src/plumb/writer/write.py",
+       "line": 39
       },
       "caller": 0,
-      "before": false
-     }
-    ],
-    "reaches": []
-   },
-   {
-    "route": "GET /api/jobs/{job_id}",
-    "place": {
-     "path": "core/src/plumb/server/app.py",
-     "line": 86
-    },
-    "steps": [
-     {
-      "name": "get_job",
-      "place": {
-       "path": "core/src/plumb/server/app.py",
-       "line": 87
-      },
-      "caller": null,
       "before": false
      },
      {
-      "name": "_view",
+      "name": "verify",
       "place": {
-       "path": "core/src/plumb/server/app.py",
-       "line": 50
+       "path": "core/src/plumb/verify.py",
+       "line": 143
       },
       "caller": 0,
+      "before": false
+     },
+     {
+      "name": "today",
+      "place": {
+       "path": "core/src/plumb/views.py",
+       "line": 428
+      },
+      "caller": 0,
+      "before": false
+     },
+     {
+      "name": "_prompt",
+      "place": {
+       "path": "core/src/plumb/writer/plan.py",
+       "line": 185
+      },
+      "caller": 1,
+      "before": false
+     },
+     {
+      "name": "check_claim",
+      "place": {
+       "path": "core/src/plumb/verify.py",
+       "line": 74
+      },
+      "caller": 3,
+      "before": false
+     },
+     {
+      "name": "_one_line",
+      "place": {
+       "path": "core/src/plumb/writer/plan.py",
+       "line": 196
+      },
+      "caller": 5,
+      "before": false
+     },
+     {
+      "name": "_mentions",
+      "place": {
+       "path": "core/src/plumb/verify.py",
+       "line": 134
+      },
+      "caller": 6,
+      "before": false
+     },
+     {
+      "name": "_normalise",
+      "place": {
+       "path": "core/src/plumb/verify.py",
+       "line": 139
+      },
+      "caller": 6,
       "before": false
      }
     ],
     "reaches": []
    }
   ],
-  "flows_traced": 4,
+  "flows_traced": 8,
   "routes": [
    {
     "kind": "Command",
@@ -1826,7 +4079,7 @@
     "framework": "typer",
     "place": {
      "path": "core/src/plumb/cli.py",
-     "line": 59
+     "line": 62
     }
    },
    {
@@ -1835,7 +4088,7 @@
     "framework": "typer",
     "place": {
      "path": "core/src/plumb/cli.py",
-     "line": 137
+     "line": 140
     }
    },
    {
@@ -1844,7 +4097,7 @@
     "framework": "typer",
     "place": {
      "path": "core/src/plumb/cli.py",
-     "line": 221
+     "line": 224
     }
    },
    {
@@ -1853,7 +4106,7 @@
     "framework": "typer",
     "place": {
      "path": "core/src/plumb/cli.py",
-     "line": 238
+     "line": 285
     }
    },
    {
@@ -1862,7 +4115,7 @@
     "framework": "typer",
     "place": {
      "path": "core/src/plumb/cli.py",
-     "line": 274
+     "line": 331
     }
    },
    {
@@ -1871,7 +4124,7 @@
     "framework": "typer",
     "place": {
      "path": "core/src/plumb/cli.py",
-     "line": 333
+     "line": 390
     }
    },
    {
@@ -1880,7 +4133,7 @@
     "framework": "fastapi",
     "place": {
      "path": "core/src/plumb/server/app.py",
-     "line": 67
+     "line": 147
     }
    },
    {
@@ -1889,7 +4142,7 @@
     "framework": "fastapi",
     "place": {
      "path": "core/src/plumb/server/app.py",
-     "line": 71
+     "line": 161
     }
    },
    {
@@ -1898,7 +4151,7 @@
     "framework": "fastapi",
     "place": {
      "path": "core/src/plumb/server/app.py",
-     "line": 86
+     "line": 187
     }
    },
    {
@@ -1907,7 +4160,43 @@
     "framework": "fastapi",
     "place": {
      "path": "core/src/plumb/server/app.py",
-     "line": 93
+     "line": 194
+    }
+   },
+   {
+    "kind": "HTTP route",
+    "name": "GET /api/jobs/{job_id}/views",
+    "framework": "fastapi",
+    "place": {
+     "path": "core/src/plumb/server/app.py",
+     "line": 198
+    }
+   },
+   {
+    "kind": "HTTP route",
+    "name": "GET /api/jobs/{job_id}/report",
+    "framework": "fastapi",
+    "place": {
+     "path": "core/src/plumb/server/app.py",
+     "line": 205
+    }
+   },
+   {
+    "kind": "HTTP route",
+    "name": "GET /api/jobs/{job_id}/tasks",
+    "framework": "fastapi",
+    "place": {
+     "path": "core/src/plumb/server/app.py",
+     "line": 212
+    }
+   },
+   {
+    "kind": "HTTP route",
+    "name": "POST /api/jobs/{job_id}/verify",
+    "framework": "fastapi",
+    "place": {
+     "path": "core/src/plumb/server/app.py",
+     "line": 231
     }
    },
    {
@@ -1945,5 +4234,5 @@
    }
   ]
  },
- "written_at": "2026-11-20"
+ "written_at": "2026-12-18"
 }

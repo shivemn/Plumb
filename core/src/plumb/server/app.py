@@ -33,7 +33,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from plumb import __version__
-from plumb.model import FactSet, Views
+from plumb.baseline import baseline
+from plumb.model import FactSet, Report, Views
 from plumb.server.jobs import Job, JobStore, Status
 from plumb.source import parse_github
 from plumb.verify import verify
@@ -61,6 +62,7 @@ class Settings:
 
 
 class JobRequest(BaseModel):
+    refresh: bool = False
     repo: str = Field(min_length=3, max_length=200, examples=["encode/httpx"])
     commit: str | None = Field(default=None, examples=["7cff5f79bc78"])
 
@@ -93,7 +95,7 @@ class VerifyRequest(BaseModel):
 
 
 def _view(job: Job, waiting: int | None = None) -> JobView:
-    done = job.status is Status.DONE
+    done = job.facts is not None
     base = f"/api/jobs/{job.id}"
     return JobView(
         id=job.id,
@@ -140,7 +142,7 @@ def create_app(
         job = store.get(job_id)
         if job is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "no such job")
-        if job.status is not Status.DONE or job.facts is None:
+        if job.facts is None:
             raise HTTPException(status.HTTP_409_CONFLICT, f"the job is {job.status.value}")
         return job
 
@@ -148,14 +150,18 @@ def create_app(
     def health() -> dict[str, object]:
         since = datetime.now(UTC) - timedelta(days=1)
         left = max(0, config.daily_reports - store.reports_written_since(since))
+        running = worker_alive() if worker_alive else None
         return {
             "ok": True,
+            "ready": running is not False,
             "version": __version__,
             "queued": store.waiting(),
             "server_model": config.server_model,
-            "server_reports_left_today": left if config.server_model else 0,
+            "server_reports_left_today": left
+            if config.server_model and running is not False
+            else 0,
             # None when this process does not run the worker itself.
-            "worker_running": worker_alive() if worker_alive else None,
+            "worker_running": running,
         }
 
     @app.post("/api/jobs", status_code=status.HTTP_202_ACCEPTED)
@@ -171,25 +177,27 @@ def create_app(
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "commit must be a hex SHA")
         who = visitor(raw)
         hour_ago = datetime.now(UTC) - timedelta(hours=1)
-        if store.requests_from(who, hour_ago) >= config.jobs_per_hour:
-            raise HTTPException(
-                status.HTTP_429_TOO_MANY_REQUESTS,
-                f"at most {config.jobs_per_hour} repos an hour from one address; try again later",
-            )
-        if store.waiting() >= config.max_waiting:
-            raise HTTPException(
-                status.HTTP_503_SERVICE_UNAVAILABLE, "the queue is full; try again in a few minutes"
-            )
-        owner, name = parsed
-        job = store.add(f"{owner}/{name}", commit, client=who)
-        return _view(job, store.waiting())
+        with store.admission():
+            if store.requests_from(who, hour_ago) >= config.jobs_per_hour:
+                raise HTTPException(
+                    status.HTTP_429_TOO_MANY_REQUESTS,
+                    f"at most {config.jobs_per_hour} repos an hour per address. Try later",
+                )
+            if store.waiting() >= config.max_waiting:
+                raise HTTPException(
+                    status.HTTP_503_SERVICE_UNAVAILABLE,
+                    "the queue is full; try again in a few minutes",
+                )
+            owner, name = parsed
+            job = store.enqueue(f"{owner}/{name}", commit, client=who, refresh=request.refresh)
+        return _view(job, store.position(job))
 
     @app.get("/api/jobs/{job_id}")
     def get_job(job_id: str) -> JobView:
         job = store.get(job_id)
         if job is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "no such job")
-        return _view(job, store.waiting())
+        return _view(job, store.position(job))
 
     @app.get("/api/jobs/{job_id}/facts")
     def get_facts(job_id: str) -> Response:
@@ -201,6 +209,15 @@ def create_app(
         if not job.views:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "no views for this job")
         return Response(job.views, media_type="application/json")
+
+    @app.get("/api/jobs/{job_id}/analysis")
+    def get_analysis(job_id: str) -> Report:
+        job = finished(job_id)
+        facts = FactSet.model_validate_json(job.facts or "{}")
+        views = Views.model_validate_json(job.views) if job.views else None
+        return baseline(facts, views).model_copy(
+            update={"written_at": job.created_at.date().isoformat()}
+        )
 
     @app.get("/api/jobs/{job_id}/report")
     def get_report(job_id: str) -> Response:

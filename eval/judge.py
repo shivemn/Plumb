@@ -14,9 +14,8 @@ cites and the source lines those facts point at (from the clone under
     s  skip for now
     q  quit (answers so far are saved)
 
-Answers are saved to judgments/<repo>.<model>.jsonl as you go, keyed by
-the claim text, so a second run carries on where the first stopped and a
-report written again only asks about claims that changed.
+Each report has a separate judgment file named by its canonical SHA-256.
+A second run resumes only when the report and its evidence still match.
 
 Claim precision is correct / (correct + wrong). Unsure answers are counted
 separately rather than guessed. The removal rate is the share of all
@@ -54,9 +53,13 @@ def claim_key(text: str) -> str:
     return hashlib.sha256(" ".join(text.split()).encode()).hexdigest()[:16]
 
 
+def report_hash(report: Report) -> str:
+    content = json.dumps(report.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(content.encode()).hexdigest()
+
+
 def judgment_file(report: Report, folder: Path = JUDGMENTS) -> Path:
-    model = report.model.replace(":", "_").replace("/", "_")
-    return folder / f"{report.repo.name}.{model}.jsonl"
+    return folder / f"{report_hash(report)}.jsonl"
 
 
 def load_judgments(path: Path) -> dict[str, str]:
@@ -72,7 +75,9 @@ def load_judgments(path: Path) -> dict[str, str]:
 
 def items(report: Report) -> list[Item]:
     return [
-        Item(section.id, claim.text, claim_key(claim.text))
+        Item(
+            section.id, claim.text, claim_key(json.dumps([section.id, claim.text, claim.fact_ids]))
+        )
         for section in report.sections
         for claim in section.claims
     ]
@@ -136,7 +141,15 @@ def judge(
             break
         if answer == "s":
             continue
-        row = {"key": item.key, "section": item.section, "verdict": VERDICTS[answer]}
+        row = {
+            "key": item.key,
+            "section": item.section,
+            "verdict": VERDICTS[answer],
+            "commit": report.repo.commit,
+            "report_sha256": path.stem,
+            "analyzer_revision": report.analyzer_revision,
+            "prompt_revision": report.prompt_revision,
+        }
         with path.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps({**row, "text": item.text}) + "\n")
         answered += 1
@@ -145,9 +158,18 @@ def judge(
 
 def summarise(reports: Iterable[Report], folder: Path = JUDGMENTS) -> str:
     rows: list[str] = []
+    sources: list[str] = []
     totals: Counter[str] = Counter()
     for report in reports:
-        verdicts = load_judgments(judgment_file(report, folder))
+        path = judgment_file(report, folder)
+        verdicts = load_judgments(path)
+        prompt = report.prompt_revision or ("none" if report.mode == "analysis" else "unknown")
+        sources.append(
+            f"- {report.repo.owner}/{report.repo.name} at `{report.repo.commit}` "
+            f"with analyzer {report.analyzer_revision or 'unknown'} and "
+            f"prompt {prompt}. "
+            f"Review file `{path.name}`."
+        )
         counts = Counter(verdicts.get(i.key, "not judged") for i in items(report))
         totals.update(counts)
         kept = sum(len(s.claims) for s in report.sections)
@@ -169,6 +191,10 @@ def summarise(reports: Iterable[Report], folder: Path = JUDGMENTS) -> str:
             "| Repo | Model | Precision | Unsure | Not judged | Removed by the verifier |",
             "|------|-------|-----------|-------:|-----------:|-------------------------|",
             *rows,
+            "",
+            "## Reviewed reports",
+            "",
+            *sources,
             "",
         ]
     )

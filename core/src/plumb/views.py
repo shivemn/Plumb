@@ -26,6 +26,7 @@ from plumb.model import (
     Folder,
     Gap,
     HotSpot,
+    ImportLink,
     Place,
     RepoKind,
     RouteRow,
@@ -84,6 +85,13 @@ def build_views(analysis: Analysis) -> Views:
     flows = analysis.flows
     return Views(
         stats=_stats(analysis),
+        imports=[ImportLink(source=e.source, target=e.target, line=e.line) for e in analysis.edges],
+        tests=[f.path for f in analysis.files if f.category == Category.TEST],
+        routes_total=len(analysis.entry_points),
+        api_total=len(analysis.api.names) if analysis.api else 0,
+        history_days=(analysis.history.until - analysis.history.since).days
+        if analysis.history
+        else None,
         system=_system(analysis),
         code_map=_code_map(analysis),
         hot_spots=_hot_spots(analysis),
@@ -99,7 +107,7 @@ def build_views(analysis: Analysis) -> Views:
                 framework=e.framework or "",
                 place=Place(path=e.path, line=e.line),
             )
-            for e in analysis.entry_points[:80]
+            for e in analysis.entry_points
         ],
         gaps=_gaps(analysis),
     )
@@ -119,7 +127,12 @@ def _stats(analysis: Analysis) -> list[Stat]:
     history = analysis.history
     if history is not None and history.commits:
         authors = len({c.author for c in history.commits})
-        stats.append(Stat(label="Authors in 90 days", value=f"{authors:,}"))
+        stats.append(
+            Stat(
+                label=f"Authors in {(history.until - history.since).days} days",
+                value=f"{authors:,}",
+            )
+        )
     stats.append(Stat(label="Kind", value=analysis.decision.kind.value.title()))
     return stats
 
@@ -164,8 +177,8 @@ def _system(analysis: Analysis) -> SystemView | None:
         # One service, or none (a library or tool): what the repo uses, it uses itself.
         source = services[0].name if services else analysis.checkout.name
         for other in others:
-            links.append(SystemLink(source=source, target=other.name, label="uses"))
-        known = True
+            links.append(SystemLink(source=source, target=other.name, label="inferred"))
+        known = False
     routes = [e for e in analysis.entry_points if e.kind is EntryKind.HTTP]
     if routes:
         for service in _services_with_routes(analysis, [s.name for s in services]):
@@ -318,7 +331,7 @@ def _hot_spots(analysis: Analysis, limit: int = 8) -> list[HotSpot]:
     ]
 
 
-def _api(analysis: Analysis, limit: int = 40) -> list[ApiName]:
+def _api(analysis: Analysis) -> list[ApiName]:
     if analysis.api is None:
         return []
     order = {"function": 0, "class": 1, "interface": 2, "module": 3, "value": 4, "exception": 5}
@@ -331,7 +344,7 @@ def _api(analysis: Analysis, limit: int = 40) -> list[ApiName]:
             summary=n.summary,
             place=Place(path=n.path, line=n.line),
         )
-        for n in names[:limit]
+        for n in names
     ]
 
 
@@ -370,6 +383,27 @@ def _flow(flow: Flow) -> FlowView:
 def _gaps(analysis: Analysis) -> list[Gap]:
     """What the repo does not answer, so the report does not guess."""
     gaps: list[Gap] = []
+    if analysis.oversized:
+        gaps.append(
+            Gap(
+                title="Large files omitted",
+                detail=f"{analysis.oversized} tracked files exceeded the per-file analysis limit.",
+            )
+        )
+    if analysis.activity and analysis.activity.error:
+        gaps.append(
+            Gap(
+                title="GitHub activity is incomplete",
+                detail="Some issues or review history could not be retrieved.",
+            )
+        )
+    if analysis.checkout.dirty:
+        gaps.append(
+            Gap(
+                title="Uncommitted changes",
+                detail="Evidence uses local files. Commit lines may differ.",
+            )
+        )
     files = analysis.files
     kind = analysis.decision.kind
     if not any(f.category is Category.TEST for f in files):
@@ -397,7 +431,7 @@ def _gaps(analysis: Analysis) -> list[Gap]:
         gaps.append(
             Gap(
                 title=f"How {untraced:,} of {len(routes):,} routes are handled",
-                detail="Their handlers could not be found in the code, so they are not traced. "
+                detail="The analyzer could not follow these handlers. "
                 "Routes declared in OpenAPI files or written in other languages are not followed.",
             )
         )

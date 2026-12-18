@@ -434,6 +434,30 @@
       "title": "HotSpot",
       "type": "object"
     },
+    "ImportLink": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "title": "Target",
+          "type": "string"
+        },
+        "line": {
+          "title": "Line",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "line"
+      ],
+      "title": "ImportLink",
+      "type": "object"
+    },
     "IssueEvidence": {
       "additionalProperties": false,
       "properties": {
@@ -755,6 +779,56 @@
     "Views": {
       "additionalProperties": false,
       "properties": {
+        "imports": {
+          "items": {
+            "$ref": "#/$defs/ImportLink"
+          },
+          "title": "Imports",
+          "type": "array"
+        },
+        "tests": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tests",
+          "type": "array"
+        },
+        "routes_total": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Routes Total"
+        },
+        "api_total": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Api Total"
+        },
+        "history_days": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "History Days"
+        },
         "stats": {
           "items": {
             "$ref": "#/$defs/Stat"
@@ -851,14 +925,47 @@
       "title": "Schema Version",
       "type": "integer"
     },
+    "analyzer_revision": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Analyzer Revision"
+    },
+    "prompt_revision": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Prompt Revision"
+    },
     "repo": {
       "$ref": "#/$defs/RepoRef"
     },
     "kind": {
       "$ref": "#/$defs/RepoKind"
     },
+    "mode": {
+      "default": "model",
+      "enum": [
+        "analysis",
+        "model"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
     "model": {
-      "description": "The model that wrote the claims, as provider:model.",
+      "description": "provider:model or plumb:analysis for direct observations",
       "title": "Model",
       "type": "string"
     },

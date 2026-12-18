@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "analyzer_revision": 1,
   "repo": {
     "owner": "spring-projects",
     "name": "spring-petclinic",
@@ -681,6 +682,12 @@
         {
           "kind": "file",
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+          "start_line": 144,
+          "end_line": 144
+        },
+        {
+          "kind": "file",
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 62,
           "end_line": 62
         },
@@ -705,6 +712,12 @@
         {
           "kind": "file",
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+          "start_line": 202,
+          "end_line": 202
+        },
+        {
+          "kind": "file",
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 64,
           "end_line": 64
         }
@@ -715,6 +728,12 @@
       "topic": "flow",
       "statement": "POST /owners/{ownerId}/pets/new is handled by PetController.processCreationForm in src/main/java/org/springframework/samples/petclinic/owner/PetController.java; the framework first runs PetController.populatePetTypes, PetController.findOwner and PetController.findPet; PetController.processCreationForm calls Owner.addPet in src/main/java/org/springframework/samples/petclinic/owner/Owner.java and PetController.isDuplicatePetNameViolation; PetController.processCreationForm reaches the database (OwnerRepository.saveAndFlush in src/main/java/org/springframework/samples/petclinic/owner/PetController.java)",
       "evidence": [
+        {
+          "kind": "file",
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+          "start_line": 107,
+          "end_line": 107
+        },
         {
           "kind": "file",
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
@@ -748,6 +767,12 @@
         {
           "kind": "file",
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+          "start_line": 202,
+          "end_line": 202
+        },
+        {
+          "kind": "file",
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 126,
           "end_line": 126
         }
@@ -758,6 +783,12 @@
       "topic": "flow",
       "statement": "GET /vets.html is handled by VetController.showVetList in src/main/java/org/springframework/samples/petclinic/vet/VetController.java; VetController.showVetList calls VetController.findPaginated and VetController.addPaginationModel; VetController.findPaginated reaches the database (VetRepository.findAll in src/main/java/org/springframework/samples/petclinic/vet/VetController.java)",
       "evidence": [
+        {
+          "kind": "file",
+          "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+          "start_line": 45,
+          "end_line": 45
+        },
         {
           "kind": "file",
           "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
@@ -789,6 +820,12 @@
       "topic": "flow",
       "statement": "GET /vets is handled by VetController.showResourcesVetList in src/main/java/org/springframework/samples/petclinic/vet/VetController.java; VetController.showResourcesVetList calls Vets.getVetList in src/main/java/org/springframework/samples/petclinic/vet/Vets.java; VetController.showResourcesVetList reaches the database (VetRepository.findAll in src/main/java/org/springframework/samples/petclinic/vet/VetController.java)",
       "evidence": [
+        {
+          "kind": "file",
+          "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+          "start_line": 72,
+          "end_line": 72
+        },
         {
           "kind": "file",
           "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",

@@ -63,4 +63,24 @@ database = "docker compose up mysql (or postgres)"
 [expect]
 kind = "service"
 http_routes = 17
+# Regression identities from the pinned extraction snapshot, separate from hand counts.
+routes = [
+  "GET /",
+  "GET /oups",
+  "GET /owners",
+  "GET /owners/find",
+  "GET /owners/new",
+  "GET /owners/{ownerId}",
+  "GET /owners/{ownerId}/edit",
+  "GET /owners/{ownerId}/pets/new",
+  "GET /owners/{ownerId}/pets/{petId}/edit",
+  "GET /owners/{ownerId}/pets/{petId}/visits/new",
+  "GET /vets",
+  "GET /vets.html",
+  "POST /owners/new",
+  "POST /owners/{ownerId}/edit",
+  "POST /owners/{ownerId}/pets/new",
+  "POST /owners/{ownerId}/pets/{petId}/edit",
+  "POST /owners/{ownerId}/pets/{petId}/visits/new",
+]
 stores = ["H2", "MySQL", "PostgreSQL"]

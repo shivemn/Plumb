@@ -83,4 +83,21 @@ dashboard = "cd dashboard && npm ci && npm run dev"
 [expect]
 kind = "service"
 http_routes = 14
+# Regression identities from the pinned extraction snapshot, separate from hand counts.
+routes = [
+  "GET /api/analytics",
+  "GET /api/archive",
+  "GET /api/history/{borrowerId}",
+  "GET /api/live",
+  "GET /api/profiles",
+  "GET /api/profiles/{borrowerId}",
+  "GET /api/recent",
+  "GET /api/replay",
+  "GET /api/stats",
+  "POST /api/archive/rebuild",
+  "POST /api/events",
+  "POST /api/events/generate",
+  "POST /api/replay/start",
+  "POST /api/replay/stop",
+]
 stores = ["Apache Ignite", "Apache Kafka", "PostgreSQL"]

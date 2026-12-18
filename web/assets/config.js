@@ -6,5 +6,5 @@
 // security policy at the top of index.html and report.html.
 const HOSTED = "https://plumb-api-8pu2.onrender.com";
 
-const local = ["localhost", "127.0.0.1"].includes(location.hostname);
+const local = ["localhost", "127.0.0.1"].includes(globalThis.location?.hostname);
 export const API = local ? `${location.protocol}//${location.hostname}:8000` : HOSTED;

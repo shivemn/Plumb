@@ -106,6 +106,8 @@ def review_speed(
 
 def read_activity(client: GitHubClient, owner: str, name: str, paths: set[str]) -> Activity:
     """Read starter issues and review speed. A GitHub failure is reported, not raised."""
+    starters: list[StarterIssue] = []
+    issues: list[Issue] = []
     try:
         issues = client.issues(owner, name, limit=100)
         starters = [
@@ -116,7 +118,7 @@ def read_activity(client: GitHubClient, owner: str, name: str, paths: set[str]) 
         pulls = client.pull_requests(owner, name, limit=30)
         speed = review_speed(client, owner, name, pulls)
     except GitHubError as error:
-        return Activity([], 0, None, str(error))
+        return Activity(starters, len(issues), None, str(error))
     return Activity(starters, len(issues), speed)
 
 

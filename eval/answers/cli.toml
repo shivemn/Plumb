@@ -45,4 +45,6 @@ test = "make test"
 [expect]
 kind = "cli"
 http_routes = 0
+# Regression identities from the pinned extraction snapshot, separate from hand counts.
+routes = []
 stores = []

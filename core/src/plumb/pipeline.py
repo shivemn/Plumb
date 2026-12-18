@@ -13,6 +13,7 @@ from plumb.entrypoints import EntryPoint, find_entry_points
 from plumb.facts import build_facts
 from plumb.flow import Flow, trace_flows
 from plumb.github import GitHubClient
+from plumb.golang import analyze_go
 from plumb.graph import all_edges
 from plumb.history import History, is_shallow, mine
 from plumb.imports import Edge
@@ -40,6 +41,8 @@ class Analysis:
     activity: Activity | None = None  # None when GitHub was not asked
     api: PublicApi | None = None  # only looked for in a library
     flows: list[Flow] = field(default_factory=list[Flow])
+
+    oversized: int = 0
 
     @property
     def first_party(self) -> set[str]:
@@ -69,7 +72,10 @@ def analyse_repo(
     say("Fetching the repo")
     checkout = fetch(ref, workdir=workdir, limits=limits, commit=commit)
     say("Reading files and history")
-    files = build_inventory(checkout.path)
+    inventory = build_inventory(checkout.path)
+    max_file_bytes = (limits or Limits()).max_file_bytes
+    files = [f for f in inventory if f.size <= max_file_bytes]
+    oversized = len(inventory) - len(files)
     first_party = {f.path for f in files if f.category in (Category.SOURCE, Category.TEST)}
     history = (
         None
@@ -79,6 +85,9 @@ def analyse_repo(
     say("Finding services, routes and imports")
     edges = all_edges(checkout.path, files)
     entry_points = find_entry_points(checkout.path, files)
+    go_edges, go_mains = analyze_go(checkout.path, files)
+    edges.extend(go_edges)
+    entry_points.extend(go_mains)
     deps = find_dependencies(checkout.path, files)
     system = find_system(checkout.path, files, checkout.name, deps)
     settings = find_settings(checkout.path, files)
@@ -124,4 +133,5 @@ def analyse_repo(
         activity,
         api,
         flows,
+        oversized=oversized,
     )

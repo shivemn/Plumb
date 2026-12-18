@@ -1,0 +1,149 @@
+// Run with the installed Chrome. All API and provider traffic stays mocked.
+import { chromium } from "../.plumb/node_modules/playwright-core/index.mjs";
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import { repository } from "../web/assets/repo.js";
+import { changes, affected, search } from "../web/assets/explore.js";
+
+const saved = JSON.parse(readFileSync("web/reports/shivemn__Plumb.json"));
+assert.equal(repository("https://github.com/org/name/tree/branch"), null);
+assert.equal(repository("https://github.com/org/name/commit/abcdef1").commit, "abcdef1");
+assert.equal(
+  affected(
+    [
+      { source: "a", target: "b" },
+      { source: "b", target: "a" },
+    ],
+    "a",
+  ).length,
+  1,
+);
+assert(search(saved.facts, "database").length);
+assert(changes({}, saved.views).added.length);
+const browser = await chromium.launch({ channel: "chrome", headless: true });
+try {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  page.setDefaultTimeout(15000);
+  const errors = [],
+    requests = [],
+    answers = [];
+  let first = true;
+  const headers = {
+    "access-control-allow-origin": "http://localhost:8080",
+    "access-control-allow-headers": "content-type, authorization, x-title",
+  };
+  page.on("pageerror", (e) => {
+    console.error(e);
+    errors.push(e.message);
+  });
+
+  const job = { id: "one", repo: "shivemn/Plumb", commit: saved.repo.commit, status: "done", facts_url: "/facts" };
+  await page.route("**/*", async (route) => {
+    const req = route.request(),
+      u = new URL(req.url());
+    if (u.hostname === "openrouter.ai") {
+      if (req.method() === "OPTIONS") return route.fulfill({ headers, status: 204 });
+      if (req.method() === "GET") return route.fulfill({ headers, json: { data: [] } });
+      const { model, messages } = req.postDataJSON();
+      if (first && messages[1].content === "second") {
+        first = false;
+        return route.fulfill({ headers, status: 429, json: {} });
+      }
+      const content = JSON.stringify({ claims: [{ text: model, fact_ids: ["f1"] }] });
+      return route.fulfill({ headers, json: { choices: [{ message: { content } }] } });
+    }
+    if (u.hostname !== "localhost") return route.abort();
+    if (u.port === "8000") {
+      if (req.method() === "POST") requests.push(req.postDataJSON());
+      if (u.pathname.endsWith("/tasks")) {
+        const tasks = ["first", "second"].map((section) => ({
+          section,
+          prompt: section,
+          title: section,
+          system: "example",
+          estimated_tokens: 12,
+        }));
+        return route.fulfill({ headers, json: { tasks, nonce: "0123456789abcdef" } });
+      }
+      if (u.pathname.endsWith("/verify")) {
+        answers.push(req.postDataJSON());
+        return route.fulfill({ headers, json: saved });
+      }
+      return route.fulfill({ headers, json: u.pathname.endsWith("/analysis") ? saved : job });
+    }
+    const file = u.pathname === "/" ? "/index.html" : u.pathname;
+    const mime = {
+      js: "text/javascript",
+      css: "text/css",
+      html: "text/html",
+      json: "application/json",
+      svg: "image/svg+xml",
+    };
+    return route.fulfill({ path: "web" + file, contentType: mime[file.split(".").at(-1)] });
+  });
+  await page.goto("http://localhost:8080/");
+  await page.locator(".example-row button").first().click();
+  await page.locator(".explorer").waitFor();
+  assert.equal(requests.length, 0);
+  if (process.env.PLUMB_SCREENSHOT) {
+    await page.setViewportSize({ width: 1280, height: 1080 });
+    await page.screenshot({ path: ".plumb/desktop.png" });
+  }
+  await page.getByRole("button", { name: "Ask Plumb" }).click();
+  await page.locator(".question input").fill("database");
+  await page.locator(".question input").press("Enter");
+  await page.locator(".answer").first().waitFor();
+  await page.locator(".answer summary").first().click();
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator(".answer details[open]").count(), 0);
+  await page.getByRole("button", { name: "Impact", exact: true }).click();
+  await page.locator(".explorer select").waitFor();
+  await page.getByRole("button", { name: "Architect", exact: true }).click();
+  await page.locator(".guide-list a").first().waitFor();
+  await page.getByRole("button", { name: "Developer", exact: true }).click();
+  await page.locator(".guide-list a").first().waitFor();
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await page.locator(".question input").fill("abcdef1");
+  await page.locator(".question input").press("Enter");
+  await page.locator(".explorer details").first().waitFor();
+  assert.equal(requests[0].commit, "abcdef1");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Markdown", exact: true }).click();
+  assert((await download).suggestedFilename().endsWith(".md"));
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  for (const entry of JSON.parse(readFileSync("web/reports/index.json")).reports) {
+    await page.goto("http://localhost:8080/report.html?r=" + entry.slug);
+    await page.locator(".explorer").waitFor();
+    if (process.env.PLUMB_SCREENSHOT && entry.slug === "shivemn__Plumb")
+      await page.screenshot({ path: ".plumb/mobile.png" });
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), entry.slug);
+  }
+  await page.goto("http://localhost:8080/");
+  await page.fill("#repo", "shivemn/Plumb");
+  await page.locator("#repo").press("Enter");
+  await page.locator(".enhance button").waitFor();
+  assert(requests.at(-1).refresh);
+  await page.locator(".enhance button").click();
+  await page.fill("#key", "mock-provider-token");
+  await page.check("#remember");
+  await page.fill("#model", "first-model");
+  await page.locator(".write-form button[type=submit]").click();
+  await page.getByText("Carry on writing", { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => localStorage.getItem("plumb:key:openrouter")), "mock-provider-token");
+  await page.getByRole("button", { name: "Forget key", exact: true }).click();
+  await page.getByText("Key removed from this browser.", { exact: true }).waitFor();
+  assert.equal(await page.locator("#key").inputValue(), "");
+  assert.equal(await page.evaluate(() => localStorage.getItem("plumb:key:openrouter")), null);
+  await page.fill("#key", "mock-provider-token");
+  await page.fill("#model", "second-model");
+  await page.getByText("Carry on writing", { exact: true }).click();
+  await page.locator(".enhance").waitFor({ state: "detached" });
+  assert.equal(answers.length, 1);
+  assert(answers[0].answers.every((a) => JSON.parse(a.text).claims[0].text === "second-model"));
+  assert(!JSON.stringify(requests).includes("mock-provider-token"));
+  assert.deepEqual(errors, []);
+  console.log("All gallery reports, fresh analysis, commit comparison, impact, search and mobile width passed.");
+} finally {
+  await browser.close();
+}

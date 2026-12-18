@@ -19,4 +19,6 @@ contribute = "Read contributing.md and open a pull request that edits readme.md"
 [expect]
 kind = "docs"
 http_routes = 0
+# Regression identities from the pinned extraction snapshot, separate from hand counts.
+routes = []
 stores = []

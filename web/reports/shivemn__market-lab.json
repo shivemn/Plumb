@@ -1,95 +1,66 @@
 {
  "schema_version": 1,
+ "analyzer_revision": 1,
+ "prompt_revision": null,
  "repo": {
   "owner": "shivemn",
   "name": "market-lab",
   "commit": "129b31b76e87c0fe87bbdc8e8a649615e349e882"
  },
  "kind": "service",
- "model": "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free",
+ "mode": "analysis",
+ "model": "plumb:analysis",
  "sections": [
   {
    "id": "overview",
-   "title": "Overview",
+   "title": "In short",
    "claims": [
     {
-     "text": "This is a service repository with one deployable service and 30 routes, consumers, or scheduled jobs.",
+     "text": "Start with GET /api/config in src/marketlab/api/app.py to see how market-lab handles a request.",
      "fact_ids": [
-      "f1"
+      "f20"
      ]
     },
     {
-     "text": "The codebase consists of 43 Python source files and 52 TypeScript source files, along with 5 CSS files and 1 HTML file.",
+     "text": "30 HTTP routes found.",
      "fact_ids": [
-      "f2",
-      "f3",
-      "f4",
-      "f5"
+      "f19"
      ]
     },
     {
-     "text": "Build and deployment are configured via Dockerfile, package.json, pyproject.toml, render.yaml, and web/package.json.",
+     "text": "7 commands found.",
      "fact_ids": [
-      "f9",
-      "f10",
-      "f11",
-      "f12",
-      "f13"
-     ]
-    },
-    {
-     "text": "Continuous integration uses a GitHub Actions workflow at .github/workflows/ci.yml.",
-     "fact_ids": [
-      "f8"
+      "f50"
      ]
     }
    ]
   },
   {
    "id": "system",
-   "title": "System design",
+   "title": "How it connects",
    "claims": [
     {
-     "text": "The repository runs a service named market-lab as a Render web service from a Dockerfile.",
+     "text": "Service run from this repo: market-lab (Dockerfile, runs [\"sh\", \"-c\", \"mkdir -p /data && marketlab serve --host 0.0.0.0 --port ${PORT} --db \\\"${DATABASE_URL:-/data/practice.db}\\\" --web web/dist --behind-proxy\"]; Render web service).",
      "fact_ids": [
       "f14"
      ]
     },
     {
-     "text": "The service executes a command that creates a /data directory and starts marketlab serve on host 0.0.0.0 with a configurable port.",
-     "fact_ids": [
-      "f14"
-     ]
-    },
-    {
-     "text": "The service reads the PORT setting from the environment.",
-     "fact_ids": [
-      "f14",
-      "f18"
-     ]
-    },
-    {
-     "text": "PostgreSQL is available as a database option through the psycopg dependency.",
+     "text": "Database, cache or queue: PostgreSQL (dependency psycopg).",
      "fact_ids": [
       "f15"
      ]
     },
     {
-     "text": "SQLite is available as a database option through the sqlite3 import.",
+     "text": "Database, cache or queue: SQLite (imports sqlite3).",
      "fact_ids": [
       "f16"
      ]
     },
     {
-     "text": "The service serves static web assets from the web/dist directory.",
+     "text": "Setting DATABASE_URL is read from the environment in Dockerfile, src/marketlab/cli.py.",
      "fact_ids": [
-      "f14"
-     ]
-    },
-    {
-     "text": "The service is configured to run behind a proxy.",
-     "fact_ids": [
-      "f14"
+      "f17"
      ]
     }
    ]
@@ -105,106 +76,39 @@
      ]
     },
     {
-     "text": "POST /api/worlds is handled by start_world in src/marketlab/api/app.py which calls world_json, which calls PracticeWorld.statement, PracticeWorld.positions, PracticeWorld.today and instrument_json in src/marketlab/world.py.",
+     "text": "POST /api/worlds is handled by start_world in src/marketlab/api/app.py; start_world calls world_json; world_json calls PracticeWorld.statement in src/marketlab/world.py, PracticeWorld.positions, PracticeWorld.today and instrument_json; 4 more steps not shown.",
      "fact_ids": [
       "f67"
      ]
     },
     {
-     "text": "POST /api/runs is handled by start_run in src/marketlab/api/app.py which calls summary, which calls instrument_json.",
+     "text": "GET /api/worlds/{world_id} is handled by get_world in src/marketlab/api/app.py; get_world calls world_json; world_json calls PracticeWorld.statement in src/marketlab/world.py, PracticeWorld.positions, PracticeWorld.today and instrument_json; 4 more steps not shown.",
      "fact_ids": [
-      "f69"
+      "f68"
      ]
     }
    ]
   },
   {
    "id": "entry_points",
-   "title": "Ways into the code",
+   "title": "Ways in",
    "claims": [
     {
-     "text": "The service exposes 30 HTTP routes defined in src/marketlab/api/app.py and src/marketlab/cluster.py.",
+     "text": "HTTP route POST /api/auth/enter (fastapi) in src/marketlab/api/app.py.",
      "fact_ids": [
-      "f19",
-      "f20",
-      "f48",
-      "f49"
+      "f21"
      ]
     },
     {
-     "text": "Routes are grouped under /api/auth for authentication, /api/runs for run management, /api/sessions for session operations, /api/worlds for world management, and /api/accounts and /api/config for other resources.",
+     "text": "HTTP route POST /api/auth/guest (fastapi) in src/marketlab/api/app.py.",
      "fact_ids": [
-      "f20",
-      "f21",
-      "f22",
-      "f23",
-      "f24",
-      "f25",
-      "f26",
-      "f27",
-      "f28",
-      "f29",
-      "f30",
-      "f31",
-      "f32",
-      "f33",
-      "f34",
-      "f35",
-      "f36",
-      "f37",
-      "f38",
-      "f39",
-      "f40",
-      "f41",
-      "f42",
-      "f43",
-      "f44",
-      "f45",
-      "f46"
+      "f22"
      ]
     },
     {
-     "text": "Two WebSocket routes are available: /ws/runs/{run_id} in app.py and a catch-all /ws/{rest:path} in cluster.py.",
+     "text": "HTTP route GET /api/auth/me (fastapi) in src/marketlab/api/app.py.",
      "fact_ids": [
-      "f47",
-      "f48"
-     ]
-    },
-    {
-     "text": "A catch-all HTTP route handling GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS on /{path:path} is defined in cluster.py.",
-     "fact_ids": [
-      "f49"
-     ]
-    },
-    {
-     "text": "Seven CLI commands are registered via argparse in src/marketlab/cli.py: run, show, serve, cluster, costs, and replay, plus a package-level marketlab command.",
-     "fact_ids": [
-      "f50",
-      "f51",
-      "f52",
-      "f53",
-      "f54",
-      "f55",
-      "f56",
-      "f57"
-     ]
-    },
-    {
-     "text": "Three standalone program entry points exist as scripts: benchmarks/bench_exchange.py, tools/loadtest.py, and tools/serve_for_loadtest.py.",
-     "fact_ids": [
-      "f58",
-      "f59",
-      "f60",
-      "f61"
-     ]
-    },
-    {
-     "text": "The web frontend provides three npm package scripts in web/package.json: dev (vite), build (tsc --noEmit && vite build), and test (vitest run).",
-     "fact_ids": [
-      "f62",
-      "f63",
-      "f64",
-      "f65"
+      "f23"
      ]
     }
    ]
@@ -214,80 +118,21 @@
    "title": "Code map",
    "claims": [
     {
-     "text": "The repository contains 43 Python source files totalling 7,213 lines, 52 TypeScript source files totalling 5,447 lines, 5 CSS files totalling 680 lines, and 1 HTML file of 17 lines.",
-     "fact_ids": [
-      "f2",
-      "f3",
-      "f4",
-      "f5"
-     ]
-    },
-    {
-     "text": "In the web frontend, code in web/src/components depends on web/src/lib with 82 references.",
+     "text": "Code in web/src/components uses code in web/src/lib (82 references).",
      "fact_ids": [
       "f79"
      ]
     },
     {
-     "text": "Code in web/src depends on web/src/components with 9 references and on web/src/lib with 7 references.",
+     "text": "Code in web/src uses code in web/src/components (9 references).",
      "fact_ids": [
-      "f80",
-      "f82"
+      "f80"
      ]
     },
     {
-     "text": "In the Python backend, src/marketlab depends on src/marketlab/core with 8 references, on src/marketlab/sim with 5 references, on src/marketlab/ledger with 3 references, and on src/marketlab/api with 1 reference.",
+     "text": "Code in src/marketlab uses code in src/marketlab/core (8 references).",
      "fact_ids": [
-      "f81",
-      "f84",
-      "f85",
-      "f92"
-     ]
-    },
-    {
-     "text": "The src/marketlab/api module depends on src/marketlab with 6 references and on src/marketlab/core with 1 reference.",
-     "fact_ids": [
-      "f83",
-      "f93"
-     ]
-    },
-    {
-     "text": "The src/marketlab/ledger module depends on src/marketlab with 3 references and on src/marketlab/core with 2 references.",
-     "fact_ids": [
-      "f86",
-      "f88"
-     ]
-    },
-    {
-     "text": "The src/marketlab/sim module depends on src/marketlab with 3 references and on src/marketlab/core with 2 references.",
-     "fact_ids": [
-      "f87",
-      "f89"
-     ]
-    },
-    {
-     "text": "The tools directory depends on src/marketlab with 2 references, and benchmarks depends on src/marketlab/core with 1 reference.",
-     "fact_ids": [
-      "f90",
-      "f91"
-     ]
-    },
-    {
-     "text": "There are mutual dependencies between src/marketlab and each of src/marketlab/api, src/marketlab/ledger, and src/marketlab/sim.",
-     "fact_ids": [
-      "f94",
-      "f95",
-      "f96"
-     ]
-    },
-    {
-     "text": "The most depended-upon files are src/marketlab/core/__init__.py used by 42 files, web/src/lib/format.ts used by 25 files, web/src/lib/market.ts used by 24 files, src/marketlab/ledger/__init__.py used by 19 files, and tests/helpers.py used by 17 files.",
-     "fact_ids": [
-      "f97",
-      "f98",
-      "f99",
-      "f100",
-      "f101"
+      "f81"
      ]
     }
    ]
@@ -297,94 +142,15 @@
    "title": "Hot spots",
    "claims": [
     {
-     "text": "The repository had 32 commits between 09 Aug 2026 and 07 Nov 2026.",
+     "text": "32 commits between 09 Aug 2026 and 07 Nov 2026.",
      "fact_ids": [
       "f102"
      ]
     },
     {
-     "text": "web/src/components/PracticeView.tsx changed in 14 commits, the most of any file.",
+     "text": "web/src/components/PracticeView.tsx changed in 14 commits by 1 author between 09 Aug 2026 and 07 Nov 2026.",
      "fact_ids": [
       "f103"
-     ]
-    },
-    {
-     "text": "src/marketlab/api/app.py changed in 13 commits.",
-     "fact_ids": [
-      "f104"
-     ]
-    },
-    {
-     "text": "web/src/desk.css changed in 10 commits.",
-     "fact_ids": [
-      "f105"
-     ]
-    },
-    {
-     "text": "web/src/App.tsx changed in 9 commits.",
-     "fact_ids": [
-      "f106"
-     ]
-    },
-    {
-     "text": "src/marketlab/ledger/ledger.py, tests/unit/test_api_worlds.py, and web/src/components/PriceChart.tsx each changed in 8 commits.",
-     "fact_ids": [
-      "f107",
-      "f108",
-      "f109"
-     ]
-    },
-    {
-     "text": "src/marketlab/cli.py, src/marketlab/world.py, and web/src/lib/world.ts each changed in 7 commits.",
-     "fact_ids": [
-      "f110",
-      "f111",
-      "f112"
-     ]
-    },
-    {
-     "text": "web/src/components/PracticeView.tsx and web/src/desk.css changed together in 7 commits.",
-     "fact_ids": [
-      "f113"
-     ]
-    },
-    {
-     "text": "src/marketlab/ledger/ledger.py and tests/unit/test_ledger.py changed together in 6 commits.",
-     "fact_ids": [
-      "f114"
-     ]
-    },
-    {
-     "text": "src/marketlab/world.py and tests/unit/test_api_worlds.py changed together in 6 commits.",
-     "fact_ids": [
-      "f115"
-     ]
-    },
-    {
-     "text": "web/src/components/PracticeView.tsx changed with web/src/lib/world.ts, web/src/components/PriceChart.tsx, web/src/App.tsx, and src/marketlab/api/app.py each in 6 commits.",
-     "fact_ids": [
-      "f116",
-      "f117",
-      "f118",
-      "f119"
-     ]
-    },
-    {
-     "text": "src/marketlab/cli.py and src/marketlab/ledger/ledger.py changed together in 5 commits.",
-     "fact_ids": [
-      "f120"
-     ]
-    },
-    {
-     "text": "src/marketlab/world.py and web/src/components/PracticeView.tsx changed together in 5 commits.",
-     "fact_ids": [
-      "f121"
-     ]
-    },
-    {
-     "text": "src/marketlab/api/app.py and src/marketlab/ledger/ledger.py changed together in 5 commits.",
-     "fact_ids": [
-      "f122"
      ]
     }
    ]
@@ -394,61 +160,39 @@
    "title": "How to contribute",
    "claims": [
     {
-     "text": "Install dependencies with `python -m pip install --upgrade pip` followed by `pip install -e \".[dev,api,postgres]\"`.",
+     "text": "CI step \"Install\" in job test of .github/workflows/ci.yml runs: python -m pip install --upgrade pip.",
      "fact_ids": [
-      "f71",
+      "f71"
+     ]
+    },
+    {
+     "text": "CI step \"Install\" in job test of .github/workflows/ci.yml runs: pip install -e \".[dev,api,postgres]\".",
+     "fact_ids": [
       "f72"
      ]
     },
     {
-     "text": "Run linting with `ruff check .`.",
+     "text": "CI step \"Lint\" in job test of .github/workflows/ci.yml runs: ruff check .",
      "fact_ids": [
       "f73"
      ]
     },
     {
-     "text": "Run type checking with `mypy`.",
+     "text": "CI step \"Type check\" in job test of .github/workflows/ci.yml runs: mypy.",
      "fact_ids": [
       "f74"
      ]
     },
     {
-     "text": "Run tests with `pytest`.",
+     "text": "CI step \"Tests\" in job test of .github/workflows/ci.yml runs: pytest.",
      "fact_ids": [
       "f75"
-     ]
-    },
-    {
-     "text": "For the web frontend, run `npm ci` then `npm test` and `npm run build` as CI does.",
-     "fact_ids": [
-      "f76",
-      "f77",
-      "f78"
-     ]
-    },
-    {
-     "text": "Frontend development uses `npm run dev` (vite) and `npm run build` (tsc --noEmit && vite build).",
-     "fact_ids": [
-      "f63",
-      "f64"
-     ]
-    },
-    {
-     "text": "Frontend tests run via `npm run test` (vitest run).",
-     "fact_ids": [
-      "f65"
      ]
     }
    ]
   }
  ],
- "removed": [
-  {
-   "section": "system",
-   "text": "The service connects to a database using a DATABASE_URL environment variable that defaults to a SQLite file at /data/practice.db.",
-   "reason": "names technology its facts do not: SQLite"
-  }
- ],
+ "removed": [],
  "facts": [
   {
    "id": "f1",
@@ -558,6 +302,38 @@
     {
      "kind": "file",
      "path": "web/index.html",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f6",
+   "topic": "skipped",
+   "statement": "999 vendored files left out of the analysis",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "node_modules/.bin/jiti",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f7",
+   "topic": "skipped",
+   "statement": "2 generated files left out of the analysis",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "package-lock.json",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "file",
+     "path": "web/package-lock.json",
      "start_line": null,
      "end_line": null
     }
@@ -683,6 +459,25 @@
      "path": "src/marketlab/ledger/ledger.py",
      "start_line": 16,
      "end_line": 16
+    }
+   ]
+  },
+  {
+   "id": "f17",
+   "topic": "settings",
+   "statement": "Setting DATABASE_URL is read from the environment in Dockerfile, src/marketlab/cli.py",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "Dockerfile",
+     "start_line": 19,
+     "end_line": 19
+    },
+    {
+     "kind": "file",
+     "path": "src/marketlab/cli.py",
+     "start_line": 64,
+     "end_line": 64
     }
    ]
   },
@@ -1397,6 +1192,12 @@
     {
      "kind": "file",
      "path": "src/marketlab/api/app.py",
+     "start_line": 767,
+     "end_line": 767
+    },
+    {
+     "kind": "file",
+     "path": "src/marketlab/api/app.py",
      "start_line": 329,
      "end_line": 329
     },
@@ -1417,6 +1218,61 @@
      "path": "src/marketlab/world.py",
      "start_line": 515,
      "end_line": 515
+    },
+    {
+     "kind": "file",
+     "path": "src/marketlab/api/app.py",
+     "start_line": 185,
+     "end_line": 185
+    }
+   ]
+  },
+  {
+   "id": "f68",
+   "topic": "flow",
+   "statement": "GET /api/worlds/{world_id} is handled by get_world in src/marketlab/api/app.py; get_world calls world_json; world_json calls PracticeWorld.statement in src/marketlab/world.py, PracticeWorld.positions, PracticeWorld.today and instrument_json; 4 more steps not shown",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/marketlab/api/app.py",
+     "start_line": 808,
+     "end_line": 808
+    },
+    {
+     "kind": "file",
+     "path": "src/marketlab/api/app.py",
+     "start_line": 809,
+     "end_line": 809
+    },
+    {
+     "kind": "file",
+     "path": "src/marketlab/api/app.py",
+     "start_line": 329,
+     "end_line": 329
+    },
+    {
+     "kind": "file",
+     "path": "src/marketlab/world.py",
+     "start_line": 507,
+     "end_line": 507
+    },
+    {
+     "kind": "file",
+     "path": "src/marketlab/world.py",
+     "start_line": 510,
+     "end_line": 510
+    },
+    {
+     "kind": "file",
+     "path": "src/marketlab/world.py",
+     "start_line": 515,
+     "end_line": 515
+    },
+    {
+     "kind": "file",
+     "path": "src/marketlab/api/app.py",
+     "start_line": 185,
+     "end_line": 185
     }
    ]
   },
@@ -1430,6 +1286,43 @@
      "path": "src/marketlab/api/app.py",
      "start_line": 620,
      "end_line": 620
+    },
+    {
+     "kind": "file",
+     "path": "src/marketlab/api/app.py",
+     "start_line": 621,
+     "end_line": 621
+    },
+    {
+     "kind": "file",
+     "path": "src/marketlab/api/app.py",
+     "start_line": 196,
+     "end_line": 196
+    },
+    {
+     "kind": "file",
+     "path": "src/marketlab/api/app.py",
+     "start_line": 185,
+     "end_line": 185
+    }
+   ]
+  },
+  {
+   "id": "f70",
+   "topic": "flow",
+   "statement": "GET /api/runs/{run_id} is handled by get_run in src/marketlab/api/app.py; get_run calls summary; summary calls instrument_json",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/marketlab/api/app.py",
+     "start_line": 643,
+     "end_line": 643
+    },
+    {
+     "kind": "file",
+     "path": "src/marketlab/api/app.py",
+     "start_line": 644,
+     "end_line": 644
     },
     {
      "kind": "file",
@@ -1513,7 +1406,7 @@
   {
    "id": "f76",
    "topic": "contribute",
-   "statement": "A CI step in job web of .github/workflows/ci.yml runs: npm ci",
+   "statement": "A CI step in job web of .github/workflows/ci.yml from web runs: npm ci",
    "evidence": [
     {
      "kind": "file",
@@ -1526,7 +1419,7 @@
   {
    "id": "f77",
    "topic": "contribute",
-   "statement": "A CI step in job web of .github/workflows/ci.yml runs: npm test",
+   "statement": "A CI step in job web of .github/workflows/ci.yml from web runs: npm test",
    "evidence": [
     {
      "kind": "file",
@@ -1539,7 +1432,7 @@
   {
    "id": "f78",
    "topic": "contribute",
-   "statement": "A CI step in job web of .github/workflows/ci.yml runs: npm run build",
+   "statement": "A CI step in job web of .github/workflows/ci.yml from web runs: npm run build",
    "evidence": [
     {
      "kind": "file",
@@ -2513,6 +2406,2044 @@
   }
  ],
  "views": {
+  "imports": [
+   {
+    "source": "benchmarks/bench_exchange.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 38
+   },
+   {
+    "source": "src/marketlab/__main__.py",
+    "target": "src/marketlab/cli.py",
+    "line": 3
+   },
+   {
+    "source": "src/marketlab/api/__init__.py",
+    "target": "src/marketlab/api/app.py",
+    "line": 3
+   },
+   {
+    "source": "src/marketlab/api/app.py",
+    "target": "src/marketlab/accounts.py",
+    "line": 60
+   },
+   {
+    "source": "src/marketlab/api/app.py",
+    "target": "src/marketlab/codec.py",
+    "line": 61
+   },
+   {
+    "source": "src/marketlab/api/app.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 62
+   },
+   {
+    "source": "src/marketlab/api/app.py",
+    "target": "src/marketlab/costs.py",
+    "line": 63
+   },
+   {
+    "source": "src/marketlab/api/app.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 64
+   },
+   {
+    "source": "src/marketlab/api/app.py",
+    "target": "src/marketlab/projection.py",
+    "line": 65
+   },
+   {
+    "source": "src/marketlab/api/app.py",
+    "target": "src/marketlab/session.py",
+    "line": 66
+   },
+   {
+    "source": "src/marketlab/api/app.py",
+    "target": "src/marketlab/sim/__init__.py",
+    "line": 67
+   },
+   {
+    "source": "src/marketlab/api/app.py",
+    "target": "src/marketlab/world.py",
+    "line": 68
+   },
+   {
+    "source": "src/marketlab/cli.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 19
+   },
+   {
+    "source": "src/marketlab/cli.py",
+    "target": "src/marketlab/costs.py",
+    "line": 20
+   },
+   {
+    "source": "src/marketlab/cli.py",
+    "target": "src/marketlab/describe.py",
+    "line": 21
+   },
+   {
+    "source": "src/marketlab/cli.py",
+    "target": "src/marketlab/log.py",
+    "line": 22
+   },
+   {
+    "source": "src/marketlab/cli.py",
+    "target": "src/marketlab/projection.py",
+    "line": 23
+   },
+   {
+    "source": "src/marketlab/cli.py",
+    "target": "src/marketlab/sim/__init__.py",
+    "line": 24
+   },
+   {
+    "source": "src/marketlab/cli.py",
+    "target": "src/marketlab/api/__init__.py",
+    "line": 123
+   },
+   {
+    "source": "src/marketlab/cli.py",
+    "target": "src/marketlab/ledger/backend.py",
+    "line": 153
+   },
+   {
+    "source": "src/marketlab/cli.py",
+    "target": "src/marketlab/cluster.py",
+    "line": 166
+   },
+   {
+    "source": "src/marketlab/cluster.py",
+    "target": "src/marketlab/accounts.py",
+    "line": 37
+   },
+   {
+    "source": "src/marketlab/codec.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 17
+   },
+   {
+    "source": "src/marketlab/core/__init__.py",
+    "target": "src/marketlab/core/auction.py",
+    "line": 3
+   },
+   {
+    "source": "src/marketlab/core/__init__.py",
+    "target": "src/marketlab/core/book.py",
+    "line": 4
+   },
+   {
+    "source": "src/marketlab/core/__init__.py",
+    "target": "src/marketlab/core/commands.py",
+    "line": 5
+   },
+   {
+    "source": "src/marketlab/core/__init__.py",
+    "target": "src/marketlab/core/events.py",
+    "line": 6
+   },
+   {
+    "source": "src/marketlab/core/__init__.py",
+    "target": "src/marketlab/core/exchange.py",
+    "line": 18
+   },
+   {
+    "source": "src/marketlab/core/__init__.py",
+    "target": "src/marketlab/core/types.py",
+    "line": 19
+   },
+   {
+    "source": "src/marketlab/core/__init__.py",
+    "target": "src/marketlab/core/validation.py",
+    "line": 28
+   },
+   {
+    "source": "src/marketlab/core/book.py",
+    "target": "src/marketlab/core/types.py",
+    "line": 16
+   },
+   {
+    "source": "src/marketlab/core/commands.py",
+    "target": "src/marketlab/core/types.py",
+    "line": 7
+   },
+   {
+    "source": "src/marketlab/core/events.py",
+    "target": "src/marketlab/core/types.py",
+    "line": 12
+   },
+   {
+    "source": "src/marketlab/core/exchange.py",
+    "target": "src/marketlab/core/auction.py",
+    "line": 20
+   },
+   {
+    "source": "src/marketlab/core/exchange.py",
+    "target": "src/marketlab/core/book.py",
+    "line": 21
+   },
+   {
+    "source": "src/marketlab/core/exchange.py",
+    "target": "src/marketlab/core/commands.py",
+    "line": 22
+   },
+   {
+    "source": "src/marketlab/core/exchange.py",
+    "target": "src/marketlab/core/events.py",
+    "line": 23
+   },
+   {
+    "source": "src/marketlab/core/exchange.py",
+    "target": "src/marketlab/core/types.py",
+    "line": 35
+   },
+   {
+    "source": "src/marketlab/core/exchange.py",
+    "target": "src/marketlab/core/validation.py",
+    "line": 44
+   },
+   {
+    "source": "src/marketlab/core/validation.py",
+    "target": "src/marketlab/core/types.py",
+    "line": 8
+   },
+   {
+    "source": "src/marketlab/costs.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 23
+   },
+   {
+    "source": "src/marketlab/describe.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 5
+   },
+   {
+    "source": "src/marketlab/factors.py",
+    "target": "src/marketlab/sim/rng.py",
+    "line": 20
+   },
+   {
+    "source": "src/marketlab/ledger/__init__.py",
+    "target": "src/marketlab/ledger/fills.py",
+    "line": 3
+   },
+   {
+    "source": "src/marketlab/ledger/__init__.py",
+    "target": "src/marketlab/ledger/gateway.py",
+    "line": 4
+   },
+   {
+    "source": "src/marketlab/ledger/__init__.py",
+    "target": "src/marketlab/ledger/ledger.py",
+    "line": 5
+   },
+   {
+    "source": "src/marketlab/ledger/__init__.py",
+    "target": "src/marketlab/ledger/names.py",
+    "line": 14
+   },
+   {
+    "source": "src/marketlab/ledger/__init__.py",
+    "target": "src/marketlab/ledger/statement.py",
+    "line": 27
+   },
+   {
+    "source": "src/marketlab/ledger/fills.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 12
+   },
+   {
+    "source": "src/marketlab/ledger/fills.py",
+    "target": "src/marketlab/costs.py",
+    "line": 13
+   },
+   {
+    "source": "src/marketlab/ledger/fills.py",
+    "target": "src/marketlab/ledger/ledger.py",
+    "line": 14
+   },
+   {
+    "source": "src/marketlab/ledger/fills.py",
+    "target": "src/marketlab/ledger/names.py",
+    "line": 15
+   },
+   {
+    "source": "src/marketlab/ledger/gateway.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 24
+   },
+   {
+    "source": "src/marketlab/ledger/gateway.py",
+    "target": "src/marketlab/costs.py",
+    "line": 36
+   },
+   {
+    "source": "src/marketlab/ledger/gateway.py",
+    "target": "src/marketlab/describe.py",
+    "line": 37
+   },
+   {
+    "source": "src/marketlab/ledger/gateway.py",
+    "target": "src/marketlab/ledger/ledger.py",
+    "line": 38
+   },
+   {
+    "source": "src/marketlab/ledger/gateway.py",
+    "target": "src/marketlab/ledger/names.py",
+    "line": 39
+   },
+   {
+    "source": "src/marketlab/ledger/ledger.py",
+    "target": "src/marketlab/ledger/backend.py",
+    "line": 24
+   },
+   {
+    "source": "src/marketlab/ledger/ledger.py",
+    "target": "src/marketlab/ledger/names.py",
+    "line": 25
+   },
+   {
+    "source": "src/marketlab/ledger/ledger.py",
+    "target": "src/marketlab/ledger/schema.py",
+    "line": 35
+   },
+   {
+    "source": "src/marketlab/ledger/statement.py",
+    "target": "src/marketlab/ledger/ledger.py",
+    "line": 13
+   },
+   {
+    "source": "src/marketlab/ledger/statement.py",
+    "target": "src/marketlab/ledger/names.py",
+    "line": 14
+   },
+   {
+    "source": "src/marketlab/log.py",
+    "target": "src/marketlab/codec.py",
+    "line": 23
+   },
+   {
+    "source": "src/marketlab/log.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 24
+   },
+   {
+    "source": "src/marketlab/news.py",
+    "target": "src/marketlab/factors.py",
+    "line": 29
+   },
+   {
+    "source": "src/marketlab/news.py",
+    "target": "src/marketlab/sim/rng.py",
+    "line": 30
+   },
+   {
+    "source": "src/marketlab/projection.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 19
+   },
+   {
+    "source": "src/marketlab/session.py",
+    "target": "src/marketlab/codec.py",
+    "line": 17
+   },
+   {
+    "source": "src/marketlab/session.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 18
+   },
+   {
+    "source": "src/marketlab/session.py",
+    "target": "src/marketlab/costs.py",
+    "line": 19
+   },
+   {
+    "source": "src/marketlab/session.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 20
+   },
+   {
+    "source": "src/marketlab/session.py",
+    "target": "src/marketlab/sim/__init__.py",
+    "line": 21
+   },
+   {
+    "source": "src/marketlab/sim/__init__.py",
+    "target": "src/marketlab/sim/runner.py",
+    "line": 3
+   },
+   {
+    "source": "src/marketlab/sim/agents.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 23
+   },
+   {
+    "source": "src/marketlab/sim/agents.py",
+    "target": "src/marketlab/projection.py",
+    "line": 34
+   },
+   {
+    "source": "src/marketlab/sim/agents.py",
+    "target": "src/marketlab/sim/rng.py",
+    "line": 35
+   },
+   {
+    "source": "src/marketlab/sim/processes.py",
+    "target": "src/marketlab/sim/rng.py",
+    "line": 17
+   },
+   {
+    "source": "src/marketlab/sim/runner.py",
+    "target": "src/marketlab/codec.py",
+    "line": 24
+   },
+   {
+    "source": "src/marketlab/sim/runner.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 25
+   },
+   {
+    "source": "src/marketlab/sim/runner.py",
+    "target": "src/marketlab/projection.py",
+    "line": 26
+   },
+   {
+    "source": "src/marketlab/sim/runner.py",
+    "target": "src/marketlab/sim/agents.py",
+    "line": 27
+   },
+   {
+    "source": "src/marketlab/sim/runner.py",
+    "target": "src/marketlab/sim/processes.py",
+    "line": 28
+   },
+   {
+    "source": "src/marketlab/sim/runner.py",
+    "target": "src/marketlab/sim/rng.py",
+    "line": 29
+   },
+   {
+    "source": "src/marketlab/world.py",
+    "target": "src/marketlab/codec.py",
+    "line": 24
+   },
+   {
+    "source": "src/marketlab/world.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 25
+   },
+   {
+    "source": "src/marketlab/world.py",
+    "target": "src/marketlab/costs.py",
+    "line": 26
+   },
+   {
+    "source": "src/marketlab/world.py",
+    "target": "src/marketlab/factors.py",
+    "line": 27
+   },
+   {
+    "source": "src/marketlab/world.py",
+    "target": "src/marketlab/index.py",
+    "line": 28
+   },
+   {
+    "source": "src/marketlab/world.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 29
+   },
+   {
+    "source": "src/marketlab/world.py",
+    "target": "src/marketlab/news.py",
+    "line": 41
+   },
+   {
+    "source": "src/marketlab/world.py",
+    "target": "src/marketlab/rules.py",
+    "line": 42
+   },
+   {
+    "source": "src/marketlab/world.py",
+    "target": "src/marketlab/sim/__init__.py",
+    "line": 43
+   },
+   {
+    "source": "tests/conftest.py",
+    "target": "src/marketlab/ledger/ledger.py",
+    "line": 40
+   },
+   {
+    "source": "tests/export_fixture.py",
+    "target": "src/marketlab/api/app.py",
+    "line": 15
+   },
+   {
+    "source": "tests/export_fixture.py",
+    "target": "src/marketlab/codec.py",
+    "line": 16
+   },
+   {
+    "source": "tests/export_fixture.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 17
+   },
+   {
+    "source": "tests/export_fixture.py",
+    "target": "src/marketlab/projection.py",
+    "line": 18
+   },
+   {
+    "source": "tests/export_fixture.py",
+    "target": "src/marketlab/sim/__init__.py",
+    "line": 19
+   },
+   {
+    "source": "tests/export_fixture.py",
+    "target": "tests/helpers.py",
+    "line": 20
+   },
+   {
+    "source": "tests/export_fixture.py",
+    "target": "tests/unit/scenario.py",
+    "line": 21
+   },
+   {
+    "source": "tests/helpers.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 7
+   },
+   {
+    "source": "tests/property/test_auction_model.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 15
+   },
+   {
+    "source": "tests/property/test_auction_model.py",
+    "target": "tests/helpers.py",
+    "line": 30
+   },
+   {
+    "source": "tests/property/test_book_model.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 15
+   },
+   {
+    "source": "tests/property/test_book_model.py",
+    "target": "tests/helpers.py",
+    "line": 16
+   },
+   {
+    "source": "tests/property/test_exchange_model.py",
+    "target": "src/marketlab/codec.py",
+    "line": 25
+   },
+   {
+    "source": "tests/property/test_exchange_model.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 26
+   },
+   {
+    "source": "tests/property/test_exchange_model.py",
+    "target": "src/marketlab/projection.py",
+    "line": 38
+   },
+   {
+    "source": "tests/property/test_exchange_model.py",
+    "target": "tests/helpers.py",
+    "line": 39
+   },
+   {
+    "source": "tests/property/test_gateway_model.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 16
+   },
+   {
+    "source": "tests/property/test_gateway_model.py",
+    "target": "src/marketlab/costs.py",
+    "line": 17
+   },
+   {
+    "source": "tests/property/test_gateway_model.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 18
+   },
+   {
+    "source": "tests/property/test_gateway_model.py",
+    "target": "tests/helpers.py",
+    "line": 19
+   },
+   {
+    "source": "tests/property/test_ledger_model.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 15
+   },
+   {
+    "source": "tests/property/test_ledger_model.py",
+    "target": "tests/helpers.py",
+    "line": 26
+   },
+   {
+    "source": "tests/property/test_ledger_reconciliation.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 14
+   },
+   {
+    "source": "tests/property/test_ledger_reconciliation.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 15
+   },
+   {
+    "source": "tests/property/test_ledger_reconciliation.py",
+    "target": "src/marketlab/sim/runner.py",
+    "line": 16
+   },
+   {
+    "source": "tests/property/test_ledger_reconciliation.py",
+    "target": "tests/helpers.py",
+    "line": 17
+   },
+   {
+    "source": "tests/property/test_session_model.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 16
+   },
+   {
+    "source": "tests/property/test_session_model.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 17
+   },
+   {
+    "source": "tests/property/test_session_model.py",
+    "target": "src/marketlab/session.py",
+    "line": 18
+   },
+   {
+    "source": "tests/property/test_session_model.py",
+    "target": "src/marketlab/sim/__init__.py",
+    "line": 19
+   },
+   {
+    "source": "tests/property/test_session_model.py",
+    "target": "tests/helpers.py",
+    "line": 20
+   },
+   {
+    "source": "tests/unit/scenario.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 9
+   },
+   {
+    "source": "tests/unit/scenario.py",
+    "target": "tests/helpers.py",
+    "line": 10
+   },
+   {
+    "source": "tests/unit/test_accounts.py",
+    "target": "src/marketlab/accounts.py",
+    "line": 7
+   },
+   {
+    "source": "tests/unit/test_api.py",
+    "target": "src/marketlab/api/__init__.py",
+    "line": 11
+   },
+   {
+    "source": "tests/unit/test_api.py",
+    "target": "src/marketlab/codec.py",
+    "line": 12
+   },
+   {
+    "source": "tests/unit/test_api.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 13
+   },
+   {
+    "source": "tests/unit/test_api.py",
+    "target": "src/marketlab/projection.py",
+    "line": 14
+   },
+   {
+    "source": "tests/unit/test_api.py",
+    "target": "src/marketlab/sim/__init__.py",
+    "line": 15
+   },
+   {
+    "source": "tests/unit/test_api.py",
+    "target": "src/marketlab/api/app.py",
+    "line": 175
+   },
+   {
+    "source": "tests/unit/test_api_auth.py",
+    "target": "src/marketlab/api/__init__.py",
+    "line": 10
+   },
+   {
+    "source": "tests/unit/test_api_sessions.py",
+    "target": "src/marketlab/api/__init__.py",
+    "line": 11
+   },
+   {
+    "source": "tests/unit/test_api_sessions.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 12
+   },
+   {
+    "source": "tests/unit/test_api_worlds.py",
+    "target": "src/marketlab/api/__init__.py",
+    "line": 10
+   },
+   {
+    "source": "tests/unit/test_api_worlds.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 11
+   },
+   {
+    "source": "tests/unit/test_api_worlds.py",
+    "target": "src/marketlab/api/app.py",
+    "line": 192
+   },
+   {
+    "source": "tests/unit/test_api_worlds.py",
+    "target": "src/marketlab/api/app.py",
+    "line": 213
+   },
+   {
+    "source": "tests/unit/test_api_worlds.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 246
+   },
+   {
+    "source": "tests/unit/test_auction.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 8
+   },
+   {
+    "source": "tests/unit/test_benchmark.py",
+    "target": "benchmarks/bench_exchange.py",
+    "line": 5
+   },
+   {
+    "source": "tests/unit/test_benchmark.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 7
+   },
+   {
+    "source": "tests/unit/test_book.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 5
+   },
+   {
+    "source": "tests/unit/test_book.py",
+    "target": "tests/helpers.py",
+    "line": 6
+   },
+   {
+    "source": "tests/unit/test_cli.py",
+    "target": "src/marketlab/cli.py",
+    "line": 9
+   },
+   {
+    "source": "tests/unit/test_cli.py",
+    "target": "src/marketlab/log.py",
+    "line": 31
+   },
+   {
+    "source": "tests/unit/test_cli.py",
+    "target": "src/marketlab/projection.py",
+    "line": 32
+   },
+   {
+    "source": "tests/unit/test_cluster.py",
+    "target": "src/marketlab/accounts.py",
+    "line": 22
+   },
+   {
+    "source": "tests/unit/test_cluster.py",
+    "target": "src/marketlab/cluster.py",
+    "line": 23
+   },
+   {
+    "source": "tests/unit/test_codec.py",
+    "target": "src/marketlab/codec.py",
+    "line": 9
+   },
+   {
+    "source": "tests/unit/test_codec.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 10
+   },
+   {
+    "source": "tests/unit/test_command_ends.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 7
+   },
+   {
+    "source": "tests/unit/test_command_ends.py",
+    "target": "src/marketlab/projection.py",
+    "line": 8
+   },
+   {
+    "source": "tests/unit/test_command_ends.py",
+    "target": "src/marketlab/sim/__init__.py",
+    "line": 9
+   },
+   {
+    "source": "tests/unit/test_command_ends.py",
+    "target": "tests/helpers.py",
+    "line": 10
+   },
+   {
+    "source": "tests/unit/test_command_ends.py",
+    "target": "tests/unit/scenario.py",
+    "line": 11
+   },
+   {
+    "source": "tests/unit/test_costs.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 24
+   },
+   {
+    "source": "tests/unit/test_costs.py",
+    "target": "src/marketlab/costs.py",
+    "line": 25
+   },
+   {
+    "source": "tests/unit/test_describe_rupees.py",
+    "target": "src/marketlab/describe.py",
+    "line": 1
+   },
+   {
+    "source": "tests/unit/test_exchange.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 10
+   },
+   {
+    "source": "tests/unit/test_exchange.py",
+    "target": "tests/helpers.py",
+    "line": 30
+   },
+   {
+    "source": "tests/unit/test_fills.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 9
+   },
+   {
+    "source": "tests/unit/test_fills.py",
+    "target": "tests/unit/scenario.py",
+    "line": 10
+   },
+   {
+    "source": "tests/unit/test_fills.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 70
+   },
+   {
+    "source": "tests/unit/test_fills.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 87
+   },
+   {
+    "source": "tests/unit/test_fills.py",
+    "target": "src/marketlab/costs.py",
+    "line": 88
+   },
+   {
+    "source": "tests/unit/test_fills.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 89
+   },
+   {
+    "source": "tests/unit/test_fills.py",
+    "target": "src/marketlab/costs.py",
+    "line": 122
+   },
+   {
+    "source": "tests/unit/test_fills.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 123
+   },
+   {
+    "source": "tests/unit/test_gateway.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 13
+   },
+   {
+    "source": "tests/unit/test_gateway.py",
+    "target": "src/marketlab/costs.py",
+    "line": 24
+   },
+   {
+    "source": "tests/unit/test_gateway.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 25
+   },
+   {
+    "source": "tests/unit/test_gateway.py",
+    "target": "tests/helpers.py",
+    "line": 34
+   },
+   {
+    "source": "tests/unit/test_golden_log.py",
+    "target": "src/marketlab/codec.py",
+    "line": 10
+   },
+   {
+    "source": "tests/unit/test_golden_log.py",
+    "target": "tests/unit/scenario.py",
+    "line": 11
+   },
+   {
+    "source": "tests/unit/test_index.py",
+    "target": "src/marketlab/index.py",
+    "line": 9
+   },
+   {
+    "source": "tests/unit/test_instrument.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 5
+   },
+   {
+    "source": "tests/unit/test_ledger.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 10
+   },
+   {
+    "source": "tests/unit/test_ledger.py",
+    "target": "src/marketlab/ledger/schema.py",
+    "line": 239
+   },
+   {
+    "source": "tests/unit/test_ledger_postgres.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 13
+   },
+   {
+    "source": "tests/unit/test_ledger_postgres.py",
+    "target": "src/marketlab/ledger/names.py",
+    "line": 14
+   },
+   {
+    "source": "tests/unit/test_log.py",
+    "target": "src/marketlab/log.py",
+    "line": 9
+   },
+   {
+    "source": "tests/unit/test_log.py",
+    "target": "src/marketlab/sim/__init__.py",
+    "line": 10
+   },
+   {
+    "source": "tests/unit/test_log.py",
+    "target": "src/marketlab/codec.py",
+    "line": 139
+   },
+   {
+    "source": "tests/unit/test_news.py",
+    "target": "src/marketlab/news.py",
+    "line": 7
+   },
+   {
+    "source": "tests/unit/test_news.py",
+    "target": "src/marketlab/world.py",
+    "line": 20
+   },
+   {
+    "source": "tests/unit/test_news.py",
+    "target": "src/marketlab/sim/__init__.py",
+    "line": 77
+   },
+   {
+    "source": "tests/unit/test_news.py",
+    "target": "src/marketlab/world.py",
+    "line": 78
+   },
+   {
+    "source": "tests/unit/test_news.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 129
+   },
+   {
+    "source": "tests/unit/test_preopen.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 10
+   },
+   {
+    "source": "tests/unit/test_preopen.py",
+    "target": "tests/helpers.py",
+    "line": 31
+   },
+   {
+    "source": "tests/unit/test_projection.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 5
+   },
+   {
+    "source": "tests/unit/test_projection.py",
+    "target": "src/marketlab/projection.py",
+    "line": 6
+   },
+   {
+    "source": "tests/unit/test_projection.py",
+    "target": "tests/helpers.py",
+    "line": 7
+   },
+   {
+    "source": "tests/unit/test_projection.py",
+    "target": "tests/unit/scenario.py",
+    "line": 8
+   },
+   {
+    "source": "tests/unit/test_rules.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 3
+   },
+   {
+    "source": "tests/unit/test_rules.py",
+    "target": "src/marketlab/rules.py",
+    "line": 4
+   },
+   {
+    "source": "tests/unit/test_rules.py",
+    "target": "src/marketlab/world.py",
+    "line": 5
+   },
+   {
+    "source": "tests/unit/test_session.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 9
+   },
+   {
+    "source": "tests/unit/test_session.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 10
+   },
+   {
+    "source": "tests/unit/test_session.py",
+    "target": "src/marketlab/session.py",
+    "line": 11
+   },
+   {
+    "source": "tests/unit/test_session.py",
+    "target": "src/marketlab/sim/__init__.py",
+    "line": 12
+   },
+   {
+    "source": "tests/unit/test_sim.py",
+    "target": "src/marketlab/codec.py",
+    "line": 11
+   },
+   {
+    "source": "tests/unit/test_sim.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 12
+   },
+   {
+    "source": "tests/unit/test_sim.py",
+    "target": "src/marketlab/sim/__init__.py",
+    "line": 13
+   },
+   {
+    "source": "tests/unit/test_sim.py",
+    "target": "src/marketlab/sim/processes.py",
+    "line": 14
+   },
+   {
+    "source": "tests/unit/test_sim.py",
+    "target": "src/marketlab/sim/rng.py",
+    "line": 15
+   },
+   {
+    "source": "tests/unit/test_statement.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 8
+   },
+   {
+    "source": "tests/unit/test_statement.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 9
+   },
+   {
+    "source": "tests/unit/test_statement.py",
+    "target": "src/marketlab/session.py",
+    "line": 10
+   },
+   {
+    "source": "tests/unit/test_statement.py",
+    "target": "src/marketlab/sim/__init__.py",
+    "line": 11
+   },
+   {
+    "source": "tests/unit/test_stepping.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 7
+   },
+   {
+    "source": "tests/unit/test_stepping.py",
+    "target": "src/marketlab/sim/__init__.py",
+    "line": 8
+   },
+   {
+    "source": "tests/unit/test_stepping.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 61
+   },
+   {
+    "source": "tests/unit/test_stepping.py",
+    "target": "tests/helpers.py",
+    "line": 62
+   },
+   {
+    "source": "tests/unit/test_stepping.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 73
+   },
+   {
+    "source": "tests/unit/test_stepping.py",
+    "target": "tests/helpers.py",
+    "line": 74
+   },
+   {
+    "source": "tests/unit/test_validation.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 5
+   },
+   {
+    "source": "tests/unit/test_validation.py",
+    "target": "tests/helpers.py",
+    "line": 6
+   },
+   {
+    "source": "tests/unit/test_world.py",
+    "target": "src/marketlab/codec.py",
+    "line": 11
+   },
+   {
+    "source": "tests/unit/test_world.py",
+    "target": "src/marketlab/core/__init__.py",
+    "line": 12
+   },
+   {
+    "source": "tests/unit/test_world.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 13
+   },
+   {
+    "source": "tests/unit/test_world.py",
+    "target": "src/marketlab/world.py",
+    "line": 14
+   },
+   {
+    "source": "tests/unit/test_world.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 165
+   },
+   {
+    "source": "tests/unit/test_world.py",
+    "target": "src/marketlab/ledger/names.py",
+    "line": 166
+   },
+   {
+    "source": "tests/unit/test_world.py",
+    "target": "src/marketlab/sim/__init__.py",
+    "line": 210
+   },
+   {
+    "source": "tools/loadtest.py",
+    "target": "src/marketlab/world.py",
+    "line": 22
+   },
+   {
+    "source": "tools/loadtest.py",
+    "target": "src/marketlab/accounts.py",
+    "line": 113
+   },
+   {
+    "source": "tools/loadtest.py",
+    "target": "src/marketlab/ledger/__init__.py",
+    "line": 114
+   },
+   {
+    "source": "tools/serve_for_loadtest.py",
+    "target": "src/marketlab/api/app.py",
+    "line": 15
+   },
+   {
+    "source": "web/src/App.tsx",
+    "target": "web/src/components/AccountChip.tsx",
+    "line": 2
+   },
+   {
+    "source": "web/src/App.tsx",
+    "target": "web/src/components/Header.tsx",
+    "line": 3
+   },
+   {
+    "source": "web/src/App.tsx",
+    "target": "web/src/components/Queue.tsx",
+    "line": 4
+   },
+   {
+    "source": "web/src/App.tsx",
+    "target": "web/src/components/AuctionView.tsx",
+    "line": 5
+   },
+   {
+    "source": "web/src/App.tsx",
+    "target": "web/src/components/PriceChart.tsx",
+    "line": 6
+   },
+   {
+    "source": "web/src/App.tsx",
+    "target": "web/src/components/IndicesView.tsx",
+    "line": 7
+   },
+   {
+    "source": "web/src/App.tsx",
+    "target": "web/src/components/PracticeView.tsx",
+    "line": 8
+   },
+   {
+    "source": "web/src/App.tsx",
+    "target": "web/src/components/Side.tsx",
+    "line": 9
+   },
+   {
+    "source": "web/src/App.tsx",
+    "target": "web/src/lib/market.ts",
+    "line": 10
+   },
+   {
+    "source": "web/src/App.tsx",
+    "target": "web/src/lib/narrate.ts",
+    "line": 11
+   },
+   {
+    "source": "web/src/App.tsx",
+    "target": "web/src/lib/series.ts",
+    "line": 12
+   },
+   {
+    "source": "web/src/App.tsx",
+    "target": "web/src/lib/companies.ts",
+    "line": 13
+   },
+   {
+    "source": "web/src/App.tsx",
+    "target": "web/src/lib/useRun.ts",
+    "line": 14
+   },
+   {
+    "source": "web/src/App.tsx",
+    "target": "web/src/lib/useWorld.ts",
+    "line": 15
+   },
+   {
+    "source": "web/src/components/AccountChip.tsx",
+    "target": "web/src/components/AuthGate.tsx",
+    "line": 1
+   },
+   {
+    "source": "web/src/components/AccountStrip.tsx",
+    "target": "web/src/lib/format.ts",
+    "line": 1
+   },
+   {
+    "source": "web/src/components/AccountStrip.tsx",
+    "target": "web/src/lib/world.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/AccountStrip.tsx",
+    "target": "web/src/lib/worldview.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/components/Activity.tsx",
+    "target": "web/src/lib/activity.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/Activity.tsx",
+    "target": "web/src/lib/format.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/components/Activity.tsx",
+    "target": "web/src/lib/market.ts",
+    "line": 4
+   },
+   {
+    "source": "web/src/components/Activity.tsx",
+    "target": "web/src/lib/useThrottled.ts",
+    "line": 5
+   },
+   {
+    "source": "web/src/components/Activity.tsx",
+    "target": "web/src/components/Help.tsx",
+    "line": 6
+   },
+   {
+    "source": "web/src/components/AuctionView.tsx",
+    "target": "web/src/lib/auction.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/AuctionView.tsx",
+    "target": "web/src/lib/format.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/components/AuctionView.tsx",
+    "target": "web/src/lib/market.ts",
+    "line": 4
+   },
+   {
+    "source": "web/src/components/AuctionView.tsx",
+    "target": "web/src/lib/narrate.ts",
+    "line": 5
+   },
+   {
+    "source": "web/src/components/AuctionView.tsx",
+    "target": "web/src/lib/useWidth.ts",
+    "line": 6
+   },
+   {
+    "source": "web/src/components/AuthGate.tsx",
+    "target": "web/src/lib/auth.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/AuthGate.tsx",
+    "target": "web/src/components/LoginView.tsx",
+    "line": 12
+   },
+   {
+    "source": "web/src/components/CompaniesPanel.tsx",
+    "target": "web/src/lib/format.ts",
+    "line": 1
+   },
+   {
+    "source": "web/src/components/CompaniesPanel.tsx",
+    "target": "web/src/lib/world.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/DaySummary.tsx",
+    "target": "web/src/lib/format.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/DaySummary.tsx",
+    "target": "web/src/lib/worldview.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/components/Header.tsx",
+    "target": "web/src/lib/api.ts",
+    "line": 1
+   },
+   {
+    "source": "web/src/components/Header.tsx",
+    "target": "web/src/lib/format.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/Header.tsx",
+    "target": "web/src/lib/market.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/components/Header.tsx",
+    "target": "web/src/components/ThemeSwitch.tsx",
+    "line": 4
+   },
+   {
+    "source": "web/src/components/HistoryPanel.tsx",
+    "target": "web/src/lib/format.ts",
+    "line": 1
+   },
+   {
+    "source": "web/src/components/HistoryPanel.tsx",
+    "target": "web/src/lib/history.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/IndexChart.tsx",
+    "target": "web/src/lib/format.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/IndexChart.tsx",
+    "target": "web/src/lib/series.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/components/IndexChart.tsx",
+    "target": "web/src/lib/useWidth.ts",
+    "line": 4
+   },
+   {
+    "source": "web/src/components/IndexChart.tsx",
+    "target": "web/src/lib/world.ts",
+    "line": 5
+   },
+   {
+    "source": "web/src/components/IndexChart.tsx",
+    "target": "web/src/lib/worldview.ts",
+    "line": 6
+   },
+   {
+    "source": "web/src/components/IndexPanel.tsx",
+    "target": "web/src/lib/format.ts",
+    "line": 1
+   },
+   {
+    "source": "web/src/components/IndexPanel.tsx",
+    "target": "web/src/lib/world.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/IndexPanel.tsx",
+    "target": "web/src/lib/worldview.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/components/IndicesView.tsx",
+    "target": "web/src/lib/format.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/IndicesView.tsx",
+    "target": "web/src/lib/useRun.ts",
+    "line": 4
+   },
+   {
+    "source": "web/src/components/IndicesView.tsx",
+    "target": "web/src/lib/series.ts",
+    "line": 5
+   },
+   {
+    "source": "web/src/components/IndicesView.tsx",
+    "target": "web/src/lib/useIndexLine.ts",
+    "line": 6
+   },
+   {
+    "source": "web/src/components/IndicesView.tsx",
+    "target": "web/src/lib/world.ts",
+    "line": 7
+   },
+   {
+    "source": "web/src/components/IndicesView.tsx",
+    "target": "web/src/lib/worldview.ts",
+    "line": 9
+   },
+   {
+    "source": "web/src/components/IndicesView.tsx",
+    "target": "web/src/components/IndexChart.tsx",
+    "line": 10
+   },
+   {
+    "source": "web/src/components/IndicesView.tsx",
+    "target": "web/src/components/IndexPanel.tsx",
+    "line": 11
+   },
+   {
+    "source": "web/src/components/IndicesView.tsx",
+    "target": "web/src/components/NewsPanel.tsx",
+    "line": 12
+   },
+   {
+    "source": "web/src/components/IndicesView.tsx",
+    "target": "web/src/components/PracticeView.tsx",
+    "line": 13
+   },
+   {
+    "source": "web/src/components/IndicesView.tsx",
+    "target": "web/src/components/WorldHeader.tsx",
+    "line": 14
+   },
+   {
+    "source": "web/src/components/Ladder.tsx",
+    "target": "web/src/lib/activity.ts",
+    "line": 1
+   },
+   {
+    "source": "web/src/components/Ladder.tsx",
+    "target": "web/src/lib/format.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/Ladder.tsx",
+    "target": "web/src/lib/market.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/components/Ladder.tsx",
+    "target": "web/src/lib/narrate.ts",
+    "line": 4
+   },
+   {
+    "source": "web/src/components/Ladder.tsx",
+    "target": "web/src/lib/world.ts",
+    "line": 5
+   },
+   {
+    "source": "web/src/components/Ladder.tsx",
+    "target": "web/src/components/Help.tsx",
+    "line": 6
+   },
+   {
+    "source": "web/src/components/LoginView.tsx",
+    "target": "web/src/lib/auth.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/MarketBoard.tsx",
+    "target": "web/src/lib/format.ts",
+    "line": 1
+   },
+   {
+    "source": "web/src/components/MarketBoard.tsx",
+    "target": "web/src/lib/world.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/NewsPanel.tsx",
+    "target": "web/src/lib/format.ts",
+    "line": 1
+   },
+   {
+    "source": "web/src/components/NewsPanel.tsx",
+    "target": "web/src/lib/world.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/OpenOrders.tsx",
+    "target": "web/src/lib/format.ts",
+    "line": 1
+   },
+   {
+    "source": "web/src/components/OpenOrders.tsx",
+    "target": "web/src/lib/world.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/OrderTicket.tsx",
+    "target": "web/src/lib/format.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/OrderTicket.tsx",
+    "target": "web/src/lib/market.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/components/OrderTicket.tsx",
+    "target": "web/src/lib/preview.ts",
+    "line": 4
+   },
+   {
+    "source": "web/src/components/OrderTicket.tsx",
+    "target": "web/src/components/Help.tsx",
+    "line": 5
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/lib/activity.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/lib/market.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/lib/series.ts",
+    "line": 4
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/lib/useStatement.ts",
+    "line": 5
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/lib/useDays.ts",
+    "line": 6
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/lib/useWorld.ts",
+    "line": 7
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/lib/world.ts",
+    "line": 8
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/lib/worldview.ts",
+    "line": 9
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/components/AccountStrip.tsx",
+    "line": 10
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/components/Activity.tsx",
+    "line": 11
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/components/AuthGate.tsx",
+    "line": 12
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/components/CompaniesPanel.tsx",
+    "line": 13
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/components/DaySummary.tsx",
+    "line": 14
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/components/HistoryPanel.tsx",
+    "line": 15
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/components/IndexPanel.tsx",
+    "line": 16
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/components/Ladder.tsx",
+    "line": 17
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/components/MarketBoard.tsx",
+    "line": 18
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/components/NewsPanel.tsx",
+    "line": 19
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/components/OpenOrders.tsx",
+    "line": 20
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/components/OrderTicket.tsx",
+    "line": 21
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/components/PriceChart.tsx",
+    "line": 22
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/components/StatementPanel.tsx",
+    "line": 23
+   },
+   {
+    "source": "web/src/components/PracticeView.tsx",
+    "target": "web/src/components/WorldHeader.tsx",
+    "line": 24
+   },
+   {
+    "source": "web/src/components/PriceChart.tsx",
+    "target": "web/src/lib/format.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/PriceChart.tsx",
+    "target": "web/src/lib/market.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/components/PriceChart.tsx",
+    "target": "web/src/lib/series.ts",
+    "line": 4
+   },
+   {
+    "source": "web/src/components/PriceChart.tsx",
+    "target": "web/src/lib/useWidth.ts",
+    "line": 5
+   },
+   {
+    "source": "web/src/components/PriceChart.tsx",
+    "target": "web/src/lib/useRun.ts",
+    "line": 6
+   },
+   {
+    "source": "web/src/components/Queue.tsx",
+    "target": "web/src/lib/format.ts",
+    "line": 1
+   },
+   {
+    "source": "web/src/components/Queue.tsx",
+    "target": "web/src/lib/market.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/Queue.tsx",
+    "target": "web/src/lib/narrate.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/components/Scrubber.tsx",
+    "target": "web/src/lib/format.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/Scrubber.tsx",
+    "target": "web/src/lib/series.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/components/Scrubber.tsx",
+    "target": "web/src/lib/useWidth.ts",
+    "line": 4
+   },
+   {
+    "source": "web/src/components/Scrubber.tsx",
+    "target": "web/src/lib/useRun.ts",
+    "line": 5
+   },
+   {
+    "source": "web/src/components/Side.tsx",
+    "target": "web/src/lib/api.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/Side.tsx",
+    "target": "web/src/lib/format.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/components/Side.tsx",
+    "target": "web/src/lib/narrate.ts",
+    "line": 4
+   },
+   {
+    "source": "web/src/components/Side.tsx",
+    "target": "web/src/lib/useThrottled.ts",
+    "line": 5
+   },
+   {
+    "source": "web/src/components/Side.tsx",
+    "target": "web/src/lib/useRun.ts",
+    "line": 6
+   },
+   {
+    "source": "web/src/components/StatementPanel.tsx",
+    "target": "web/src/lib/format.ts",
+    "line": 1
+   },
+   {
+    "source": "web/src/components/StatementPanel.tsx",
+    "target": "web/src/lib/world.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/ThemeSwitch.tsx",
+    "target": "web/src/lib/theme.ts",
+    "line": 1
+   },
+   {
+    "source": "web/src/components/WorldHeader.tsx",
+    "target": "web/src/lib/format.ts",
+    "line": 1
+   },
+   {
+    "source": "web/src/components/WorldHeader.tsx",
+    "target": "web/src/lib/world.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/components/WorldHeader.tsx",
+    "target": "web/src/lib/worldview.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/components/WorldHeader.tsx",
+    "target": "web/src/components/ThemeSwitch.tsx",
+    "line": 4
+   },
+   {
+    "source": "web/src/lib/activity.test.ts",
+    "target": "web/src/lib/activity.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/lib/activity.test.ts",
+    "target": "web/src/lib/market.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/lib/activity.ts",
+    "target": "web/src/lib/format.ts",
+    "line": 1
+   },
+   {
+    "source": "web/src/lib/activity.ts",
+    "target": "web/src/lib/market.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/lib/api.ts",
+    "target": "web/src/lib/market.ts",
+    "line": 1
+   },
+   {
+    "source": "web/src/lib/auction.test.ts",
+    "target": "web/src/lib/auction.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/lib/auction.test.ts",
+    "target": "web/src/lib/market.ts",
+    "line": 4
+   },
+   {
+    "source": "web/src/lib/auction.ts",
+    "target": "web/src/lib/market.ts",
+    "line": 5
+   },
+   {
+    "source": "web/src/lib/auth.test.ts",
+    "target": "web/src/lib/auth.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/lib/format.test.ts",
+    "target": "web/src/lib/format.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/lib/history.ts",
+    "target": "web/src/lib/auth.ts",
+    "line": 1
+   },
+   {
+    "source": "web/src/lib/market.test.ts",
+    "target": "web/src/lib/market.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/lib/narrate.test.ts",
+    "target": "web/src/lib/narrate.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/lib/narrate.test.ts",
+    "target": "web/src/lib/market.ts",
+    "line": 4
+   },
+   {
+    "source": "web/src/lib/narrate.ts",
+    "target": "web/src/lib/format.ts",
+    "line": 1
+   },
+   {
+    "source": "web/src/lib/narrate.ts",
+    "target": "web/src/lib/market.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/lib/preview.test.ts",
+    "target": "web/src/lib/market.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/lib/preview.test.ts",
+    "target": "web/src/lib/preview.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/lib/preview.ts",
+    "target": "web/src/lib/format.ts",
+    "line": 1
+   },
+   {
+    "source": "web/src/lib/preview.ts",
+    "target": "web/src/lib/market.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/lib/series.test.ts",
+    "target": "web/src/lib/series.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/lib/series.ts",
+    "target": "web/src/lib/market.ts",
+    "line": 1
+   },
+   {
+    "source": "web/src/lib/useDays.ts",
+    "target": "web/src/lib/history.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/lib/useIndexLine.ts",
+    "target": "web/src/lib/series.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/lib/useIndexLine.ts",
+    "target": "web/src/lib/market.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/lib/useIndexLine.ts",
+    "target": "web/src/lib/world.ts",
+    "line": 4
+   },
+   {
+    "source": "web/src/lib/useRun.ts",
+    "target": "web/src/lib/api.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/lib/useRun.ts",
+    "target": "web/src/lib/market.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/lib/useStatement.ts",
+    "target": "web/src/lib/world.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/lib/useWorld.ts",
+    "target": "web/src/lib/market.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/lib/useWorld.ts",
+    "target": "web/src/lib/useRun.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/lib/useWorld.ts",
+    "target": "web/src/lib/world.ts",
+    "line": 4
+   },
+   {
+    "source": "web/src/lib/world.ts",
+    "target": "web/src/lib/auth.ts",
+    "line": 1
+   },
+   {
+    "source": "web/src/lib/world.ts",
+    "target": "web/src/lib/market.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/lib/worldview.test.ts",
+    "target": "web/src/lib/worldview.ts",
+    "line": 2
+   },
+   {
+    "source": "web/src/lib/worldview.test.ts",
+    "target": "web/src/lib/world.ts",
+    "line": 3
+   },
+   {
+    "source": "web/src/lib/worldview.ts",
+    "target": "web/src/lib/world.ts",
+    "line": 1
+   },
+   {
+    "source": "web/src/main.tsx",
+    "target": "web/src/App.tsx",
+    "line": 3
+   },
+   {
+    "source": "web/src/main.tsx",
+    "target": "web/src/components/AuthGate.tsx",
+    "line": 4
+   },
+   {
+    "source": "web/src/main.tsx",
+    "target": "web/src/lib/theme.ts",
+    "line": 10
+   }
+  ],
+  "tests": [
+   "tests/__init__.py",
+   "tests/conftest.py",
+   "tests/export_fixture.py",
+   "tests/helpers.py",
+   "tests/property/__init__.py",
+   "tests/property/test_auction_model.py",
+   "tests/property/test_book_model.py",
+   "tests/property/test_exchange_model.py",
+   "tests/property/test_gateway_model.py",
+   "tests/property/test_ledger_model.py",
+   "tests/property/test_ledger_reconciliation.py",
+   "tests/property/test_session_model.py",
+   "tests/unit/__init__.py",
+   "tests/unit/scenario.py",
+   "tests/unit/test_accounts.py",
+   "tests/unit/test_api.py",
+   "tests/unit/test_api_auth.py",
+   "tests/unit/test_api_sessions.py",
+   "tests/unit/test_api_worlds.py",
+   "tests/unit/test_auction.py",
+   "tests/unit/test_benchmark.py",
+   "tests/unit/test_book.py",
+   "tests/unit/test_cli.py",
+   "tests/unit/test_cluster.py",
+   "tests/unit/test_codec.py",
+   "tests/unit/test_command_ends.py",
+   "tests/unit/test_costs.py",
+   "tests/unit/test_describe_rupees.py",
+   "tests/unit/test_exchange.py",
+   "tests/unit/test_fills.py",
+   "tests/unit/test_gateway.py",
+   "tests/unit/test_golden_log.py",
+   "tests/unit/test_index.py",
+   "tests/unit/test_instrument.py",
+   "tests/unit/test_ledger.py",
+   "tests/unit/test_ledger_postgres.py",
+   "tests/unit/test_log.py",
+   "tests/unit/test_news.py",
+   "tests/unit/test_preopen.py",
+   "tests/unit/test_projection.py",
+   "tests/unit/test_rules.py",
+   "tests/unit/test_session.py",
+   "tests/unit/test_sim.py",
+   "tests/unit/test_statement.py",
+   "tests/unit/test_stepping.py",
+   "tests/unit/test_validation.py",
+   "tests/unit/test_world.py",
+   "web/src/lib/activity.test.ts",
+   "web/src/lib/auction.test.ts",
+   "web/src/lib/auth.test.ts",
+   "web/src/lib/format.test.ts",
+   "web/src/lib/market.test.ts",
+   "web/src/lib/narrate.test.ts",
+   "web/src/lib/preview.test.ts",
+   "web/src/lib/series.test.ts",
+   "web/src/lib/worldview.test.ts"
+  ],
+  "routes_total": 43,
+  "api_total": 0,
+  "history_days": 90,
   "stats": [
    {
     "label": "Commit",
@@ -2589,17 +4520,17 @@
     {
      "source": "market-lab",
      "target": "PostgreSQL",
-     "label": "uses",
+     "label": "inferred",
      "place": null
     },
     {
      "source": "market-lab",
      "target": "SQLite",
-     "label": "uses",
+     "label": "inferred",
      "place": null
     }
    ],
-   "links_known": true
+   "links_known": false
   },
   "code_map": {
    "rows": [
@@ -3760,5 +5691,5 @@
    }
   ]
  },
- "written_at": "2026-11-20"
+ "written_at": "2026-12-18"
 }

@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "analyzer_revision": 1,
   "repo": {
     "owner": "gothinkster",
     "name": "django-realworld-example-app",

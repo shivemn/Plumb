@@ -130,7 +130,7 @@ export function header() {
       { class: "nav-links", "aria-label": "Main navigation" },
       h("a", { href: `${home}#preview`, text: "See a report" }),
       h("a", { href: `${home}#how`, text: "How it works" }),
-      h("a", { href: `${home}#recent`, text: "Recent" }),
+      h("a", { href: `${home}#recent`, text: "Examples" }),
       themeSwitch(),
     ),
   );

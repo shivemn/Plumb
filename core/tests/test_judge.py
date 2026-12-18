@@ -91,3 +91,13 @@ def test_summary(tmp_path: Path) -> None:
 
 def test_claim_key_ignores_spacing() -> None:
     assert judge.claim_key("It  serves\nGET /items.") == judge.claim_key("It serves GET /items.")
+
+
+def test_judgments_follow_exact_report(tmp_path: Path) -> None:
+    original = report()
+    judge.judge(original, answers("c", "q"), ignore, tmp_path, tmp_path)
+    fact = original.facts[0].model_copy(update={"statement": "A different observation."})
+    changed = original.model_copy(update={"facts": [fact]})
+    assert judge.judgment_file(original, tmp_path) != judge.judgment_file(changed, tmp_path)
+    assert "no claims judged" in judge.summarise([changed], tmp_path)
+    assert judge.report_hash(original) in judge.summarise([original], tmp_path)

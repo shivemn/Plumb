@@ -18,6 +18,8 @@ from tests.conftest import RepoBuilder
         ("https://gitlab.com/a/b", None),
         ("https://github.com/a/b/tree/main", None),
         ("not a repo", None),
+        ("owner/.", None),
+        ("owner/..", None),
     ],
 )
 def test_parse_github(ref: str, expected: tuple[str, str] | None) -> None:
@@ -80,3 +82,19 @@ def test_local_folder_must_already_be_at_commit(
     assert fetch(str(repo.path), tmp_path, commit=second[:7]).commit == second
     with pytest.raises(SourceError, match=f"not {first[:7]}"):
         fetch(str(repo.path), tmp_path, commit=first)
+
+
+def test_local_pin_ignores_crlf_but_detects_staged_and_unstaged_edits(
+    make_repo: Callable[[str], RepoBuilder], tmp_path: Path
+) -> None:
+    repo = make_repo("windows")
+    repo.run("config", "core.autocrlf", "false")
+    head = repo.commit({"a.py": b"x = 1\n"})
+    repo.write({"a.py": b"x = 1\r\n"})
+    assert not fetch(str(repo.path), tmp_path, commit=head).dirty
+    repo.write({"a.py": b"x = 2\r\n"})
+    assert fetch(str(repo.path), tmp_path).dirty
+    repo.run("add", "a.py")
+    repo.write({"a.py": b"x = 1\n"})
+    with pytest.raises(SourceError, match="local edits"):
+        fetch(str(repo.path), tmp_path, commit=head)

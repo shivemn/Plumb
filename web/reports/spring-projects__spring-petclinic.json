@@ -1,84 +1,66 @@
 {
  "schema_version": 1,
+ "analyzer_revision": 1,
+ "prompt_revision": null,
  "repo": {
   "owner": "spring-projects",
   "name": "spring-petclinic",
   "commit": "500158f732419217507c7656904b8e6aa1bcc0d6"
  },
  "kind": "service",
- "model": "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free",
+ "mode": "analysis",
+ "model": "plumb:analysis",
  "sections": [
   {
    "id": "overview",
-   "title": "Overview",
+   "title": "In short",
    "claims": [
     {
-     "text": "This repository is a service with 17 routes, consumers, or scheduled jobs.",
+     "text": "Start with GET /owners/new in src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java to see how spring-petclinic handles a request.",
      "fact_ids": [
-      "f1"
+      "f23"
      ]
     },
     {
-     "text": "It contains 30 Java source files totaling 1,899 lines, 12 HTML files, 5 CSS files, and 7 SQL files.",
+     "text": "17 HTTP routes found.",
      "fact_ids": [
-      "f2",
-      "f3",
-      "f4",
-      "f5"
+      "f22"
      ]
     },
     {
-     "text": "The project supports both Maven and Gradle builds as indicated by the presence of pom.xml and build.gradle.",
+     "text": "1 program entry found.",
      "fact_ids": [
-      "f10",
-      "f12"
-     ]
-    },
-    {
-     "text": "CI/CD is configured via GitHub Actions workflows for Maven builds, Gradle builds, and cluster deployment, and Docker support includes a Dockerfile and docker-compose.yml.",
-     "fact_ids": [
-      "f6",
-      "f7",
-      "f8",
-      "f9",
-      "f11"
+      "f40"
      ]
     }
    ]
   },
   {
    "id": "system",
-   "title": "System design",
+   "title": "How it connects",
    "claims": [
     {
-     "text": "The application includes dependencies for three databases: H2, MySQL, and PostgreSQL.",
+     "text": "Database, cache or queue: H2 (dependency com.h2database:h2).",
      "fact_ids": [
-      "f13",
-      "f14",
+      "f13"
+     ]
+    },
+    {
+     "text": "Database, cache or queue: MySQL (dependency com.mysql:mysql-connector-j; setting mentions jdbc:mysql:; Compose service mysql, image mysql:9.7).",
+     "fact_ids": [
+      "f14"
+     ]
+    },
+    {
+     "text": "Database, cache or queue: PostgreSQL (dependency org.postgresql:postgresql; setting mentions jdbc:postgresql:; Compose service postgres, image postgres:18.4).",
+     "fact_ids": [
       "f15"
      ]
     },
     {
-     "text": "Docker Compose defines a MySQL service using image mysql:9.7 and a PostgreSQL service using image postgres:18.4.",
+     "text": "Setting MYSQL_PASS is read from the environment in src/main/resources/application-mysql.properties.",
      "fact_ids": [
-      "f14",
-      "f15"
-     ]
-    },
-    {
-     "text": "MySQL connection settings MYSQL_URL, MYSQL_USER, and MYSQL_PASS are read from the environment in src/main/resources/application-mysql.properties.",
-     "fact_ids": [
-      "f16",
-      "f17",
-      "f18"
-     ]
-    },
-    {
-     "text": "PostgreSQL connection settings POSTGRES_URL, POSTGRES_USER, and POSTGRES_PASS are read from the environment in src/main/resources/application-postgres.properties.",
-     "fact_ids": [
-      "f19",
-      "f20",
-      "f21"
+      "f16"
      ]
     }
    ]
@@ -94,153 +76,39 @@
      ]
     },
     {
-     "text": "POST /owners/{ownerId}/pets/{petId}/edit is handled by PetController.processUpdateForm in src/main/java/org/springframework/samples/petclinic/owner/PetController.java.",
+     "text": "POST /owners/{ownerId}/pets/{petId}/edit is handled by PetController.processUpdateForm in src/main/java/org/springframework/samples/petclinic/owner/PetController.java; the framework first runs PetController.populatePetTypes, PetController.findOwner and PetController.findPet; PetController.processUpdateForm calls PetController.updatePetDetails and PetController.isDuplicatePetNameViolation; 1 more step not shown; PetController.populatePetTypes reaches the database (PetTypeRepository.findPetTypes in src/main/java/org/springframework/samples/petclinic/owner/PetController.java).",
      "fact_ids": [
       "f43"
      ]
     },
     {
-     "text": "The framework first runs PetController.populatePetTypes, PetController.findOwner, and PetController.findPet before the handler.",
-     "fact_ids": [
-      "f43"
-     ]
-    },
-    {
-     "text": "PetController.processUpdateForm calls PetController.updatePetDetails and PetController.isDuplicatePetNameViolation.",
-     "fact_ids": [
-      "f43"
-     ]
-    },
-    {
-     "text": "PetController.populatePetTypes reaches the database via PetTypeRepository.findPetTypes in PetController.java.",
-     "fact_ids": [
-      "f43"
-     ]
-    },
-    {
-     "text": "POST /owners/{ownerId}/pets/new is handled by PetController.processCreationForm in PetController.java.",
+     "text": "POST /owners/{ownerId}/pets/new is handled by PetController.processCreationForm in src/main/java/org/springframework/samples/petclinic/owner/PetController.java; the framework first runs PetController.populatePetTypes, PetController.findOwner and PetController.findPet; PetController.processCreationForm calls Owner.addPet in src/main/java/org/springframework/samples/petclinic/owner/Owner.java and PetController.isDuplicatePetNameViolation; PetController.processCreationForm reaches the database (OwnerRepository.saveAndFlush in src/main/java/org/springframework/samples/petclinic/owner/PetController.java).",
      "fact_ids": [
       "f44"
-     ]
-    },
-    {
-     "text": "The framework first runs PetController.populatePetTypes, PetController.findOwner, and PetController.findPet before the handler.",
-     "fact_ids": [
-      "f44"
-     ]
-    },
-    {
-     "text": "PetController.processCreationForm calls Owner.addPet in Owner.java and PetController.isDuplicatePetNameViolation.",
-     "fact_ids": [
-      "f44"
-     ]
-    },
-    {
-     "text": "PetController.processCreationForm reaches the database via OwnerRepository.saveAndFlush in PetController.java.",
-     "fact_ids": [
-      "f44"
-     ]
-    },
-    {
-     "text": "GET /vets.html is handled by VetController.showVetList in src/main/java/org/springframework/samples/petclinic/vet/VetController.java.",
-     "fact_ids": [
-      "f45"
-     ]
-    },
-    {
-     "text": "VetController.showVetList calls VetController.findPaginated and VetController.addPaginationModel.",
-     "fact_ids": [
-      "f45"
-     ]
-    },
-    {
-     "text": "VetController.findPaginated reaches the database via VetRepository.findAll in VetController.java.",
-     "fact_ids": [
-      "f45"
-     ]
-    },
-    {
-     "text": "GET /vets is handled by VetController.showResourcesVetList in VetController.java.",
-     "fact_ids": [
-      "f46"
-     ]
-    },
-    {
-     "text": "VetController.showResourcesVetList calls Vets.getVetList in Vets.java.",
-     "fact_ids": [
-      "f46"
-     ]
-    },
-    {
-     "text": "VetController.showResourcesVetList reaches the database via VetRepository.findAll in VetController.java.",
-     "fact_ids": [
-      "f46"
      ]
     }
    ]
   },
   {
    "id": "entry_points",
-   "title": "Ways into the code",
+   "title": "Ways in",
    "claims": [
     {
-     "text": "The application starts from the PetClinicApplication class in src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java.",
+     "text": "HTTP route POST /owners/new (spring) in src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java.",
      "fact_ids": [
-      "f40",
-      "f41"
+      "f24"
      ]
     },
     {
-     "text": "There are 17 HTTP routes defined across six controllers.",
+     "text": "HTTP route GET /owners/find (spring) in src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java.",
      "fact_ids": [
-      "f22"
+      "f25"
      ]
     },
     {
-     "text": "OwnerController handles seven routes for owner management including listing, finding, creating, viewing, and editing owners.",
+     "text": "HTTP route GET /owners (spring) in src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java.",
      "fact_ids": [
-      "f23",
-      "f24",
-      "f25",
-      "f26",
-      "f27",
-      "f28",
-      "f29"
-     ]
-    },
-    {
-     "text": "PetController provides four routes for creating and editing pets under specific owners.",
-     "fact_ids": [
-      "f30",
-      "f31",
-      "f32",
-      "f33"
-     ]
-    },
-    {
-     "text": "VisitController exposes two routes for creating visits for specific pets.",
-     "fact_ids": [
-      "f34",
-      "f35"
-     ]
-    },
-    {
-     "text": "VetController serves two routes for viewing veterinarians at /vets and /vets.html.",
-     "fact_ids": [
-      "f38",
-      "f39"
-     ]
-    },
-    {
-     "text": "WelcomeController maps the root path /.",
-     "fact_ids": [
-      "f37"
-     ]
-    },
-    {
-     "text": "CrashController provides a single route at /oups.",
-     "fact_ids": [
-      "f36"
+      "f26"
      ]
     }
    ]
@@ -250,78 +118,21 @@
    "title": "Code map",
    "claims": [
     {
-     "text": "The codebase has 30 Java source files totaling 1,899 lines, 5 CSS files with 9,920 lines, 12 HTML files with 546 lines, and 7 SQL files with 344 lines.",
-     "fact_ids": [
-      "f2",
-      "f3",
-      "f4",
-      "f5"
-     ]
-    },
-    {
-     "text": "The owner package (src/main/java/org/springframework/samples/petclinic/owner) uses the model package with 4 references.",
+     "text": "Code in src/main/java/org/springframework/samples/petclinic/owner uses code in src/main/java/org/springframework/samples/petclinic/model (4 references).",
      "fact_ids": [
       "f52"
      ]
     },
     {
-     "text": "The vet package (src/main/java/org/springframework/samples/petclinic/vet) uses the model package with 3 references.",
+     "text": "Code in src/main/java/org/springframework/samples/petclinic/vet uses code in src/main/java/org/springframework/samples/petclinic/model (3 references).",
      "fact_ids": [
       "f53"
      ]
     },
     {
-     "text": "The root petclinic package uses the model package with 2 references.",
+     "text": "Code in src/main/java/org/springframework/samples/petclinic uses code in src/main/java/org/springframework/samples/petclinic/model (2 references).",
      "fact_ids": [
       "f54"
-     ]
-    },
-    {
-     "text": "The root petclinic package uses the vet package with 1 reference.",
-     "fact_ids": [
-      "f55"
-     ]
-    },
-    {
-     "text": "Test code in the owner test package references the main owner package 25 times.",
-     "fact_ids": [
-      "f56"
-     ]
-    },
-    {
-     "text": "Test code in the service test package references the main owner package 6 times.",
-     "fact_ids": [
-      "f57"
-     ]
-    },
-    {
-     "text": "Owner.java is used by 10 other files.",
-     "fact_ids": [
-      "f58"
-     ]
-    },
-    {
-     "text": "Pet.java is used by 10 other files.",
-     "fact_ids": [
-      "f59"
-     ]
-    },
-    {
-     "text": "PetType.java is used by 9 other files.",
-     "fact_ids": [
-      "f60"
-     ]
-    },
-    {
-     "text": "OwnerRepository.java is used by 8 other files.",
-     "fact_ids": [
-      "f61"
-     ]
-    },
-    {
-     "text": "Vet.java is used by 7 other files.",
-     "fact_ids": [
-      "f62"
      ]
     }
    ]
@@ -331,19 +142,13 @@
    "title": "Hot spots",
    "claims": [
     {
-     "text": "There were 13 commits between 01 Jul 2026 and 29 Sep 2026.",
+     "text": "13 commits between 01 Jul 2026 and 29 Sep 2026.",
      "fact_ids": [
       "f63"
      ]
     },
     {
-     "text": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java changed in 3 commits by 2 authors during that period.",
-     "fact_ids": [
-      "f65"
-     ]
-    },
-    {
-     "text": "src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java changed in 3 commits by 3 authors during that period.",
+     "text": "src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java changed in 3 commits by 3 authors between 01 Jul 2026 and 29 Sep 2026.",
      "fact_ids": [
       "f64"
      ]
@@ -355,28 +160,33 @@
    "title": "How to contribute",
    "claims": [
     {
-     "text": "CI runs ./gradlew build in the gradle-build.yml workflow.",
-     "fact_ids": [
-      "f50"
-     ]
-    },
-    {
-     "text": "CI runs ./mvnw -B verify in the maven-build.yml workflow.",
-     "fact_ids": [
-      "f51"
-     ]
-    },
-    {
-     "text": "CI deploys to a cluster with kubectl apply -f k8s/ in the deploy-and-test-cluster.yml workflow.",
+     "text": "CI step \"Deploy application\" in job deploy-and-test-cluster of .github/workflows/deploy-and-test-cluster.yml runs: kubectl apply -f k8s/.",
      "fact_ids": [
       "f47"
      ]
     },
     {
-     "text": "CI waits for demo-db and petclinic pods to become ready with kubectl wait commands.",
+     "text": "CI step \"Wait for Pods to be ready\" in job deploy-and-test-cluster of .github/workflows/deploy-and-test-cluster.yml runs: kubectl wait --for=condition=ready pod -l app=demo-db --timeout=180s.",
      "fact_ids": [
-      "f48",
+      "f48"
+     ]
+    },
+    {
+     "text": "CI step \"Wait for Pods to be ready\" in job deploy-and-test-cluster of .github/workflows/deploy-and-test-cluster.yml runs: kubectl wait --for=condition=ready pod -l app=petclinic --timeout=180s.",
+     "fact_ids": [
       "f49"
+     ]
+    },
+    {
+     "text": "CI step \"Build with Gradle\" in job build of .github/workflows/gradle-build.yml runs: ./gradlew build.",
+     "fact_ids": [
+      "f50"
+     ]
+    },
+    {
+     "text": "CI step \"Build with Maven Wrapper\" in job build of .github/workflows/maven-build.yml runs: ./mvnw -B verify.",
+     "fact_ids": [
+      "f51"
      ]
     }
    ]
@@ -1058,6 +868,12 @@
     {
      "kind": "file",
      "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+     "start_line": 144,
+     "end_line": 144
+    },
+    {
+     "kind": "file",
+     "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
      "start_line": 62,
      "end_line": 62
     },
@@ -1082,6 +898,12 @@
     {
      "kind": "file",
      "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+     "start_line": 202,
+     "end_line": 202
+    },
+    {
+     "kind": "file",
+     "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
      "start_line": 64,
      "end_line": 64
     }
@@ -1092,6 +914,12 @@
    "topic": "flow",
    "statement": "POST /owners/{ownerId}/pets/new is handled by PetController.processCreationForm in src/main/java/org/springframework/samples/petclinic/owner/PetController.java; the framework first runs PetController.populatePetTypes, PetController.findOwner and PetController.findPet; PetController.processCreationForm calls Owner.addPet in src/main/java/org/springframework/samples/petclinic/owner/Owner.java and PetController.isDuplicatePetNameViolation; PetController.processCreationForm reaches the database (OwnerRepository.saveAndFlush in src/main/java/org/springframework/samples/petclinic/owner/PetController.java)",
    "evidence": [
+    {
+     "kind": "file",
+     "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+     "start_line": 107,
+     "end_line": 107
+    },
     {
      "kind": "file",
      "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
@@ -1125,6 +953,12 @@
     {
      "kind": "file",
      "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+     "start_line": 202,
+     "end_line": 202
+    },
+    {
+     "kind": "file",
+     "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
      "start_line": 126,
      "end_line": 126
     }
@@ -1135,6 +969,12 @@
    "topic": "flow",
    "statement": "GET /vets.html is handled by VetController.showVetList in src/main/java/org/springframework/samples/petclinic/vet/VetController.java; VetController.showVetList calls VetController.findPaginated and VetController.addPaginationModel; VetController.findPaginated reaches the database (VetRepository.findAll in src/main/java/org/springframework/samples/petclinic/vet/VetController.java)",
    "evidence": [
+    {
+     "kind": "file",
+     "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+     "start_line": 45,
+     "end_line": 45
+    },
     {
      "kind": "file",
      "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
@@ -1166,6 +1006,12 @@
    "topic": "flow",
    "statement": "GET /vets is handled by VetController.showResourcesVetList in src/main/java/org/springframework/samples/petclinic/vet/VetController.java; VetController.showResourcesVetList calls Vets.getVetList in src/main/java/org/springframework/samples/petclinic/vet/Vets.java; VetController.showResourcesVetList reaches the database (VetRepository.findAll in src/main/java/org/springframework/samples/petclinic/vet/VetController.java)",
    "evidence": [
+    {
+     "kind": "file",
+     "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+     "start_line": 72,
+     "end_line": 72
+    },
     {
      "kind": "file",
      "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
@@ -1579,6 +1425,484 @@
   }
  ],
  "views": {
+  "imports": [
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/PetClinicRuntimeHints.java",
+    "line": 29
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/PetClinicRuntimeHints.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java",
+    "line": 21
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/PetClinicRuntimeHints.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+    "line": 22
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/PetClinicRuntimeHints.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/vet/Vet.java",
+    "line": 23
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/model/NamedEntity.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java",
+    "line": 31
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java",
+    "line": 29
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+    "line": 23
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+    "line": 70
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Visit.java",
+    "line": 176
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+    "line": 65
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java",
+    "line": 53
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+    "line": 36
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/model/NamedEntity.java",
+    "line": 24
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/PetType.java",
+    "line": 54
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Visit.java",
+    "line": 59
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+    "line": 68
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java",
+    "line": 53
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+    "line": 76
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/PetType.java",
+    "line": 63
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/PetTypeRepository.java",
+    "line": 55
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/PetValidator.java",
+    "line": 96
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/PetType.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/model/NamedEntity.java",
+    "line": 18
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/PetTypeFormatter.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/PetType.java",
+    "line": 37
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/PetTypeFormatter.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/PetTypeRepository.java",
+    "line": 39
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/PetTypeRepository.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/PetType.java",
+    "line": 30
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/PetValidator.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+    "line": 40
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/Visit.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java",
+    "line": 21
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+    "line": 66
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java",
+    "line": 45
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+    "line": 70
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Visit.java",
+    "line": 64
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/vet/Specialty.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/model/NamedEntity.java",
+    "line": 18
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/vet/Vet.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/model/NamedEntity.java",
+    "line": 24
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/vet/Vet.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+    "line": 25
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/vet/Vet.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/vet/Specialty.java",
+    "line": 50
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/vet/Vet.java",
+    "line": 48
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java",
+    "line": 39
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/vet/Vets.java",
+    "line": 73
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/vet/Vet.java",
+    "line": 38
+   },
+   {
+    "source": "src/main/java/org/springframework/samples/petclinic/vet/Vets.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/vet/Vet.java",
+    "line": 33
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/MySqlIntegrationTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java",
+    "line": 32
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/MysqlTestApplication.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+    "line": 43
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/PetClinicConcurrencyTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+    "line": 22
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/PetClinicConcurrencyTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java",
+    "line": 23
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/PetClinicIntegrationTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java",
+    "line": 31
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/PetClinicIntegrationTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+    "line": 67
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/PostgresIntegrationTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java",
+    "line": 46
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/PostgresIntegrationTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+    "line": 72
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/model/ValidatorTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+    "line": 52
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+    "line": 73
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+    "line": 60
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java",
+    "line": 71
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+    "line": 81
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/PetType.java",
+    "line": 82
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Visit.java",
+    "line": 100
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/OwnerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+    "line": 27
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/OwnerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+    "line": 28
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/PetControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+    "line": 77
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/PetControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java",
+    "line": 65
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/PetControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+    "line": 78
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/PetControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+    "line": 51
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/PetControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/PetType.java",
+    "line": 72
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/PetControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/PetTypeFormatter.java",
+    "line": 52
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/PetControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/PetTypeRepository.java",
+    "line": 68
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/PetTypeFormatterTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/PetType.java",
+    "line": 57
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/PetTypeFormatterTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/PetTypeFormatter.java",
+    "line": 48
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/PetTypeFormatterTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/PetTypeRepository.java",
+    "line": 46
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/PetValidatorTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+    "line": 45
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/PetValidatorTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/PetType.java",
+    "line": 47
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/PetValidatorTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/PetValidator.java",
+    "line": 43
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/VisitControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+    "line": 61
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/VisitControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java",
+    "line": 57
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/VisitControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+    "line": 62
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/owner/VisitControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
+    "line": 44
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+    "line": 34
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java",
+    "line": 35
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+    "line": 36
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/PetType.java",
+    "line": 37
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/PetTypeRepository.java",
+    "line": 38
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/owner/Visit.java",
+    "line": 39
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/vet/Vet.java",
+    "line": 40
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java",
+    "line": 41
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/service/EntityUtils.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java",
+    "line": 20
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/system/CrashControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/system/CrashController.java",
+    "line": 33
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/system/WelcomeControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/system/WelcomeController.java",
+    "line": 30
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/vet/VetControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/vet/Specialty.java",
+    "line": 69
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/vet/VetControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/vet/Vet.java",
+    "line": 56
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/vet/VetControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+    "line": 45
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/vet/VetControllerTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java",
+    "line": 54
+   },
+   {
+    "source": "src/test/java/org/springframework/samples/petclinic/vet/VetTests.java",
+    "target": "src/main/java/org/springframework/samples/petclinic/vet/Vet.java",
+    "line": 30
+   }
+  ],
+  "tests": [
+   "src/test/java/org/springframework/samples/petclinic/MySqlIntegrationTests.java",
+   "src/test/java/org/springframework/samples/petclinic/MysqlTestApplication.java",
+   "src/test/java/org/springframework/samples/petclinic/PetClinicConcurrencyTests.java",
+   "src/test/java/org/springframework/samples/petclinic/PetClinicIntegrationTests.java",
+   "src/test/java/org/springframework/samples/petclinic/PostgresIntegrationTests.java",
+   "src/test/java/org/springframework/samples/petclinic/model/ValidatorTests.java",
+   "src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java",
+   "src/test/java/org/springframework/samples/petclinic/owner/OwnerTests.java",
+   "src/test/java/org/springframework/samples/petclinic/owner/PetControllerTests.java",
+   "src/test/java/org/springframework/samples/petclinic/owner/PetTypeFormatterTests.java",
+   "src/test/java/org/springframework/samples/petclinic/owner/PetValidatorTests.java",
+   "src/test/java/org/springframework/samples/petclinic/owner/VisitControllerTests.java",
+   "src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java",
+   "src/test/java/org/springframework/samples/petclinic/service/EntityUtils.java",
+   "src/test/java/org/springframework/samples/petclinic/system/CrashControllerIntegrationTests.java",
+   "src/test/java/org/springframework/samples/petclinic/system/CrashControllerTests.java",
+   "src/test/java/org/springframework/samples/petclinic/system/I18nPropertiesSyncTest.java",
+   "src/test/java/org/springframework/samples/petclinic/system/WelcomeControllerTests.java",
+   "src/test/java/org/springframework/samples/petclinic/vet/VetControllerTests.java",
+   "src/test/java/org/springframework/samples/petclinic/vet/VetTests.java",
+   "src/test/jmeter/petclinic_test_plan.jmx"
+  ],
+  "routes_total": 18,
+  "api_total": 0,
+  "history_days": 90,
   "stats": [
    {
     "label": "Commit",
@@ -1679,23 +2003,23 @@
     {
      "source": "spring-petclinic",
      "target": "H2",
-     "label": "uses",
+     "label": "inferred",
      "place": null
     },
     {
      "source": "spring-petclinic",
      "target": "MySQL",
-     "label": "uses",
+     "label": "inferred",
      "place": null
     },
     {
      "source": "spring-petclinic",
      "target": "PostgreSQL",
-     "label": "uses",
+     "label": "inferred",
      "place": null
     }
    ],
-   "links_known": true
+   "links_known": false
   },
   "code_map": {
    "rows": [
@@ -2303,5 +2627,5 @@
    }
   ]
  },
- "written_at": "2026-11-20"
+ "written_at": "2026-12-18"
 }

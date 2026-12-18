@@ -2,7 +2,8 @@
 // already analysed open at once. The layout follows the Figma design; every
 // number, sentence and step on the page comes from a real report or a real
 // job on the server.
-import { getHealth, getJob, startJob } from "./api.js";
+import { repository, jobLink } from "./repo.js";
+import { getHealth, startJob } from "./api.js";
 import { getJSON, githubFile, h, plumbMark, plural, reducedMotion, shell, svg } from "./common.js";
 import { API } from "./config.js";
 
@@ -12,41 +13,36 @@ let featured = null; // { slug, report }: a full report for the preview window
 
 // What the visitor sees while a job runs, and the server's steps behind each.
 const STEPS = ["Reading repository structure", "Tracing imports and routes", "Mapping request paths", "Checking every explanation"];
-const STEP_OF = {
-  "Fetching the repo": 0,
-  "Reading files and history": 0,
-  "Finding services, routes and imports": 1,
-  "Tracing requests through the code": 2,
-  "Reading issues and pull requests": 2,
-  "Writing and checking the report": 3,
-};
 
-start();
+
 
 async function start() {
-  try {
-    reports = (await getJSON("reports/index.json")).reports || [];
-  } catch {
-    reports = [];
-  }
-  featured = await pickFeatured();
-  root.replaceChildren(shell(h("main", { id: "top" }, hero(), preview(), how(), recent())));
-  revealOnScroll();
-  // A free host sleeps when unused; knocking now means it is likely awake
-  // by the time a repo is pasted.
+  const page = h("main", {id:"top"}, hero());
+  root.replaceChildren(shell(page));
   if (API) getHealth().catch(() => {});
   const want = new URLSearchParams(location.search).get("repo");
   if (want) {
     document.getElementById("repo").value = want;
     submit(want);
   }
+  try {
+    reports = (await getJSON("reports/index.json")).reports || [];
+  } catch {
+    reports = [];
+  }
+  const row = document.querySelector(".example-row");
+  if(row && reports.length) row.replaceChildren("Examples", ...reports.slice(0,3).map(example));
+  featured = await pickFeatured();
+  page.append(preview(),how());
+  if(reports.length) page.append(recent());
+  revealOnScroll();
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
 
 // The first stored report with a diagram, a traced request and a code map.
 async function pickFeatured() {
   let fallback = null;
-  for (const entry of reports) {
+  for (const entry of [...reports].sort((a,b)=>Number(!!b.featured)-Number(!!a.featured))) {
     try {
       const report = await getJSON(`reports/${entry.slug}.json`);
       const v = report.views || {};
@@ -95,17 +91,7 @@ function hero() {
     h("label", { for: "repo", text: "GitHub repository" }),
     h("span", { class: "prompt", "aria-hidden": "true", text: ">" }),
     input,
-    h("button", { type: "submit" }, h("span", { text: "Analyze repo" }), arrowIcon()),
-  );
-  const examples = reports.slice(0, 3).map((r) =>
-    h("button", {
-      type: "button",
-      text: r.repo,
-      onclick: () => {
-        input.value = r.repo;
-        input.focus();
-      },
-    }),
+    h("button", { type: "submit" }, h("span", { text: "Analyze latest" }), arrowIcon()),
   );
   section.append(
     h("div", { class: "hero-glow" }),
@@ -113,7 +99,7 @@ function hero() {
     h("p", { class: "eyebrow", text: "Repository intelligence, with receipts" }),
     h("h1", { text: "Understand a repo before you read it." }),
     h("p", { class: "hero-copy", text: "See the architecture, request flows, and files that matter—then trace every explanation back to its source." }),
-    h("div", { class: "repo-box" }, form, examples.length ? h("div", { class: "example-row" }, h("span", { text: "Try an example" }), examples) : null),
+    h("div", { class: "repo-box" }, form, h("div", { class: "example-row" })),
     h("div", { id: "progress" }),
     h("div", { id: "message" }),
     h(
@@ -121,7 +107,7 @@ function hero() {
       { class: "hero-proof", "aria-label": "What Plumb offers" },
       h("span", { text: "No sign-up" }),
       h("i"),
-      h("span", { text: "Source-linked claims" }),
+      h("span", { text: "No API key needed" }),
       h("i"),
       h("span", { text: "Public GitHub repos" }),
     ),
@@ -129,12 +115,12 @@ function hero() {
   return section;
 }
 
-// "https://github.com/a/b.git", "github.com/a/b/tree/main", "a/b" -> "a/b"
-export function parseRepo(text) {
-  const cleaned = String(text).trim().replace(/^git@github\.com:/, "").replace(/^https?:\/\//, "").replace(/^(www\.)?github\.com\//, "");
-  const match = cleaned.match(/^([A-Za-z0-9-]{1,39})\/([A-Za-z0-9._-]{1,100}?)(?:\.git)?(?:[/?#].*)?$/);
-  return match ? `${match[1]}/${match[2]}` : null;
+function example(r) {
+  return h("button", {type:"button", text:r.repo, title:"Open example from " + r.written_at,
+    onclick:()=>location.assign("report.html?r="+encodeURIComponent(r.slug))});
 }
+
+export const parseRepo = text => repository(text)?.repo || null;
 
 function say(...content) {
   const box = document.getElementById("message");
@@ -148,7 +134,7 @@ function setBusy(busy) {
   hero.classList.toggle("is-analyzing", busy);
   form.setAttribute("aria-busy", String(busy));
   button.disabled = busy;
-  button.replaceChildren(...(busy ? [h("span", { text: "Reading…" }), h("i", { class: "spinner", "aria-hidden": "true" })] : [h("span", { text: "Analyze repo" }), arrowIcon()]));
+  button.replaceChildren(...(busy ? [h("span", { text: "Reading…" }), h("i", { class: "spinner", "aria-hidden": "true" })] : [h("span", { text: "Analyze latest" }), arrowIcon()]));
 }
 
 // The steps panel under the box. `step` is the one under way; `note` its status.
@@ -177,19 +163,15 @@ function showProgress(step, note = "Working…") {
 async function submit(text) {
   const form = document.querySelector("#hero form");
   if (form.getAttribute("aria-busy") === "true") return;
-  const repo = parseRepo(text);
-  if (!repo) return say("Enter a repository as owner/name or paste its GitHub URL.");
+  const parsed = repository(text);
+  if (!parsed) return say("Enter owner/name, a GitHub repository URL or a commit URL. Branch and file links are not supported.");
+  const {repo,commit} = parsed;
   say();
-  const known = reports.find((r) => r.repo.toLowerCase() === repo.toLowerCase());
-  if (known) {
-    setBusy(true);
-    return later(reducedMotion() ? 0 : 600).then(() => location.assign(`report.html?r=${encodeURIComponent(known.slug)}`));
-  }
   if (!API) {
     return say(
       h("strong", { text: `${repo} has not been analysed yet. ` }),
       "Analysing new repos here is being switched on; until then, run Plumb on your own machine: ",
-      h("code", { text: `uv run plumb report ${repo} --model openrouter:<free-model>` }),
+      h("code", { text: `uv run plumb report ${repo}` }),
     );
   }
   setBusy(true);
@@ -201,7 +183,7 @@ async function submit(text) {
   try {
     while (!job) {
       try {
-        job = await startJob(repo);
+        job = await startJob(repo,commit);
       } catch (error) {
         if (error.waking && Date.now() - started < 120_000) {
           await later(5000);
@@ -212,37 +194,12 @@ async function submit(text) {
     }
     clearTimeout(slow);
     say();
-    await follow(job.id);
+    location.assign(jobLink(job));
   } catch (error) {
     clearTimeout(slow);
     setBusy(false);
     showProgress(null);
     say(error.message || "Something went wrong while reading the repo.");
-  }
-}
-
-// Follow the job until it is done, then open its report.
-async function follow(id) {
-  let misses = 0;
-  for (;;) {
-    let job;
-    try {
-      job = await getJob(id);
-      misses = 0;
-    } catch (error) {
-      if (++misses > 5) throw error;
-      await later(1500 * misses);
-      continue;
-    }
-    if (job.status === "failed") throw new Error(job.error || "The analysis stopped.");
-    if (job.status === "done") {
-      showProgress(STEPS.length);
-      await later(reducedMotion() ? 0 : 500);
-      return location.assign(`report.html?job=${encodeURIComponent(job.id)}`);
-    }
-    if (job.status === "queued") showProgress(0, job.queue_position > 1 ? `${job.queue_position} in line` : "Waiting…");
-    else showProgress(STEP_OF[job.stage] ?? 0);
-    await later(1200);
   }
 }
 
@@ -271,8 +228,8 @@ function reportWindow(slug, report) {
   const link = (hash) => `report.html?r=${encodeURIComponent(slug)}${hash}`;
   const v = report.views || {};
   const stat = (label) => (v.stats || []).find((s) => s.label === label)?.value;
-  const kept = report.sections.reduce((n, s) => n + s.claims.length, 0);
-  const written = kept + report.removed.filter((r) => r.text).length;
+
+
   const lead = report.sections.find((s) => s.id === "overview")?.claims[0];
 
   return h(
@@ -283,7 +240,7 @@ function reportWindow(slug, report) {
       { class: "window-bar" },
       h("div", { class: "window-dots", "aria-hidden": "true" }, h("i"), h("i"), h("i")),
       h("span", { text: `${name} · ${repo.commit.slice(0, 7)}` }),
-      h("span", { class: "report-status", text: "Every sentence checked" }),
+      h("span", { class: "report-status", text: "Sources included" }),
     ),
     h(
       "div",
@@ -313,7 +270,7 @@ function reportWindow(slug, report) {
           { class: "repo-stats" },
           h("div", {}, h("dt", { text: "Primary language" }), h("dd", { text: stat("Language") || "—" })),
           h("div", {}, h("dt", { text: "Files mapped" }), h("dd", { text: stat("Source files") || "—" })),
-          h("div", {}, h("dt", { text: "Sentences kept" }), h("dd", { class: "verified", text: `${kept} / ${written}` })),
+          h("div", {}, h("dt", { text: "Source facts" }), h("dd", { class: "verified", text: String(report.facts.length) })),
         ),
         systemCard(report, link),
       ),
@@ -461,7 +418,7 @@ function how() {
   const steps = [
     ["01", "Read the structure", "Plumb traces routes, imports, calls, dependencies, and the history of important files."],
     ["02", "Build the explanation", "The raw facts become a concise map of what runs, how data moves, and where to begin."],
-    ["03", "Verify every claim", "Each sentence links back to evidence in the repository. Unsupported claims are removed."],
+    ["03", "Check the evidence", "Open source links for each observation. Optional AI explanations are checked for references and common contradictions."],
   ];
   return h(
     "section",
@@ -503,7 +460,7 @@ function recent() {
   return h(
     "section",
     { class: "recent-section page-wrap reveal", id: "recent" },
-    h("div", { class: "section-heading-row" }, h("div", {}, h("p", { class: "eyebrow", text: "From the workbench" }), h("h2", { text: "Recently explained" })), more),
+    h("div", { class: "section-heading-row" }, h("div", {}, h("p", { class: "eyebrow", text: "From the workbench" }), h("h2", { text: "Example reports" })), more),
     list,
   );
 }
@@ -555,3 +512,5 @@ function revealOnScroll() {
   );
   sections.forEach((s) => observer.observe(s));
 }
+
+start();

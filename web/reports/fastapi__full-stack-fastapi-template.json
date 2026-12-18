@@ -1,75 +1,66 @@
 {
  "schema_version": 1,
+ "analyzer_revision": 1,
+ "prompt_revision": null,
  "repo": {
   "owner": "fastapi",
   "name": "full-stack-fastapi-template",
   "commit": "77e550a73bb49dd2967622c5ed11bf7a49603c93"
  },
  "kind": "service",
- "model": "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free",
+ "mode": "analysis",
+ "model": "plumb:analysis",
  "sections": [
   {
    "id": "overview",
    "title": "In short",
    "claims": [
     {
-     "text": "The application is containerized with Docker Compose (compose.yml) and runs alongside PostgreSQL, a Traefik proxy, and supporting services for email testing, database administration, and Playwright testing.",
+     "text": "Start with GET /api/v1/items/ in backend/app/api/routes/items.py to see how full-stack-fastapi-template handles a request.",
      "fact_ids": [
-      "f25",
-      "f30",
-      "f31",
-      "f33",
-      "f34",
-      "f35",
-      "f36"
+      "f53"
      ]
     },
     {
-     "text": "The backend service starts via its Dockerfile using \"fastapi run --workers 4\" and the frontend uses Bun for development, building, and test scripts defined across package.json files.",
+     "text": "23 HTTP routes found.",
      "fact_ids": [
-      "f30",
-      "f85",
-      "f86",
-      "f87"
+      "f52"
+     ]
+    },
+    {
+     "text": "3 commands found.",
+     "fact_ids": [
+      "f76"
      ]
     }
    ]
   },
   {
    "id": "system",
-   "title": "System design",
+   "title": "How it connects",
    "claims": [
     {
-     "text": "The repository runs a FastAPI backend service backed by a PostgreSQL database with schema managed through 5 Alembic migrations.",
+     "text": "Service run from this repo: backend (Dockerfile, runs [\"fastapi\", \"run\", \"--workers\", \"4\"]; Compose service built from .).",
      "fact_ids": [
-      "f30",
-      "f31",
-      "f51"
+      "f30"
      ]
     },
     {
-     "text": "External error tracking integrates with Sentry via the sentry-sdk dependency.",
+     "text": "Database, cache or queue: PostgreSQL (dependency psycopg; setting mentions postgresql://; setting mentions postgres://; setting mentions postgresql+psycopg://; Compose service db, image postgres:18).",
+     "fact_ids": [
+      "f31"
+     ]
+    },
+    {
+     "text": "Outside service: Sentry (dependency sentry-sdk).",
      "fact_ids": [
       "f32"
      ]
     },
     {
-     "text": "All services are configured through environment variables read from multiple Compose files and the frontend configuration, covering secrets, domain, email, and database settings.",
+     "text": "Other container: adminer (Compose service, image adminer).",
      "fact_ids": [
-      "f37",
-      "f38",
-      "f39",
-      "f40",
-      "f41",
-      "f42",
-      "f43",
-      "f44",
-      "f45",
-      "f46",
-      "f47",
-      "f48",
-      "f49",
-      "f50"
+      "f33"
      ]
     }
    ]
@@ -79,22 +70,19 @@
    "title": "How a request moves",
    "claims": [
     {
-     "text": "A request typically enters through a route handler in backend/app/api/routes/, which calls into backend/app/crud.py for data access and backend/app/core/security.py for authentication helpers, before reaching the database via session.exec, session.add, or session.get.",
+     "text": "5 of 23 traced routes pass through backend/app/api/routes then backend/app then backend/app/core.",
      "fact_ids": [
-      "f92",
-      "f93",
-      "f94",
-      "f95",
-      "f96",
-      "f97",
-      "f98",
-      "f99",
-      "f100",
-      "f101"
+      "f92"
      ]
     },
     {
-     "text": "For example, POST /api/v1/users/ is handled by create_user in backend/app/api/routes/users.py, which calls get_user_by_email and create_user in backend/app/crud.py, get_password_hash in backend/app/core/security.py, and generate_new_account_email in backend/app/utils.py, with get_user_by_email reaching the database via session.exec in backend/app/crud.py.",
+     "text": "19 of 23 traced routes reach the database.",
+     "fact_ids": [
+      "f93"
+     ]
+    },
+    {
+     "text": "POST /api/v1/users/ is handled by create_user in backend/app/api/routes/users.py; create_user in backend/app/api/routes/users.py calls get_user_by_email in backend/app/crud.py, create_user in backend/app/crud.py, generate_new_account_email in backend/app/utils.py and send_email; create_user in backend/app/crud.py calls get_password_hash in backend/app/core/security.py; 1 more step not shown; get_user_by_email reaches the database (session.exec in backend/app/crud.py).",
      "fact_ids": [
       "f94"
      ]
@@ -106,58 +94,21 @@
    "title": "Ways in",
    "claims": [
     {
-     "text": "The backend exposes 23 FastAPI routes under /api/v1 grouped into items, authentication, user management, private admin, and utility endpoints across five route modules.",
+     "text": "HTTP route GET /api/v1/items/{id} (fastapi) in backend/app/api/routes/items.py.",
      "fact_ids": [
-      "f52",
-      "f53",
-      "f54",
-      "f55",
-      "f56",
-      "f57",
-      "f58",
-      "f59",
-      "f60",
-      "f61",
-      "f62",
-      "f63",
-      "f64",
-      "f65",
-      "f66",
-      "f67",
-      "f68",
-      "f69",
-      "f70",
-      "f71",
-      "f72",
-      "f73",
-      "f74",
-      "f75"
+      "f54"
      ]
     },
     {
-     "text": "Three Typer CLI commands for release preparation live in scripts/prepare_release.py, which also serves as a direct script entry point alongside initial_data.py and add_latest_release_date.py.",
+     "text": "HTTP route POST /api/v1/items/ (fastapi) in backend/app/api/routes/items.py.",
      "fact_ids": [
-      "f76",
-      "f77",
-      "f78",
-      "f79",
-      "f80",
-      "f81",
-      "f82",
-      "f83"
+      "f55"
      ]
     },
     {
-     "text": "Frontend development, build, and test workflows run via Bun package scripts, with a root workspace script proxying to the frontend and a separate react-email package for email template development.",
+     "text": "HTTP route PUT /api/v1/items/{id} (fastapi) in backend/app/api/routes/items.py.",
      "fact_ids": [
-      "f84",
-      "f85",
-      "f86",
-      "f87",
-      "f88",
-      "f89",
-      "f90",
-      "f91"
+      "f56"
      ]
     }
    ]
@@ -167,40 +118,21 @@
    "title": "Code map",
    "claims": [
     {
-     "text": "The backend centers on a trio of mutually dependent directories — app, app/api, and app/core — with app/core/config.py and app/models.py as the two most widely imported files across the service.",
+     "text": "Code in frontend/src/components/ui uses code in frontend/src/lib (23 references).",
      "fact_ids": [
-      "f133",
-      "f139",
-      "f140",
-      "f141",
-      "f142",
-      "f143",
-      "f144",
-      "f149",
-      "f150"
+      "f126"
      ]
     },
     {
-     "text": "The frontend organizes components in layers: ui sits at the base and is imported by Admin, Items, Common, UserSettings, and the route modules, while routes also pull in Common and hooks, and the top-level src imports routes back.",
+     "text": "Code in frontend/src/components/Admin uses code in frontend/src/components/ui (20 references).",
      "fact_ids": [
-      "f127",
-      "f128",
-      "f129",
-      "f130",
-      "f134",
-      "f135",
-      "f136",
-      "f137",
-      "f138",
-      "f145"
+      "f127"
      ]
     },
     {
-     "text": ": Across the frontend, lib/utils.ts, client/index.ts, and components/ui/button.tsx are the three most reused modules, each referenced by 18–27 other files.",
+     "text": "Code in frontend/src/components/Items uses code in frontend/src/components/ui (18 references).",
      "fact_ids": [
-      "f146",
-      "f147",
-      "f148"
+      "f128"
      ]
     }
    ]
@@ -208,54 +140,426 @@
   {
    "id": "hot_spots",
    "title": "Hot spots",
-   "claims": []
+   "claims": [
+    {
+     "text": "68 commits between 18 Aug 2026 and 16 Nov 2026.",
+     "fact_ids": [
+      "f150"
+     ]
+    }
+   ]
   },
   {
    "id": "contribute",
    "title": "How to contribute",
    "claims": [
     {
-     "text": "Frontend tests run with `bunx playwright test` in the frontend directory or `bun run test` from the repository root.",
+     "text": "CI step \"Create pull request\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: gh auth setup-git.",
      "fact_ids": [
-      "f87",
-      "f89"
+      "f110"
      ]
     },
     {
-     "text": "Start the frontend dev server with `bun run dev` in the frontend directory or `bun run dev` from the root.",
-     "fact_ids": [
-      "f85",
-      "f88"
-     ]
-    },
-    {
-     "text": "CI updates pre-commit hooks using `uv run prek update --freeze --cooldown-days 7`.",
+     "text": "CI step \"Bump pre-commit hooks\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: uv run prek update --freeze --cooldown-days 7.",
      "fact_ids": [
       "f102"
      ]
     },
     {
-     "text": "Pull requests were merged a median of 43 hours after opening across 19 recent PRs.",
+     "text": "CI step \"Create pull request\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: exit 0.",
      "fact_ids": [
-      "f126"
+      "f103"
+     ]
+    },
+    {
+     "text": "CI step \"Create pull request\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: git config user.name \"pr-submit[bot]\".",
+     "fact_ids": [
+      "f104"
+     ]
+    },
+    {
+     "text": "CI step \"Create pull request\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: git config user.email \"pr-submit[bot]@users.noreply.github.com\".",
+     "fact_ids": [
+      "f105"
      ]
     }
    ]
   }
  ],
- "removed": [
+ "removed": [],
+ "facts": [
   {
-   "section": "overview",
-   "text": "This repository contains a full-stack FastAPI service with a Python backend (28 files) and a TypeScript frontend (96 files) that exposes 23 REST API routes for items, users, authentication, and utilities.",
-   "reason": "names technology its facts do not: FastAPI"
+   "id": "f1",
+   "topic": "kind",
+   "statement": "Looks like a service repo: 1 deployable service(s) and 23 route(s), consumer(s) or scheduled job(s)",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "backend/Dockerfile",
+     "start_line": 1,
+     "end_line": 1
+    },
+    {
+     "kind": "file",
+     "path": "backend/app/api/routes/items.py",
+     "start_line": 13,
+     "end_line": 13
+    },
+    {
+     "kind": "file",
+     "path": "backend/app/api/routes/items.py",
+     "start_line": 48,
+     "end_line": 48
+    }
+   ]
   },
   {
-   "section": "system",
-   "text": "The stack includes supporting containers for database administration (adminer), email testing (mailpit), end-to-end testing (playwright), and a Traefik reverse proxy all orchestrated via Docker Compose.",
-   "reason": "names technology its facts do not: Docker"
-  }
- ],
- "facts": [
+   "id": "f2",
+   "topic": "languages",
+   "statement": "96 source files in typescript, 10,010 lines in all",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "frontend/src/client/types.gen.ts",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "file",
+     "path": "frontend/src/components/ui/sidebar.tsx",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "file",
+     "path": "frontend/src/client/sdk.gen.ts",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f3",
+   "topic": "languages",
+   "statement": "28 source files in python, 1,736 lines in all",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "backend/app/api/routes/users.py",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "file",
+     "path": "scripts/prepare_release.py",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "file",
+     "path": "backend/app/models.py",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f4",
+   "topic": "languages",
+   "statement": "1 source file in css, 124 lines in all",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "frontend/src/index.css",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f5",
+   "topic": "languages",
+   "statement": "8 source files in shell, 76 lines in all",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "scripts/test-local.sh",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "file",
+     "path": "scripts/test.sh",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "file",
+     "path": "scripts/generate-client.sh",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f6",
+   "topic": "languages",
+   "statement": "3 source files in html, 16 lines in all",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "frontend/index.html",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "file",
+     "path": "backend/app/email-templates/new_account.html",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "file",
+     "path": "backend/app/email-templates/reset_password.html",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f7",
+   "topic": "skipped",
+   "statement": "1 generated file left out of the analysis",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "uv.lock",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f8",
+   "topic": "build",
+   "statement": "GitHub Actions workflow .github/workflows/add-to-project.yml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/add-to-project.yml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f9",
+   "topic": "build",
+   "statement": "GitHub Actions workflow .github/workflows/bump-pre-commit-hooks.yml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/bump-pre-commit-hooks.yml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f10",
+   "topic": "build",
+   "statement": "GitHub Actions workflow .github/workflows/create-draft-release.yml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/create-draft-release.yml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f11",
+   "topic": "build",
+   "statement": "GitHub Actions workflow .github/workflows/deploy-docker-compose.yml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/deploy-docker-compose.yml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f12",
+   "topic": "build",
+   "statement": "GitHub Actions workflow .github/workflows/deploy.yml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/deploy.yml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f13",
+   "topic": "build",
+   "statement": "GitHub Actions workflow .github/workflows/detect-conflicts.yml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/detect-conflicts.yml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f14",
+   "topic": "build",
+   "statement": "GitHub Actions workflow .github/workflows/guard-dependencies.yml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/guard-dependencies.yml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f15",
+   "topic": "build",
+   "statement": "GitHub Actions workflow .github/workflows/issue-manager.yml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/issue-manager.yml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f16",
+   "topic": "build",
+   "statement": "GitHub Actions workflow .github/workflows/playwright.yml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/playwright.yml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f17",
+   "topic": "build",
+   "statement": "GitHub Actions workflow .github/workflows/pre-commit.yml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/pre-commit.yml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f18",
+   "topic": "build",
+   "statement": "GitHub Actions workflow .github/workflows/prepare-release.yml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/prepare-release.yml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f19",
+   "topic": "build",
+   "statement": "GitHub Actions workflow .github/workflows/smokeshow.yml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/smokeshow.yml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f20",
+   "topic": "build",
+   "statement": "GitHub Actions workflow .github/workflows/test-backend.yml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/test-backend.yml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f21",
+   "topic": "build",
+   "statement": "GitHub Actions workflow .github/workflows/test-docker-compose.yml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/test-docker-compose.yml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f22",
+   "topic": "build",
+   "statement": "GitHub Actions workflow .github/workflows/zizmor.yml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/zizmor.yml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f23",
+   "topic": "build",
+   "statement": "Build or deploy file backend/Dockerfile",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "backend/Dockerfile",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f24",
+   "topic": "build",
+   "statement": "Build or deploy file backend/pyproject.toml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "backend/pyproject.toml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
   {
    "id": "f25",
    "topic": "build",
@@ -264,6 +568,58 @@
     {
      "kind": "file",
      "path": "compose.yml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f26",
+   "topic": "build",
+   "statement": "Build or deploy file frontend/package.json",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "frontend/package.json",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f27",
+   "topic": "build",
+   "statement": "Build or deploy file package.json",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "package.json",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f28",
+   "topic": "build",
+   "statement": "Build or deploy file packages/react-email/package.json",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "packages/react-email/package.json",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f29",
+   "topic": "build",
+   "statement": "Build or deploy file pyproject.toml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "pyproject.toml",
      "start_line": null,
      "end_line": null
     }
@@ -1246,6 +1602,12 @@
     },
     {
      "kind": "file",
+     "path": "backend/app/api/routes/users.py",
+     "start_line": 57,
+     "end_line": 57
+    },
+    {
+     "kind": "file",
      "path": "backend/app/crud.py",
      "start_line": 34,
      "end_line": 34
@@ -1270,6 +1632,12 @@
     },
     {
      "kind": "file",
+     "path": "backend/app/core/security.py",
+     "start_line": 35,
+     "end_line": 35
+    },
+    {
+     "kind": "file",
      "path": "backend/app/crud.py",
      "start_line": 36,
      "end_line": 36
@@ -1286,6 +1654,12 @@
      "path": "backend/app/api/routes/login.py",
      "start_line": 23,
      "end_line": 23
+    },
+    {
+     "kind": "file",
+     "path": "backend/app/api/routes/login.py",
+     "start_line": 24,
+     "end_line": 24
     },
     {
      "kind": "file",
@@ -1332,6 +1706,12 @@
     },
     {
      "kind": "file",
+     "path": "backend/app/api/routes/login.py",
+     "start_line": 54,
+     "end_line": 54
+    },
+    {
+     "kind": "file",
      "path": "backend/app/crud.py",
      "start_line": 34,
      "end_line": 34
@@ -1356,6 +1736,12 @@
     },
     {
      "kind": "file",
+     "path": "backend/app/utils.py",
+     "start_line": 25,
+     "end_line": 25
+    },
+    {
+     "kind": "file",
      "path": "backend/app/crud.py",
      "start_line": 36,
      "end_line": 36
@@ -1372,6 +1758,12 @@
      "path": "backend/app/api/routes/login.py",
      "start_line": 100,
      "end_line": 100
+    },
+    {
+     "kind": "file",
+     "path": "backend/app/api/routes/login.py",
+     "start_line": 105,
+     "end_line": 105
     },
     {
      "kind": "file",
@@ -1418,6 +1810,12 @@
     },
     {
      "kind": "file",
+     "path": "backend/app/api/routes/users.py",
+     "start_line": 104,
+     "end_line": 104
+    },
+    {
+     "kind": "file",
      "path": "backend/app/core/security.py",
      "start_line": 29,
      "end_line": 29
@@ -1449,6 +1847,12 @@
     },
     {
      "kind": "file",
+     "path": "backend/app/api/routes/private.py",
+     "start_line": 24,
+     "end_line": 24
+    },
+    {
+     "kind": "file",
      "path": "backend/app/core/security.py",
      "start_line": 35,
      "end_line": 35
@@ -1475,6 +1879,12 @@
     {
      "kind": "file",
      "path": "backend/app/api/routes/items.py",
+     "start_line": 14,
+     "end_line": 14
+    },
+    {
+     "kind": "file",
+     "path": "backend/app/api/routes/items.py",
      "start_line": 23,
      "end_line": 23
     }
@@ -1490,6 +1900,12 @@
      "path": "backend/app/api/routes/items.py",
      "start_line": 48,
      "end_line": 48
+    },
+    {
+     "kind": "file",
+     "path": "backend/app/api/routes/items.py",
+     "start_line": 49,
+     "end_line": 49
     },
     {
      "kind": "file",
@@ -1513,26 +1929,306 @@
    ]
   },
   {
-   "id": "f126",
-   "topic": "activity",
-   "statement": "Recently closed pull requests were merged a median of 43 hours after being opened (19 merged pull requests measured)",
+   "id": "f103",
+   "topic": "contribute",
+   "statement": "CI step \"Create pull request\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: exit 0",
    "evidence": [
     {
-     "kind": "issue",
-     "number": 2529
-    },
-    {
-     "kind": "issue",
-     "number": 2525
-    },
-    {
-     "kind": "issue",
-     "number": 2521
+     "kind": "file",
+     "path": ".github/workflows/bump-pre-commit-hooks.yml",
+     "start_line": 50,
+     "end_line": 50
     }
    ]
   },
   {
-   "id": "f127",
+   "id": "f104",
+   "topic": "contribute",
+   "statement": "CI step \"Create pull request\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: git config user.name \"pr-submit[bot]\"",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/bump-pre-commit-hooks.yml",
+     "start_line": 52,
+     "end_line": 52
+    }
+   ]
+  },
+  {
+   "id": "f105",
+   "topic": "contribute",
+   "statement": "CI step \"Create pull request\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: git config user.email \"pr-submit[bot]@users.noreply.github.com\"",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/bump-pre-commit-hooks.yml",
+     "start_line": 53,
+     "end_line": 53
+    }
+   ]
+  },
+  {
+   "id": "f106",
+   "topic": "contribute",
+   "statement": "CI step \"Create pull request\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: branch=\"bump-pre-commit-hooks\"",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/bump-pre-commit-hooks.yml",
+     "start_line": 54,
+     "end_line": 54
+    }
+   ]
+  },
+  {
+   "id": "f107",
+   "topic": "contribute",
+   "statement": "CI step \"Create pull request\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: git switch -C \"$branch\"",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/bump-pre-commit-hooks.yml",
+     "start_line": 55,
+     "end_line": 55
+    }
+   ]
+  },
+  {
+   "id": "f108",
+   "topic": "contribute",
+   "statement": "CI step \"Create pull request\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: git add .pre-commit-config.yaml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/bump-pre-commit-hooks.yml",
+     "start_line": 56,
+     "end_line": 56
+    }
+   ]
+  },
+  {
+   "id": "f109",
+   "topic": "contribute",
+   "statement": "CI step \"Create pull request\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: git commit -m \"⬆ Bump pre-commit hooks\"",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/bump-pre-commit-hooks.yml",
+     "start_line": 57,
+     "end_line": 57
+    }
+   ]
+  },
+  {
+   "id": "f110",
+   "topic": "contribute",
+   "statement": "CI step \"Create pull request\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: gh auth setup-git",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/bump-pre-commit-hooks.yml",
+     "start_line": 58,
+     "end_line": 58
+    }
+   ]
+  },
+  {
+   "id": "f111",
+   "topic": "contribute",
+   "statement": "CI step \"Create pull request\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: git push --force origin \"$branch\"",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/bump-pre-commit-hooks.yml",
+     "start_line": 59,
+     "end_line": 59
+    }
+   ]
+  },
+  {
+   "id": "f112",
+   "topic": "contribute",
+   "statement": "CI step \"Create pull request\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: gh pr create \\",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/bump-pre-commit-hooks.yml",
+     "start_line": 61,
+     "end_line": 61
+    }
+   ]
+  },
+  {
+   "id": "f113",
+   "topic": "contribute",
+   "statement": "CI step \"Create pull request\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: --base \"$BASE_BRANCH\" \\",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/bump-pre-commit-hooks.yml",
+     "start_line": 62,
+     "end_line": 62
+    }
+   ]
+  },
+  {
+   "id": "f114",
+   "topic": "contribute",
+   "statement": "CI step \"Create pull request\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: --head \"$branch\" \\",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/bump-pre-commit-hooks.yml",
+     "start_line": 63,
+     "end_line": 63
+    }
+   ]
+  },
+  {
+   "id": "f115",
+   "topic": "contribute",
+   "statement": "CI step \"Create pull request\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: --title \"⬆ Bump pre-commit hooks\" \\",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/bump-pre-commit-hooks.yml",
+     "start_line": 64,
+     "end_line": 64
+    }
+   ]
+  },
+  {
+   "id": "f116",
+   "topic": "contribute",
+   "statement": "CI step \"Create pull request\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: --body \"Bump pre-commit hook versions via \\`prek update --freeze --cooldown-days 7\\`.\" \\",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/bump-pre-commit-hooks.yml",
+     "start_line": 65,
+     "end_line": 65
+    }
+   ]
+  },
+  {
+   "id": "f117",
+   "topic": "contribute",
+   "statement": "CI step \"Create pull request\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: --label internal \\",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/bump-pre-commit-hooks.yml",
+     "start_line": 66,
+     "end_line": 66
+    }
+   ]
+  },
+  {
+   "id": "f118",
+   "topic": "contribute",
+   "statement": "CI step \"Create pull request\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: --label dependencies \\",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/bump-pre-commit-hooks.yml",
+     "start_line": 67,
+     "end_line": 67
+    }
+   ]
+  },
+  {
+   "id": "f119",
+   "topic": "contribute",
+   "statement": "CI step \"Create pull request\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: --label pre-commit",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/bump-pre-commit-hooks.yml",
+     "start_line": 68,
+     "end_line": 68
+    }
+   ]
+  },
+  {
+   "id": "f120",
+   "topic": "contribute",
+   "statement": "CI step \"Create pull request\" in job bump-pre-commit-hooks of .github/workflows/bump-pre-commit-hooks.yml runs: else",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/bump-pre-commit-hooks.yml",
+     "start_line": 69,
+     "end_line": 69
+    }
+   ]
+  },
+  {
+   "id": "f121",
+   "topic": "contribute",
+   "statement": "CI step \"Extract release details\" in job create-draft-release of .github/workflows/create-draft-release.yml runs: version=\"$(uv run python scripts/prepare_release.py current-version)\"",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/create-draft-release.yml",
+     "start_line": 39,
+     "end_line": 39
+    }
+   ]
+  },
+  {
+   "id": "f122",
+   "topic": "contribute",
+   "statement": "CI step \"Extract release details\" in job create-draft-release of .github/workflows/create-draft-release.yml runs: uv run python scripts/prepare_release.py release-notes > draft-release-notes.md",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/create-draft-release.yml",
+     "start_line": 40,
+     "end_line": 40
+    }
+   ]
+  },
+  {
+   "id": "f123",
+   "topic": "contribute",
+   "statement": "CI step \"Create draft release\" in job create-draft-release of .github/workflows/create-draft-release.yml runs: gh release create \"$VERSION\" \\",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/create-draft-release.yml",
+     "start_line": 48,
+     "end_line": 48
+    }
+   ]
+  },
+  {
+   "id": "f124",
+   "topic": "contribute",
+   "statement": "CI step \"Create draft release\" in job create-draft-release of .github/workflows/create-draft-release.yml runs: --draft \\",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/create-draft-release.yml",
+     "start_line": 49,
+     "end_line": 49
+    }
+   ]
+  },
+  {
+   "id": "f125",
+   "topic": "contribute",
+   "statement": "CI step \"Create draft release\" in job create-draft-release of .github/workflows/create-draft-release.yml runs: --title \"$VERSION\" \\",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/create-draft-release.yml",
+     "start_line": 50,
+     "end_line": 50
+    }
+   ]
+  },
+  {
+   "id": "f126",
    "topic": "structure",
    "statement": "Code in frontend/src/components/ui uses code in frontend/src/lib (23 references)",
    "evidence": [
@@ -1557,7 +2253,7 @@
    ]
   },
   {
-   "id": "f128",
+   "id": "f127",
    "topic": "structure",
    "statement": "Code in frontend/src/components/Admin uses code in frontend/src/components/ui (20 references)",
    "evidence": [
@@ -1582,7 +2278,7 @@
    ]
   },
   {
-   "id": "f129",
+   "id": "f128",
    "topic": "structure",
    "statement": "Code in frontend/src/components/Items uses code in frontend/src/components/ui (18 references)",
    "evidence": [
@@ -1607,7 +2303,7 @@
    ]
   },
   {
-   "id": "f130",
+   "id": "f129",
    "topic": "structure",
    "statement": "Code in frontend/src/routes uses code in frontend/src/components/ui (15 references)",
    "evidence": [
@@ -1632,7 +2328,57 @@
    ]
   },
   {
-   "id": "f133",
+   "id": "f130",
+   "topic": "structure",
+   "statement": "Code in frontend/src/client/client uses code in frontend/src/client/core (14 references)",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "frontend/src/client/client/client.gen.ts",
+     "start_line": 6,
+     "end_line": 6
+    },
+    {
+     "kind": "file",
+     "path": "frontend/src/client/client/client.gen.ts",
+     "start_line": 7,
+     "end_line": 7
+    },
+    {
+     "kind": "file",
+     "path": "frontend/src/client/client/client.gen.ts",
+     "start_line": 8,
+     "end_line": 8
+    }
+   ]
+  },
+  {
+   "id": "f131",
+   "topic": "structure",
+   "statement": "Code in packages/react-email/emails uses code in packages/react-email/ui (12 references)",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "packages/react-email/emails/new_account.tsx",
+     "start_line": 2,
+     "end_line": 2
+    },
+    {
+     "kind": "file",
+     "path": "packages/react-email/emails/new_account.tsx",
+     "start_line": 3,
+     "end_line": 3
+    },
+    {
+     "kind": "file",
+     "path": "packages/react-email/emails/new_account.tsx",
+     "start_line": 4,
+     "end_line": 4
+    }
+   ]
+  },
+  {
+   "id": "f132",
    "topic": "structure",
    "statement": "Code in backend/app/api/routes uses code in backend/app (10 references)",
    "evidence": [
@@ -1657,7 +2403,7 @@
    ]
   },
   {
-   "id": "f134",
+   "id": "f133",
    "topic": "structure",
    "statement": "Code in frontend/src/components/UserSettings uses code in frontend/src/components/ui (10 references)",
    "evidence": [
@@ -1682,7 +2428,7 @@
    ]
   },
   {
-   "id": "f135",
+   "id": "f134",
    "topic": "structure",
    "statement": "Code in frontend/src/components/Common uses code in frontend/src/components/ui (8 references)",
    "evidence": [
@@ -1707,7 +2453,7 @@
    ]
   },
   {
-   "id": "f136",
+   "id": "f135",
    "topic": "structure",
    "statement": "Code in frontend/src/routes uses code in frontend/src/components/Common (7 references)",
    "evidence": [
@@ -1732,7 +2478,7 @@
    ]
   },
   {
-   "id": "f137",
+   "id": "f136",
    "topic": "structure",
    "statement": "Code in frontend/src/routes uses code in frontend/src/hooks (7 references)",
    "evidence": [
@@ -1757,7 +2503,7 @@
    ]
   },
   {
-   "id": "f138",
+   "id": "f137",
    "topic": "structure",
    "statement": "Code in frontend/src uses code in frontend/src/routes (6 references)",
    "evidence": [
@@ -1782,7 +2528,7 @@
    ]
   },
   {
-   "id": "f139",
+   "id": "f138",
    "topic": "structure",
    "statement": "Code in backend/app uses code in backend/app/core (5 references)",
    "evidence": [
@@ -1807,7 +2553,7 @@
    ]
   },
   {
-   "id": "f140",
+   "id": "f139",
    "topic": "structure",
    "statement": "Code in backend/app/api uses code in backend/app/api/routes (5 references)",
    "evidence": [
@@ -1832,7 +2578,7 @@
    ]
   },
   {
-   "id": "f141",
+   "id": "f140",
    "topic": "structure",
    "statement": "Code in backend/app/api/routes uses code in backend/app/api (5 references)",
    "evidence": [
@@ -1857,7 +2603,7 @@
    ]
   },
   {
-   "id": "f142",
+   "id": "f141",
    "topic": "structure",
    "statement": "backend/app and backend/app/api each use the other",
    "evidence": [
@@ -1876,7 +2622,7 @@
    ]
   },
   {
-   "id": "f143",
+   "id": "f142",
    "topic": "structure",
    "statement": "backend/app and backend/app/core each use the other",
    "evidence": [
@@ -1895,7 +2641,7 @@
    ]
   },
   {
-   "id": "f144",
+   "id": "f143",
    "topic": "structure",
    "statement": "backend/app/api and backend/app/api/routes each use the other",
    "evidence": [
@@ -1914,7 +2660,7 @@
    ]
   },
   {
-   "id": "f145",
+   "id": "f144",
    "topic": "structure",
    "statement": "frontend/src and frontend/src/routes each use the other",
    "evidence": [
@@ -1933,7 +2679,7 @@
    ]
   },
   {
-   "id": "f146",
+   "id": "f145",
    "topic": "structure",
    "statement": "frontend/src/lib/utils.ts is used by 27 other files",
    "evidence": [
@@ -1958,7 +2704,7 @@
    ]
   },
   {
-   "id": "f147",
+   "id": "f146",
    "topic": "structure",
    "statement": "frontend/src/client/index.ts is used by 20 other files",
    "evidence": [
@@ -1983,7 +2729,7 @@
    ]
   },
   {
-   "id": "f148",
+   "id": "f147",
    "topic": "structure",
    "statement": "frontend/src/components/ui/button.tsx is used by 18 other files",
    "evidence": [
@@ -2008,7 +2754,7 @@
    ]
   },
   {
-   "id": "f149",
+   "id": "f148",
    "topic": "structure",
    "statement": "backend/app/core/config.py is used by 16 other files",
    "evidence": [
@@ -2033,7 +2779,7 @@
    ]
   },
   {
-   "id": "f150",
+   "id": "f149",
    "topic": "structure",
    "statement": "backend/app/models.py is used by 16 other files",
    "evidence": [
@@ -2056,9 +2802,1929 @@
      "end_line": 14
     }
    ]
+  },
+  {
+   "id": "f150",
+   "topic": "history",
+   "statement": "68 commits between 18 Aug 2026 and 16 Nov 2026",
+   "evidence": [
+    {
+     "kind": "commit",
+     "sha": "77e550a73bb49dd2967622c5ed11bf7a49603c93"
+    },
+    {
+     "kind": "commit",
+     "sha": "2e01f9ca941daba3f831a497485be0597f9afd18"
+    },
+    {
+     "kind": "commit",
+     "sha": "aabb90126964a164e02aff39e7c385bb0598236d"
+    }
+   ]
   }
  ],
  "views": {
+  "imports": [
+   {
+    "source": "backend/app/alembic/env.py",
+    "target": "backend/app/models.py",
+    "line": 22
+   },
+   {
+    "source": "backend/app/alembic/env.py",
+    "target": "backend/app/core/config.py",
+    "line": 23
+   },
+   {
+    "source": "backend/app/api/deps.py",
+    "target": "backend/app/core/security.py",
+    "line": 11
+   },
+   {
+    "source": "backend/app/api/deps.py",
+    "target": "backend/app/core/config.py",
+    "line": 12
+   },
+   {
+    "source": "backend/app/api/deps.py",
+    "target": "backend/app/core/db.py",
+    "line": 13
+   },
+   {
+    "source": "backend/app/api/deps.py",
+    "target": "backend/app/models.py",
+    "line": 14
+   },
+   {
+    "source": "backend/app/api/main.py",
+    "target": "backend/app/api/routes/items.py",
+    "line": 3
+   },
+   {
+    "source": "backend/app/api/main.py",
+    "target": "backend/app/api/routes/login.py",
+    "line": 3
+   },
+   {
+    "source": "backend/app/api/main.py",
+    "target": "backend/app/api/routes/private.py",
+    "line": 3
+   },
+   {
+    "source": "backend/app/api/main.py",
+    "target": "backend/app/api/routes/users.py",
+    "line": 3
+   },
+   {
+    "source": "backend/app/api/main.py",
+    "target": "backend/app/api/routes/utils.py",
+    "line": 3
+   },
+   {
+    "source": "backend/app/api/main.py",
+    "target": "backend/app/core/config.py",
+    "line": 4
+   },
+   {
+    "source": "backend/app/api/routes/items.py",
+    "target": "backend/app/api/deps.py",
+    "line": 7
+   },
+   {
+    "source": "backend/app/api/routes/items.py",
+    "target": "backend/app/models.py",
+    "line": 8
+   },
+   {
+    "source": "backend/app/api/routes/login.py",
+    "target": "backend/app/crud.py",
+    "line": 8
+   },
+   {
+    "source": "backend/app/api/routes/login.py",
+    "target": "backend/app/api/deps.py",
+    "line": 9
+   },
+   {
+    "source": "backend/app/api/routes/login.py",
+    "target": "backend/app/core/security.py",
+    "line": 10
+   },
+   {
+    "source": "backend/app/api/routes/login.py",
+    "target": "backend/app/core/config.py",
+    "line": 11
+   },
+   {
+    "source": "backend/app/api/routes/login.py",
+    "target": "backend/app/models.py",
+    "line": 12
+   },
+   {
+    "source": "backend/app/api/routes/login.py",
+    "target": "backend/app/utils.py",
+    "line": 13
+   },
+   {
+    "source": "backend/app/api/routes/private.py",
+    "target": "backend/app/api/deps.py",
+    "line": 6
+   },
+   {
+    "source": "backend/app/api/routes/private.py",
+    "target": "backend/app/core/security.py",
+    "line": 7
+   },
+   {
+    "source": "backend/app/api/routes/private.py",
+    "target": "backend/app/models.py",
+    "line": 8
+   },
+   {
+    "source": "backend/app/api/routes/users.py",
+    "target": "backend/app/crud.py",
+    "line": 7
+   },
+   {
+    "source": "backend/app/api/routes/users.py",
+    "target": "backend/app/api/deps.py",
+    "line": 8
+   },
+   {
+    "source": "backend/app/api/routes/users.py",
+    "target": "backend/app/core/config.py",
+    "line": 13
+   },
+   {
+    "source": "backend/app/api/routes/users.py",
+    "target": "backend/app/core/security.py",
+    "line": 14
+   },
+   {
+    "source": "backend/app/api/routes/users.py",
+    "target": "backend/app/models.py",
+    "line": 15
+   },
+   {
+    "source": "backend/app/api/routes/users.py",
+    "target": "backend/app/utils.py",
+    "line": 27
+   },
+   {
+    "source": "backend/app/api/routes/utils.py",
+    "target": "backend/app/api/deps.py",
+    "line": 4
+   },
+   {
+    "source": "backend/app/api/routes/utils.py",
+    "target": "backend/app/models.py",
+    "line": 5
+   },
+   {
+    "source": "backend/app/api/routes/utils.py",
+    "target": "backend/app/utils.py",
+    "line": 6
+   },
+   {
+    "source": "backend/app/core/db.py",
+    "target": "backend/app/crud.py",
+    "line": 3
+   },
+   {
+    "source": "backend/app/core/db.py",
+    "target": "backend/app/core/config.py",
+    "line": 4
+   },
+   {
+    "source": "backend/app/core/db.py",
+    "target": "backend/app/models.py",
+    "line": 5
+   },
+   {
+    "source": "backend/app/core/security.py",
+    "target": "backend/app/core/config.py",
+    "line": 9
+   },
+   {
+    "source": "backend/app/crud.py",
+    "target": "backend/app/core/security.py",
+    "line": 6
+   },
+   {
+    "source": "backend/app/crud.py",
+    "target": "backend/app/models.py",
+    "line": 7
+   },
+   {
+    "source": "backend/app/initial_data.py",
+    "target": "backend/app/core/db.py",
+    "line": 5
+   },
+   {
+    "source": "backend/app/main.py",
+    "target": "backend/app/api/main.py",
+    "line": 8
+   },
+   {
+    "source": "backend/app/main.py",
+    "target": "backend/app/core/config.py",
+    "line": 9
+   },
+   {
+    "source": "backend/app/utils.py",
+    "target": "backend/app/core/security.py",
+    "line": 12
+   },
+   {
+    "source": "backend/app/utils.py",
+    "target": "backend/app/core/config.py",
+    "line": 13
+   },
+   {
+    "source": "backend/tests/api/routes/test_items.py",
+    "target": "backend/app/core/config.py",
+    "line": 6
+   },
+   {
+    "source": "backend/tests/api/routes/test_items.py",
+    "target": "backend/tests/utils/item.py",
+    "line": 7
+   },
+   {
+    "source": "backend/tests/api/routes/test_login.py",
+    "target": "backend/app/core/config.py",
+    "line": 7
+   },
+   {
+    "source": "backend/tests/api/routes/test_login.py",
+    "target": "backend/app/core/security.py",
+    "line": 8
+   },
+   {
+    "source": "backend/tests/api/routes/test_login.py",
+    "target": "backend/app/crud.py",
+    "line": 9
+   },
+   {
+    "source": "backend/tests/api/routes/test_login.py",
+    "target": "backend/app/models.py",
+    "line": 10
+   },
+   {
+    "source": "backend/tests/api/routes/test_login.py",
+    "target": "backend/app/utils.py",
+    "line": 11
+   },
+   {
+    "source": "backend/tests/api/routes/test_login.py",
+    "target": "backend/tests/utils/user.py",
+    "line": 12
+   },
+   {
+    "source": "backend/tests/api/routes/test_login.py",
+    "target": "backend/tests/utils/utils.py",
+    "line": 13
+   },
+   {
+    "source": "backend/tests/api/routes/test_private.py",
+    "target": "backend/app/core/config.py",
+    "line": 4
+   },
+   {
+    "source": "backend/tests/api/routes/test_private.py",
+    "target": "backend/app/models.py",
+    "line": 5
+   },
+   {
+    "source": "backend/tests/api/routes/test_users.py",
+    "target": "backend/app/crud.py",
+    "line": 7
+   },
+   {
+    "source": "backend/tests/api/routes/test_users.py",
+    "target": "backend/app/core/config.py",
+    "line": 8
+   },
+   {
+    "source": "backend/tests/api/routes/test_users.py",
+    "target": "backend/app/core/security.py",
+    "line": 9
+   },
+   {
+    "source": "backend/tests/api/routes/test_users.py",
+    "target": "backend/app/models.py",
+    "line": 10
+   },
+   {
+    "source": "backend/tests/api/routes/test_users.py",
+    "target": "backend/tests/utils/user.py",
+    "line": 11
+   },
+   {
+    "source": "backend/tests/api/routes/test_users.py",
+    "target": "backend/tests/utils/utils.py",
+    "line": 12
+   },
+   {
+    "source": "backend/tests/conftest.py",
+    "target": "backend/app/core/config.py",
+    "line": 7
+   },
+   {
+    "source": "backend/tests/conftest.py",
+    "target": "backend/app/core/db.py",
+    "line": 8
+   },
+   {
+    "source": "backend/tests/conftest.py",
+    "target": "backend/app/main.py",
+    "line": 9
+   },
+   {
+    "source": "backend/tests/conftest.py",
+    "target": "backend/app/models.py",
+    "line": 10
+   },
+   {
+    "source": "backend/tests/conftest.py",
+    "target": "backend/tests/utils/user.py",
+    "line": 11
+   },
+   {
+    "source": "backend/tests/conftest.py",
+    "target": "backend/tests/utils/utils.py",
+    "line": 12
+   },
+   {
+    "source": "backend/tests/crud/test_user.py",
+    "target": "backend/app/crud.py",
+    "line": 5
+   },
+   {
+    "source": "backend/tests/crud/test_user.py",
+    "target": "backend/app/core/security.py",
+    "line": 6
+   },
+   {
+    "source": "backend/tests/crud/test_user.py",
+    "target": "backend/app/models.py",
+    "line": 7
+   },
+   {
+    "source": "backend/tests/crud/test_user.py",
+    "target": "backend/tests/utils/utils.py",
+    "line": 8
+   },
+   {
+    "source": "backend/tests/utils/item.py",
+    "target": "backend/app/crud.py",
+    "line": 3
+   },
+   {
+    "source": "backend/tests/utils/item.py",
+    "target": "backend/app/models.py",
+    "line": 4
+   },
+   {
+    "source": "backend/tests/utils/item.py",
+    "target": "backend/tests/utils/user.py",
+    "line": 5
+   },
+   {
+    "source": "backend/tests/utils/item.py",
+    "target": "backend/tests/utils/utils.py",
+    "line": 6
+   },
+   {
+    "source": "backend/tests/utils/user.py",
+    "target": "backend/app/crud.py",
+    "line": 4
+   },
+   {
+    "source": "backend/tests/utils/user.py",
+    "target": "backend/app/core/config.py",
+    "line": 5
+   },
+   {
+    "source": "backend/tests/utils/user.py",
+    "target": "backend/app/models.py",
+    "line": 6
+   },
+   {
+    "source": "backend/tests/utils/user.py",
+    "target": "backend/tests/utils/utils.py",
+    "line": 7
+   },
+   {
+    "source": "backend/tests/utils/utils.py",
+    "target": "backend/app/core/config.py",
+    "line": 6
+   },
+   {
+    "source": "frontend/src/client/client.gen.ts",
+    "target": "frontend/src/client/client/index.ts",
+    "line": 3
+   },
+   {
+    "source": "frontend/src/client/client.gen.ts",
+    "target": "frontend/src/client/types.gen.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/client/client/client.gen.ts",
+    "target": "frontend/src/client/core/serverSentEvents.gen.ts",
+    "line": 6
+   },
+   {
+    "source": "frontend/src/client/client/client.gen.ts",
+    "target": "frontend/src/client/core/types.gen.ts",
+    "line": 7
+   },
+   {
+    "source": "frontend/src/client/client/client.gen.ts",
+    "target": "frontend/src/client/core/utils.gen.ts",
+    "line": 8
+   },
+   {
+    "source": "frontend/src/client/client/client.gen.ts",
+    "target": "frontend/src/client/client/types.gen.ts",
+    "line": 9
+   },
+   {
+    "source": "frontend/src/client/client/client.gen.ts",
+    "target": "frontend/src/client/client/utils.gen.ts",
+    "line": 10
+   },
+   {
+    "source": "frontend/src/client/client/index.ts",
+    "target": "frontend/src/client/core/auth.gen.ts",
+    "line": 3
+   },
+   {
+    "source": "frontend/src/client/client/index.ts",
+    "target": "frontend/src/client/core/bodySerializer.gen.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/client/client/index.ts",
+    "target": "frontend/src/client/core/params.gen.ts",
+    "line": 10
+   },
+   {
+    "source": "frontend/src/client/client/index.ts",
+    "target": "frontend/src/client/core/queryKeySerializer.gen.ts",
+    "line": 11
+   },
+   {
+    "source": "frontend/src/client/client/index.ts",
+    "target": "frontend/src/client/client/client.gen.ts",
+    "line": 12
+   },
+   {
+    "source": "frontend/src/client/client/index.ts",
+    "target": "frontend/src/client/client/types.gen.ts",
+    "line": 13
+   },
+   {
+    "source": "frontend/src/client/client/index.ts",
+    "target": "frontend/src/client/client/utils.gen.ts",
+    "line": 23
+   },
+   {
+    "source": "frontend/src/client/client/types.gen.ts",
+    "target": "frontend/src/client/core/auth.gen.ts",
+    "line": 12
+   },
+   {
+    "source": "frontend/src/client/client/types.gen.ts",
+    "target": "frontend/src/client/core/serverSentEvents.gen.ts",
+    "line": 13
+   },
+   {
+    "source": "frontend/src/client/client/types.gen.ts",
+    "target": "frontend/src/client/core/types.gen.ts",
+    "line": 17
+   },
+   {
+    "source": "frontend/src/client/client/utils.gen.ts",
+    "target": "frontend/src/client/core/auth.gen.ts",
+    "line": 3
+   },
+   {
+    "source": "frontend/src/client/client/utils.gen.ts",
+    "target": "frontend/src/client/core/bodySerializer.gen.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/client/client/utils.gen.ts",
+    "target": "frontend/src/client/core/pathSerializer.gen.ts",
+    "line": 5
+   },
+   {
+    "source": "frontend/src/client/client/utils.gen.ts",
+    "target": "frontend/src/client/core/utils.gen.ts",
+    "line": 10
+   },
+   {
+    "source": "frontend/src/client/client/utils.gen.ts",
+    "target": "frontend/src/client/client/types.gen.ts",
+    "line": 11
+   },
+   {
+    "source": "frontend/src/client/core/bodySerializer.gen.ts",
+    "target": "frontend/src/client/core/pathSerializer.gen.ts",
+    "line": 3
+   },
+   {
+    "source": "frontend/src/client/core/serverSentEvents.gen.ts",
+    "target": "frontend/src/client/core/types.gen.ts",
+    "line": 3
+   },
+   {
+    "source": "frontend/src/client/core/types.gen.ts",
+    "target": "frontend/src/client/core/auth.gen.ts",
+    "line": 3
+   },
+   {
+    "source": "frontend/src/client/core/types.gen.ts",
+    "target": "frontend/src/client/core/bodySerializer.gen.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/client/core/utils.gen.ts",
+    "target": "frontend/src/client/core/bodySerializer.gen.ts",
+    "line": 3
+   },
+   {
+    "source": "frontend/src/client/core/utils.gen.ts",
+    "target": "frontend/src/client/core/pathSerializer.gen.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/client/index.ts",
+    "target": "frontend/src/client/sdk.gen.ts",
+    "line": 3
+   },
+   {
+    "source": "frontend/src/client/index.ts",
+    "target": "frontend/src/client/types.gen.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/client/sdk.gen.ts",
+    "target": "frontend/src/client/client/index.ts",
+    "line": 3
+   },
+   {
+    "source": "frontend/src/client/sdk.gen.ts",
+    "target": "frontend/src/client/client.gen.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/client/sdk.gen.ts",
+    "target": "frontend/src/client/types.gen.ts",
+    "line": 5
+   },
+   {
+    "source": "frontend/src/components/Admin/AddUser.tsx",
+    "target": "frontend/src/client/index.ts",
+    "line": 8
+   },
+   {
+    "source": "frontend/src/components/Admin/AddUser.tsx",
+    "target": "frontend/src/components/ui/button.tsx",
+    "line": 9
+   },
+   {
+    "source": "frontend/src/components/Admin/AddUser.tsx",
+    "target": "frontend/src/components/ui/checkbox.tsx",
+    "line": 10
+   },
+   {
+    "source": "frontend/src/components/Admin/AddUser.tsx",
+    "target": "frontend/src/components/ui/dialog.tsx",
+    "line": 11
+   },
+   {
+    "source": "frontend/src/components/Admin/AddUser.tsx",
+    "target": "frontend/src/components/ui/form.tsx",
+    "line": 21
+   },
+   {
+    "source": "frontend/src/components/Admin/AddUser.tsx",
+    "target": "frontend/src/components/ui/input.tsx",
+    "line": 29
+   },
+   {
+    "source": "frontend/src/components/Admin/AddUser.tsx",
+    "target": "frontend/src/components/ui/loading-button.tsx",
+    "line": 30
+   },
+   {
+    "source": "frontend/src/components/Admin/AddUser.tsx",
+    "target": "frontend/src/hooks/useCustomToast.ts",
+    "line": 31
+   },
+   {
+    "source": "frontend/src/components/Admin/AddUser.tsx",
+    "target": "frontend/src/utils.ts",
+    "line": 32
+   },
+   {
+    "source": "frontend/src/components/Admin/DeleteUser.tsx",
+    "target": "frontend/src/client/index.ts",
+    "line": 6
+   },
+   {
+    "source": "frontend/src/components/Admin/DeleteUser.tsx",
+    "target": "frontend/src/components/ui/button.tsx",
+    "line": 7
+   },
+   {
+    "source": "frontend/src/components/Admin/DeleteUser.tsx",
+    "target": "frontend/src/components/ui/dialog.tsx",
+    "line": 8
+   },
+   {
+    "source": "frontend/src/components/Admin/DeleteUser.tsx",
+    "target": "frontend/src/components/ui/dropdown-menu.tsx",
+    "line": 17
+   },
+   {
+    "source": "frontend/src/components/Admin/DeleteUser.tsx",
+    "target": "frontend/src/components/ui/loading-button.tsx",
+    "line": 18
+   },
+   {
+    "source": "frontend/src/components/Admin/DeleteUser.tsx",
+    "target": "frontend/src/hooks/useCustomToast.ts",
+    "line": 19
+   },
+   {
+    "source": "frontend/src/components/Admin/DeleteUser.tsx",
+    "target": "frontend/src/utils.ts",
+    "line": 20
+   },
+   {
+    "source": "frontend/src/components/Admin/EditUser.tsx",
+    "target": "frontend/src/client/index.ts",
+    "line": 8
+   },
+   {
+    "source": "frontend/src/components/Admin/EditUser.tsx",
+    "target": "frontend/src/components/ui/button.tsx",
+    "line": 9
+   },
+   {
+    "source": "frontend/src/components/Admin/EditUser.tsx",
+    "target": "frontend/src/components/ui/checkbox.tsx",
+    "line": 10
+   },
+   {
+    "source": "frontend/src/components/Admin/EditUser.tsx",
+    "target": "frontend/src/components/ui/dialog.tsx",
+    "line": 11
+   },
+   {
+    "source": "frontend/src/components/Admin/EditUser.tsx",
+    "target": "frontend/src/components/ui/dropdown-menu.tsx",
+    "line": 20
+   },
+   {
+    "source": "frontend/src/components/Admin/EditUser.tsx",
+    "target": "frontend/src/components/ui/form.tsx",
+    "line": 21
+   },
+   {
+    "source": "frontend/src/components/Admin/EditUser.tsx",
+    "target": "frontend/src/components/ui/input.tsx",
+    "line": 29
+   },
+   {
+    "source": "frontend/src/components/Admin/EditUser.tsx",
+    "target": "frontend/src/components/ui/loading-button.tsx",
+    "line": 30
+   },
+   {
+    "source": "frontend/src/components/Admin/EditUser.tsx",
+    "target": "frontend/src/hooks/useCustomToast.ts",
+    "line": 31
+   },
+   {
+    "source": "frontend/src/components/Admin/EditUser.tsx",
+    "target": "frontend/src/utils.ts",
+    "line": 32
+   },
+   {
+    "source": "frontend/src/components/Admin/UserActionsMenu.tsx",
+    "target": "frontend/src/client/index.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/components/Admin/UserActionsMenu.tsx",
+    "target": "frontend/src/components/ui/button.tsx",
+    "line": 5
+   },
+   {
+    "source": "frontend/src/components/Admin/UserActionsMenu.tsx",
+    "target": "frontend/src/components/ui/dropdown-menu.tsx",
+    "line": 6
+   },
+   {
+    "source": "frontend/src/components/Admin/UserActionsMenu.tsx",
+    "target": "frontend/src/hooks/useAuth.ts",
+    "line": 11
+   },
+   {
+    "source": "frontend/src/components/Admin/UserActionsMenu.tsx",
+    "target": "frontend/src/components/Admin/DeleteUser.tsx",
+    "line": 12
+   },
+   {
+    "source": "frontend/src/components/Admin/UserActionsMenu.tsx",
+    "target": "frontend/src/components/Admin/EditUser.tsx",
+    "line": 13
+   },
+   {
+    "source": "frontend/src/components/Admin/columns.tsx",
+    "target": "frontend/src/client/index.ts",
+    "line": 3
+   },
+   {
+    "source": "frontend/src/components/Admin/columns.tsx",
+    "target": "frontend/src/components/Common/DataTable.tsx",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/components/Admin/columns.tsx",
+    "target": "frontend/src/components/ui/badge.tsx",
+    "line": 5
+   },
+   {
+    "source": "frontend/src/components/Admin/columns.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 6
+   },
+   {
+    "source": "frontend/src/components/Admin/columns.tsx",
+    "target": "frontend/src/components/Admin/UserActionsMenu.tsx",
+    "line": 7
+   },
+   {
+    "source": "frontend/src/components/Common/Appearance.tsx",
+    "target": "frontend/src/components/theme-provider.tsx",
+    "line": 3
+   },
+   {
+    "source": "frontend/src/components/Common/Appearance.tsx",
+    "target": "frontend/src/components/ui/button.tsx",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/components/Common/Appearance.tsx",
+    "target": "frontend/src/components/ui/dropdown-menu.tsx",
+    "line": 5
+   },
+   {
+    "source": "frontend/src/components/Common/Appearance.tsx",
+    "target": "frontend/src/components/ui/sidebar.tsx",
+    "line": 11
+   },
+   {
+    "source": "frontend/src/components/Common/AuthLayout.tsx",
+    "target": "frontend/src/components/Common/Appearance.tsx",
+    "line": 1
+   },
+   {
+    "source": "frontend/src/components/Common/AuthLayout.tsx",
+    "target": "frontend/src/components/Common/Logo.tsx",
+    "line": 2
+   },
+   {
+    "source": "frontend/src/components/Common/AuthLayout.tsx",
+    "target": "frontend/src/components/Common/Footer.tsx",
+    "line": 3
+   },
+   {
+    "source": "frontend/src/components/Common/DataTable.tsx",
+    "target": "frontend/src/components/ui/button.tsx",
+    "line": 17
+   },
+   {
+    "source": "frontend/src/components/Common/DataTable.tsx",
+    "target": "frontend/src/components/ui/select.tsx",
+    "line": 18
+   },
+   {
+    "source": "frontend/src/components/Common/DataTable.tsx",
+    "target": "frontend/src/components/ui/table.tsx",
+    "line": 25
+   },
+   {
+    "source": "frontend/src/components/Common/ErrorComponent.tsx",
+    "target": "frontend/src/components/ui/button.tsx",
+    "line": 2
+   },
+   {
+    "source": "frontend/src/components/Common/Logo.tsx",
+    "target": "frontend/src/components/theme-provider.tsx",
+    "line": 3
+   },
+   {
+    "source": "frontend/src/components/Common/Logo.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/components/Common/NotFound.tsx",
+    "target": "frontend/src/components/ui/button.tsx",
+    "line": 2
+   },
+   {
+    "source": "frontend/src/components/Items/AddItem.tsx",
+    "target": "frontend/src/client/index.ts",
+    "line": 8
+   },
+   {
+    "source": "frontend/src/components/Items/AddItem.tsx",
+    "target": "frontend/src/components/ui/button.tsx",
+    "line": 9
+   },
+   {
+    "source": "frontend/src/components/Items/AddItem.tsx",
+    "target": "frontend/src/components/ui/dialog.tsx",
+    "line": 10
+   },
+   {
+    "source": "frontend/src/components/Items/AddItem.tsx",
+    "target": "frontend/src/components/ui/form.tsx",
+    "line": 20
+   },
+   {
+    "source": "frontend/src/components/Items/AddItem.tsx",
+    "target": "frontend/src/components/ui/input.tsx",
+    "line": 28
+   },
+   {
+    "source": "frontend/src/components/Items/AddItem.tsx",
+    "target": "frontend/src/components/ui/loading-button.tsx",
+    "line": 29
+   },
+   {
+    "source": "frontend/src/components/Items/AddItem.tsx",
+    "target": "frontend/src/hooks/useCustomToast.ts",
+    "line": 30
+   },
+   {
+    "source": "frontend/src/components/Items/AddItem.tsx",
+    "target": "frontend/src/utils.ts",
+    "line": 31
+   },
+   {
+    "source": "frontend/src/components/Items/DeleteItem.tsx",
+    "target": "frontend/src/client/index.ts",
+    "line": 6
+   },
+   {
+    "source": "frontend/src/components/Items/DeleteItem.tsx",
+    "target": "frontend/src/components/ui/button.tsx",
+    "line": 7
+   },
+   {
+    "source": "frontend/src/components/Items/DeleteItem.tsx",
+    "target": "frontend/src/components/ui/dialog.tsx",
+    "line": 8
+   },
+   {
+    "source": "frontend/src/components/Items/DeleteItem.tsx",
+    "target": "frontend/src/components/ui/dropdown-menu.tsx",
+    "line": 17
+   },
+   {
+    "source": "frontend/src/components/Items/DeleteItem.tsx",
+    "target": "frontend/src/components/ui/loading-button.tsx",
+    "line": 18
+   },
+   {
+    "source": "frontend/src/components/Items/DeleteItem.tsx",
+    "target": "frontend/src/hooks/useCustomToast.ts",
+    "line": 19
+   },
+   {
+    "source": "frontend/src/components/Items/DeleteItem.tsx",
+    "target": "frontend/src/utils.ts",
+    "line": 20
+   },
+   {
+    "source": "frontend/src/components/Items/EditItem.tsx",
+    "target": "frontend/src/client/index.ts",
+    "line": 8
+   },
+   {
+    "source": "frontend/src/components/Items/EditItem.tsx",
+    "target": "frontend/src/components/ui/button.tsx",
+    "line": 9
+   },
+   {
+    "source": "frontend/src/components/Items/EditItem.tsx",
+    "target": "frontend/src/components/ui/dialog.tsx",
+    "line": 10
+   },
+   {
+    "source": "frontend/src/components/Items/EditItem.tsx",
+    "target": "frontend/src/components/ui/dropdown-menu.tsx",
+    "line": 19
+   },
+   {
+    "source": "frontend/src/components/Items/EditItem.tsx",
+    "target": "frontend/src/components/ui/form.tsx",
+    "line": 20
+   },
+   {
+    "source": "frontend/src/components/Items/EditItem.tsx",
+    "target": "frontend/src/components/ui/input.tsx",
+    "line": 28
+   },
+   {
+    "source": "frontend/src/components/Items/EditItem.tsx",
+    "target": "frontend/src/components/ui/loading-button.tsx",
+    "line": 29
+   },
+   {
+    "source": "frontend/src/components/Items/EditItem.tsx",
+    "target": "frontend/src/hooks/useCustomToast.ts",
+    "line": 30
+   },
+   {
+    "source": "frontend/src/components/Items/EditItem.tsx",
+    "target": "frontend/src/utils.ts",
+    "line": 31
+   },
+   {
+    "source": "frontend/src/components/Items/ItemActionsMenu.tsx",
+    "target": "frontend/src/client/index.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/components/Items/ItemActionsMenu.tsx",
+    "target": "frontend/src/components/ui/button.tsx",
+    "line": 5
+   },
+   {
+    "source": "frontend/src/components/Items/ItemActionsMenu.tsx",
+    "target": "frontend/src/components/ui/dropdown-menu.tsx",
+    "line": 6
+   },
+   {
+    "source": "frontend/src/components/Items/ItemActionsMenu.tsx",
+    "target": "frontend/src/components/Items/DeleteItem.tsx",
+    "line": 11
+   },
+   {
+    "source": "frontend/src/components/Items/ItemActionsMenu.tsx",
+    "target": "frontend/src/components/Items/EditItem.tsx",
+    "line": 12
+   },
+   {
+    "source": "frontend/src/components/Items/columns.tsx",
+    "target": "frontend/src/client/index.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/components/Items/columns.tsx",
+    "target": "frontend/src/components/Common/DataTable.tsx",
+    "line": 5
+   },
+   {
+    "source": "frontend/src/components/Items/columns.tsx",
+    "target": "frontend/src/components/ui/button.tsx",
+    "line": 6
+   },
+   {
+    "source": "frontend/src/components/Items/columns.tsx",
+    "target": "frontend/src/hooks/useCopyToClipboard.ts",
+    "line": 7
+   },
+   {
+    "source": "frontend/src/components/Items/columns.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 8
+   },
+   {
+    "source": "frontend/src/components/Items/columns.tsx",
+    "target": "frontend/src/components/Items/ItemActionsMenu.tsx",
+    "line": 9
+   },
+   {
+    "source": "frontend/src/components/Pending/PendingItems.tsx",
+    "target": "frontend/src/components/ui/skeleton.tsx",
+    "line": 1
+   },
+   {
+    "source": "frontend/src/components/Pending/PendingItems.tsx",
+    "target": "frontend/src/components/ui/table.tsx",
+    "line": 2
+   },
+   {
+    "source": "frontend/src/components/Pending/PendingUsers.tsx",
+    "target": "frontend/src/components/ui/skeleton.tsx",
+    "line": 1
+   },
+   {
+    "source": "frontend/src/components/Pending/PendingUsers.tsx",
+    "target": "frontend/src/components/ui/table.tsx",
+    "line": 2
+   },
+   {
+    "source": "frontend/src/components/Sidebar/AppSidebar.tsx",
+    "target": "frontend/src/components/Common/Appearance.tsx",
+    "line": 3
+   },
+   {
+    "source": "frontend/src/components/Sidebar/AppSidebar.tsx",
+    "target": "frontend/src/components/Common/Logo.tsx",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/components/Sidebar/AppSidebar.tsx",
+    "target": "frontend/src/components/ui/sidebar.tsx",
+    "line": 5
+   },
+   {
+    "source": "frontend/src/components/Sidebar/AppSidebar.tsx",
+    "target": "frontend/src/hooks/useAuth.ts",
+    "line": 11
+   },
+   {
+    "source": "frontend/src/components/Sidebar/AppSidebar.tsx",
+    "target": "frontend/src/components/Sidebar/Main.tsx",
+    "line": 12
+   },
+   {
+    "source": "frontend/src/components/Sidebar/AppSidebar.tsx",
+    "target": "frontend/src/components/Sidebar/User.tsx",
+    "line": 13
+   },
+   {
+    "source": "frontend/src/components/Sidebar/Main.tsx",
+    "target": "frontend/src/components/ui/sidebar.tsx",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/components/Sidebar/User.tsx",
+    "target": "frontend/src/components/ui/avatar.tsx",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/components/Sidebar/User.tsx",
+    "target": "frontend/src/components/ui/dropdown-menu.tsx",
+    "line": 5
+   },
+   {
+    "source": "frontend/src/components/Sidebar/User.tsx",
+    "target": "frontend/src/components/ui/sidebar.tsx",
+    "line": 13
+   },
+   {
+    "source": "frontend/src/components/Sidebar/User.tsx",
+    "target": "frontend/src/hooks/useAuth.ts",
+    "line": 19
+   },
+   {
+    "source": "frontend/src/components/Sidebar/User.tsx",
+    "target": "frontend/src/utils.ts",
+    "line": 20
+   },
+   {
+    "source": "frontend/src/components/UserSettings/ChangePassword.tsx",
+    "target": "frontend/src/client/index.ts",
+    "line": 6
+   },
+   {
+    "source": "frontend/src/components/UserSettings/ChangePassword.tsx",
+    "target": "frontend/src/components/ui/form.tsx",
+    "line": 7
+   },
+   {
+    "source": "frontend/src/components/UserSettings/ChangePassword.tsx",
+    "target": "frontend/src/components/ui/loading-button.tsx",
+    "line": 15
+   },
+   {
+    "source": "frontend/src/components/UserSettings/ChangePassword.tsx",
+    "target": "frontend/src/components/ui/password-input.tsx",
+    "line": 16
+   },
+   {
+    "source": "frontend/src/components/UserSettings/ChangePassword.tsx",
+    "target": "frontend/src/hooks/useCustomToast.ts",
+    "line": 17
+   },
+   {
+    "source": "frontend/src/components/UserSettings/ChangePassword.tsx",
+    "target": "frontend/src/utils.ts",
+    "line": 18
+   },
+   {
+    "source": "frontend/src/components/UserSettings/DeleteAccount.tsx",
+    "target": "frontend/src/components/UserSettings/DeleteConfirmation.tsx",
+    "line": 1
+   },
+   {
+    "source": "frontend/src/components/UserSettings/DeleteConfirmation.tsx",
+    "target": "frontend/src/client/index.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/components/UserSettings/DeleteConfirmation.tsx",
+    "target": "frontend/src/components/ui/button.tsx",
+    "line": 5
+   },
+   {
+    "source": "frontend/src/components/UserSettings/DeleteConfirmation.tsx",
+    "target": "frontend/src/components/ui/dialog.tsx",
+    "line": 6
+   },
+   {
+    "source": "frontend/src/components/UserSettings/DeleteConfirmation.tsx",
+    "target": "frontend/src/components/ui/loading-button.tsx",
+    "line": 16
+   },
+   {
+    "source": "frontend/src/components/UserSettings/DeleteConfirmation.tsx",
+    "target": "frontend/src/hooks/useAuth.ts",
+    "line": 17
+   },
+   {
+    "source": "frontend/src/components/UserSettings/DeleteConfirmation.tsx",
+    "target": "frontend/src/hooks/useCustomToast.ts",
+    "line": 18
+   },
+   {
+    "source": "frontend/src/components/UserSettings/DeleteConfirmation.tsx",
+    "target": "frontend/src/utils.ts",
+    "line": 19
+   },
+   {
+    "source": "frontend/src/components/UserSettings/UserInformation.tsx",
+    "target": "frontend/src/client/index.ts",
+    "line": 7
+   },
+   {
+    "source": "frontend/src/components/UserSettings/UserInformation.tsx",
+    "target": "frontend/src/components/ui/button.tsx",
+    "line": 8
+   },
+   {
+    "source": "frontend/src/components/UserSettings/UserInformation.tsx",
+    "target": "frontend/src/components/ui/form.tsx",
+    "line": 9
+   },
+   {
+    "source": "frontend/src/components/UserSettings/UserInformation.tsx",
+    "target": "frontend/src/components/ui/input.tsx",
+    "line": 17
+   },
+   {
+    "source": "frontend/src/components/UserSettings/UserInformation.tsx",
+    "target": "frontend/src/components/ui/loading-button.tsx",
+    "line": 18
+   },
+   {
+    "source": "frontend/src/components/UserSettings/UserInformation.tsx",
+    "target": "frontend/src/hooks/useAuth.ts",
+    "line": 19
+   },
+   {
+    "source": "frontend/src/components/UserSettings/UserInformation.tsx",
+    "target": "frontend/src/hooks/useCustomToast.ts",
+    "line": 20
+   },
+   {
+    "source": "frontend/src/components/UserSettings/UserInformation.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 21
+   },
+   {
+    "source": "frontend/src/components/UserSettings/UserInformation.tsx",
+    "target": "frontend/src/utils.ts",
+    "line": 22
+   },
+   {
+    "source": "frontend/src/components/ui/alert.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/components/ui/avatar.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/components/ui/badge.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 5
+   },
+   {
+    "source": "frontend/src/components/ui/button-group.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/components/ui/button-group.tsx",
+    "target": "frontend/src/components/ui/separator.tsx",
+    "line": 5
+   },
+   {
+    "source": "frontend/src/components/ui/button.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 5
+   },
+   {
+    "source": "frontend/src/components/ui/card.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 3
+   },
+   {
+    "source": "frontend/src/components/ui/checkbox.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 5
+   },
+   {
+    "source": "frontend/src/components/ui/dialog.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 5
+   },
+   {
+    "source": "frontend/src/components/ui/dropdown-menu.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 7
+   },
+   {
+    "source": "frontend/src/components/ui/form.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 14
+   },
+   {
+    "source": "frontend/src/components/ui/form.tsx",
+    "target": "frontend/src/components/ui/label.tsx",
+    "line": 15
+   },
+   {
+    "source": "frontend/src/components/ui/input.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 3
+   },
+   {
+    "source": "frontend/src/components/ui/label.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 6
+   },
+   {
+    "source": "frontend/src/components/ui/loading-button.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/components/ui/pagination.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 8
+   },
+   {
+    "source": "frontend/src/components/ui/pagination.tsx",
+    "target": "frontend/src/components/ui/button.tsx",
+    "line": 9
+   },
+   {
+    "source": "frontend/src/components/ui/password-input.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/components/ui/password-input.tsx",
+    "target": "frontend/src/components/ui/button.tsx",
+    "line": 5
+   },
+   {
+    "source": "frontend/src/components/ui/select.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 5
+   },
+   {
+    "source": "frontend/src/components/ui/separator.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/components/ui/sheet.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 7
+   },
+   {
+    "source": "frontend/src/components/ui/sidebar.tsx",
+    "target": "frontend/src/components/ui/button.tsx",
+    "line": 6
+   },
+   {
+    "source": "frontend/src/components/ui/sidebar.tsx",
+    "target": "frontend/src/components/ui/input.tsx",
+    "line": 7
+   },
+   {
+    "source": "frontend/src/components/ui/sidebar.tsx",
+    "target": "frontend/src/components/ui/separator.tsx",
+    "line": 8
+   },
+   {
+    "source": "frontend/src/components/ui/sidebar.tsx",
+    "target": "frontend/src/components/ui/sheet.tsx",
+    "line": 9
+   },
+   {
+    "source": "frontend/src/components/ui/sidebar.tsx",
+    "target": "frontend/src/components/ui/skeleton.tsx",
+    "line": 16
+   },
+   {
+    "source": "frontend/src/components/ui/sidebar.tsx",
+    "target": "frontend/src/components/ui/tooltip.tsx",
+    "line": 17
+   },
+   {
+    "source": "frontend/src/components/ui/sidebar.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 23
+   },
+   {
+    "source": "frontend/src/components/ui/sidebar.tsx",
+    "target": "frontend/src/hooks/useMobile.ts",
+    "line": 24
+   },
+   {
+    "source": "frontend/src/components/ui/skeleton.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 1
+   },
+   {
+    "source": "frontend/src/components/ui/sonner.tsx",
+    "target": "frontend/src/components/theme-provider.tsx",
+    "line": 10
+   },
+   {
+    "source": "frontend/src/components/ui/table.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 3
+   },
+   {
+    "source": "frontend/src/components/ui/tabs.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/components/ui/tooltip.tsx",
+    "target": "frontend/src/lib/utils.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/hooks/useAuth.ts",
+    "target": "frontend/src/client/index.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/hooks/useAuth.ts",
+    "target": "frontend/src/utils.ts",
+    "line": 11
+   },
+   {
+    "source": "frontend/src/hooks/useAuth.ts",
+    "target": "frontend/src/hooks/useCustomToast.ts",
+    "line": 12
+   },
+   {
+    "source": "frontend/src/main.tsx",
+    "target": "frontend/src/client/client.gen.ts",
+    "line": 11
+   },
+   {
+    "source": "frontend/src/main.tsx",
+    "target": "frontend/src/components/theme-provider.tsx",
+    "line": 12
+   },
+   {
+    "source": "frontend/src/main.tsx",
+    "target": "frontend/src/components/ui/sonner.tsx",
+    "line": 13
+   },
+   {
+    "source": "frontend/src/main.tsx",
+    "target": "frontend/src/routeTree.gen.ts",
+    "line": 15
+   },
+   {
+    "source": "frontend/src/routeTree.gen.ts",
+    "target": "frontend/src/routes/__root.tsx",
+    "line": 11
+   },
+   {
+    "source": "frontend/src/routeTree.gen.ts",
+    "target": "frontend/src/routes/_layout.tsx",
+    "line": 12
+   },
+   {
+    "source": "frontend/src/routeTree.gen.ts",
+    "target": "frontend/src/routes/login.tsx",
+    "line": 13
+   },
+   {
+    "source": "frontend/src/routeTree.gen.ts",
+    "target": "frontend/src/routes/recover-password.tsx",
+    "line": 14
+   },
+   {
+    "source": "frontend/src/routeTree.gen.ts",
+    "target": "frontend/src/routes/reset-password.tsx",
+    "line": 15
+   },
+   {
+    "source": "frontend/src/routeTree.gen.ts",
+    "target": "frontend/src/routes/signup.tsx",
+    "line": 16
+   },
+   {
+    "source": "frontend/src/routeTree.gen.ts",
+    "target": "frontend/src/routes/_layout/index.tsx",
+    "line": 17
+   },
+   {
+    "source": "frontend/src/routeTree.gen.ts",
+    "target": "frontend/src/routes/_layout/admin.tsx",
+    "line": 18
+   },
+   {
+    "source": "frontend/src/routeTree.gen.ts",
+    "target": "frontend/src/routes/_layout/items.tsx",
+    "line": 19
+   },
+   {
+    "source": "frontend/src/routeTree.gen.ts",
+    "target": "frontend/src/routes/_layout/settings.tsx",
+    "line": 20
+   },
+   {
+    "source": "frontend/src/routes/__root.tsx",
+    "target": "frontend/src/components/Common/ErrorComponent.tsx",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/routes/__root.tsx",
+    "target": "frontend/src/components/Common/NotFound.tsx",
+    "line": 5
+   },
+   {
+    "source": "frontend/src/routes/_layout.tsx",
+    "target": "frontend/src/components/Common/Footer.tsx",
+    "line": 3
+   },
+   {
+    "source": "frontend/src/routes/_layout.tsx",
+    "target": "frontend/src/components/Sidebar/AppSidebar.tsx",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/routes/_layout.tsx",
+    "target": "frontend/src/components/ui/sidebar.tsx",
+    "line": 5
+   },
+   {
+    "source": "frontend/src/routes/_layout.tsx",
+    "target": "frontend/src/hooks/useAuth.ts",
+    "line": 10
+   },
+   {
+    "source": "frontend/src/routes/_layout/admin.tsx",
+    "target": "frontend/src/client/index.ts",
+    "line": 5
+   },
+   {
+    "source": "frontend/src/routes/_layout/admin.tsx",
+    "target": "frontend/src/components/Admin/AddUser.tsx",
+    "line": 6
+   },
+   {
+    "source": "frontend/src/routes/_layout/admin.tsx",
+    "target": "frontend/src/components/Admin/columns.tsx",
+    "line": 7
+   },
+   {
+    "source": "frontend/src/routes/_layout/admin.tsx",
+    "target": "frontend/src/components/Common/DataTable.tsx",
+    "line": 8
+   },
+   {
+    "source": "frontend/src/routes/_layout/admin.tsx",
+    "target": "frontend/src/components/Pending/PendingUsers.tsx",
+    "line": 9
+   },
+   {
+    "source": "frontend/src/routes/_layout/admin.tsx",
+    "target": "frontend/src/hooks/useAuth.ts",
+    "line": 10
+   },
+   {
+    "source": "frontend/src/routes/_layout/index.tsx",
+    "target": "frontend/src/hooks/useAuth.ts",
+    "line": 3
+   },
+   {
+    "source": "frontend/src/routes/_layout/items.tsx",
+    "target": "frontend/src/client/index.ts",
+    "line": 6
+   },
+   {
+    "source": "frontend/src/routes/_layout/items.tsx",
+    "target": "frontend/src/components/Common/DataTable.tsx",
+    "line": 7
+   },
+   {
+    "source": "frontend/src/routes/_layout/items.tsx",
+    "target": "frontend/src/components/Items/AddItem.tsx",
+    "line": 8
+   },
+   {
+    "source": "frontend/src/routes/_layout/items.tsx",
+    "target": "frontend/src/components/Items/columns.tsx",
+    "line": 9
+   },
+   {
+    "source": "frontend/src/routes/_layout/items.tsx",
+    "target": "frontend/src/components/Pending/PendingItems.tsx",
+    "line": 10
+   },
+   {
+    "source": "frontend/src/routes/_layout/settings.tsx",
+    "target": "frontend/src/components/UserSettings/ChangePassword.tsx",
+    "line": 3
+   },
+   {
+    "source": "frontend/src/routes/_layout/settings.tsx",
+    "target": "frontend/src/components/UserSettings/DeleteAccount.tsx",
+    "line": 4
+   },
+   {
+    "source": "frontend/src/routes/_layout/settings.tsx",
+    "target": "frontend/src/components/UserSettings/UserInformation.tsx",
+    "line": 5
+   },
+   {
+    "source": "frontend/src/routes/_layout/settings.tsx",
+    "target": "frontend/src/components/ui/tabs.tsx",
+    "line": 6
+   },
+   {
+    "source": "frontend/src/routes/_layout/settings.tsx",
+    "target": "frontend/src/hooks/useAuth.ts",
+    "line": 7
+   },
+   {
+    "source": "frontend/src/routes/login.tsx",
+    "target": "frontend/src/client/index.ts",
+    "line": 10
+   },
+   {
+    "source": "frontend/src/routes/login.tsx",
+    "target": "frontend/src/components/Common/AuthLayout.tsx",
+    "line": 11
+   },
+   {
+    "source": "frontend/src/routes/login.tsx",
+    "target": "frontend/src/components/ui/form.tsx",
+    "line": 12
+   },
+   {
+    "source": "frontend/src/routes/login.tsx",
+    "target": "frontend/src/components/ui/input.tsx",
+    "line": 20
+   },
+   {
+    "source": "frontend/src/routes/login.tsx",
+    "target": "frontend/src/components/ui/loading-button.tsx",
+    "line": 21
+   },
+   {
+    "source": "frontend/src/routes/login.tsx",
+    "target": "frontend/src/components/ui/password-input.tsx",
+    "line": 22
+   },
+   {
+    "source": "frontend/src/routes/login.tsx",
+    "target": "frontend/src/hooks/useAuth.ts",
+    "line": 23
+   },
+   {
+    "source": "frontend/src/routes/recover-password.tsx",
+    "target": "frontend/src/client/index.ts",
+    "line": 11
+   },
+   {
+    "source": "frontend/src/routes/recover-password.tsx",
+    "target": "frontend/src/components/Common/AuthLayout.tsx",
+    "line": 12
+   },
+   {
+    "source": "frontend/src/routes/recover-password.tsx",
+    "target": "frontend/src/components/ui/form.tsx",
+    "line": 13
+   },
+   {
+    "source": "frontend/src/routes/recover-password.tsx",
+    "target": "frontend/src/components/ui/input.tsx",
+    "line": 21
+   },
+   {
+    "source": "frontend/src/routes/recover-password.tsx",
+    "target": "frontend/src/components/ui/loading-button.tsx",
+    "line": 22
+   },
+   {
+    "source": "frontend/src/routes/recover-password.tsx",
+    "target": "frontend/src/hooks/useAuth.ts",
+    "line": 23
+   },
+   {
+    "source": "frontend/src/routes/recover-password.tsx",
+    "target": "frontend/src/hooks/useCustomToast.ts",
+    "line": 24
+   },
+   {
+    "source": "frontend/src/routes/recover-password.tsx",
+    "target": "frontend/src/utils.ts",
+    "line": 25
+   },
+   {
+    "source": "frontend/src/routes/reset-password.tsx",
+    "target": "frontend/src/client/index.ts",
+    "line": 12
+   },
+   {
+    "source": "frontend/src/routes/reset-password.tsx",
+    "target": "frontend/src/components/Common/AuthLayout.tsx",
+    "line": 13
+   },
+   {
+    "source": "frontend/src/routes/reset-password.tsx",
+    "target": "frontend/src/components/ui/form.tsx",
+    "line": 14
+   },
+   {
+    "source": "frontend/src/routes/reset-password.tsx",
+    "target": "frontend/src/components/ui/loading-button.tsx",
+    "line": 22
+   },
+   {
+    "source": "frontend/src/routes/reset-password.tsx",
+    "target": "frontend/src/components/ui/password-input.tsx",
+    "line": 23
+   },
+   {
+    "source": "frontend/src/routes/reset-password.tsx",
+    "target": "frontend/src/hooks/useAuth.ts",
+    "line": 24
+   },
+   {
+    "source": "frontend/src/routes/reset-password.tsx",
+    "target": "frontend/src/hooks/useCustomToast.ts",
+    "line": 25
+   },
+   {
+    "source": "frontend/src/routes/reset-password.tsx",
+    "target": "frontend/src/utils.ts",
+    "line": 26
+   },
+   {
+    "source": "frontend/src/routes/signup.tsx",
+    "target": "frontend/src/components/Common/AuthLayout.tsx",
+    "line": 9
+   },
+   {
+    "source": "frontend/src/routes/signup.tsx",
+    "target": "frontend/src/components/ui/form.tsx",
+    "line": 10
+   },
+   {
+    "source": "frontend/src/routes/signup.tsx",
+    "target": "frontend/src/components/ui/input.tsx",
+    "line": 18
+   },
+   {
+    "source": "frontend/src/routes/signup.tsx",
+    "target": "frontend/src/components/ui/loading-button.tsx",
+    "line": 19
+   },
+   {
+    "source": "frontend/src/routes/signup.tsx",
+    "target": "frontend/src/components/ui/password-input.tsx",
+    "line": 20
+   },
+   {
+    "source": "frontend/src/routes/signup.tsx",
+    "target": "frontend/src/hooks/useAuth.ts",
+    "line": 21
+   },
+   {
+    "source": "frontend/tests/admin.spec.ts",
+    "target": "frontend/tests/config.ts",
+    "line": 2
+   },
+   {
+    "source": "frontend/tests/admin.spec.ts",
+    "target": "frontend/tests/utils/privateApi.ts",
+    "line": 3
+   },
+   {
+    "source": "frontend/tests/admin.spec.ts",
+    "target": "frontend/tests/utils/random.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/tests/admin.spec.ts",
+    "target": "frontend/tests/utils/user.ts",
+    "line": 5
+   },
+   {
+    "source": "frontend/tests/auth.setup.ts",
+    "target": "frontend/tests/config.ts",
+    "line": 2
+   },
+   {
+    "source": "frontend/tests/items.spec.ts",
+    "target": "frontend/tests/utils/privateApi.ts",
+    "line": 2
+   },
+   {
+    "source": "frontend/tests/items.spec.ts",
+    "target": "frontend/tests/utils/random.ts",
+    "line": 3
+   },
+   {
+    "source": "frontend/tests/items.spec.ts",
+    "target": "frontend/tests/utils/user.ts",
+    "line": 9
+   },
+   {
+    "source": "frontend/tests/login.spec.ts",
+    "target": "frontend/tests/config.ts",
+    "line": 2
+   },
+   {
+    "source": "frontend/tests/login.spec.ts",
+    "target": "frontend/tests/utils/random.ts",
+    "line": 3
+   },
+   {
+    "source": "frontend/tests/reset-password.spec.ts",
+    "target": "frontend/tests/utils/mailpit.ts",
+    "line": 2
+   },
+   {
+    "source": "frontend/tests/reset-password.spec.ts",
+    "target": "frontend/tests/utils/random.ts",
+    "line": 3
+   },
+   {
+    "source": "frontend/tests/reset-password.spec.ts",
+    "target": "frontend/tests/utils/user.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/tests/sign-up.spec.ts",
+    "target": "frontend/tests/utils/random.ts",
+    "line": 3
+   },
+   {
+    "source": "frontend/tests/user-settings.spec.ts",
+    "target": "frontend/tests/config.ts",
+    "line": 2
+   },
+   {
+    "source": "frontend/tests/user-settings.spec.ts",
+    "target": "frontend/tests/utils/privateApi.ts",
+    "line": 3
+   },
+   {
+    "source": "frontend/tests/user-settings.spec.ts",
+    "target": "frontend/tests/utils/random.ts",
+    "line": 4
+   },
+   {
+    "source": "frontend/tests/user-settings.spec.ts",
+    "target": "frontend/tests/utils/user.ts",
+    "line": 5
+   },
+   {
+    "source": "frontend/tests/utils/privateApi.ts",
+    "target": "frontend/src/client/index.ts",
+    "line": 3
+   },
+   {
+    "source": "frontend/tests/utils/privateApi.ts",
+    "target": "frontend/src/client/client.gen.ts",
+    "line": 4
+   },
+   {
+    "source": "packages/react-email/emails/new_account.tsx",
+    "target": "packages/react-email/ui/Button.tsx",
+    "line": 2
+   },
+   {
+    "source": "packages/react-email/emails/new_account.tsx",
+    "target": "packages/react-email/ui/Callout.tsx",
+    "line": 3
+   },
+   {
+    "source": "packages/react-email/emails/new_account.tsx",
+    "target": "packages/react-email/ui/Heading.tsx",
+    "line": 4
+   },
+   {
+    "source": "packages/react-email/emails/new_account.tsx",
+    "target": "packages/react-email/ui/Layout.tsx",
+    "line": 5
+   },
+   {
+    "source": "packages/react-email/emails/new_account.tsx",
+    "target": "packages/react-email/ui/Link.tsx",
+    "line": 6
+   },
+   {
+    "source": "packages/react-email/emails/reset_password.tsx",
+    "target": "packages/react-email/ui/Button.tsx",
+    "line": 2
+   },
+   {
+    "source": "packages/react-email/emails/reset_password.tsx",
+    "target": "packages/react-email/ui/Heading.tsx",
+    "line": 3
+   },
+   {
+    "source": "packages/react-email/emails/reset_password.tsx",
+    "target": "packages/react-email/ui/Layout.tsx",
+    "line": 4
+   },
+   {
+    "source": "packages/react-email/emails/reset_password.tsx",
+    "target": "packages/react-email/ui/Link.tsx",
+    "line": 5
+   },
+   {
+    "source": "packages/react-email/emails/test_email.tsx",
+    "target": "packages/react-email/ui/Callout.tsx",
+    "line": 2
+   },
+   {
+    "source": "packages/react-email/emails/test_email.tsx",
+    "target": "packages/react-email/ui/Heading.tsx",
+    "line": 3
+   },
+   {
+    "source": "packages/react-email/emails/test_email.tsx",
+    "target": "packages/react-email/ui/Layout.tsx",
+    "line": 4
+   }
+  ],
+  "tests": [
+   "backend/app/email-templates/test_email.html",
+   "backend/tests/__init__.py",
+   "backend/tests/api/__init__.py",
+   "backend/tests/api/routes/__init__.py",
+   "backend/tests/api/routes/test_items.py",
+   "backend/tests/api/routes/test_login.py",
+   "backend/tests/api/routes/test_private.py",
+   "backend/tests/api/routes/test_users.py",
+   "backend/tests/conftest.py",
+   "backend/tests/crud/__init__.py",
+   "backend/tests/crud/test_user.py",
+   "backend/tests/scripts/__init__.py",
+   "backend/tests/utils/__init__.py",
+   "backend/tests/utils/item.py",
+   "backend/tests/utils/user.py",
+   "backend/tests/utils/utils.py",
+   "frontend/tests/admin.spec.ts",
+   "frontend/tests/auth.setup.ts",
+   "frontend/tests/config.ts",
+   "frontend/tests/items.spec.ts",
+   "frontend/tests/login.spec.ts",
+   "frontend/tests/reset-password.spec.ts",
+   "frontend/tests/sign-up.spec.ts",
+   "frontend/tests/user-settings.spec.ts",
+   "frontend/tests/utils/mailpit.ts",
+   "frontend/tests/utils/privateApi.ts",
+   "frontend/tests/utils/random.ts",
+   "frontend/tests/utils/user.ts",
+   "packages/react-email/emails/test_email.tsx"
+  ],
+  "routes_total": 36,
+  "api_total": 0,
+  "history_days": 90,
   "stats": [
    {
     "label": "Commit",
@@ -3302,5 +5968,5 @@
    }
   ]
  },
- "written_at": "2026-11-20"
+ "written_at": "2026-12-18"
 }

@@ -1,81 +1,114 @@
 {
  "schema_version": 1,
+ "analyzer_revision": 1,
+ "prompt_revision": null,
  "repo": {
   "owner": "gothinkster",
   "name": "node-express-realworld-example-app",
   "commit": "30b68e1e881462b2f4164ea09ab4c4f5699c7b0b"
  },
  "kind": "service",
- "model": "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free",
+ "mode": "analysis",
+ "model": "plumb:analysis",
  "sections": [
   {
    "id": "overview",
-   "title": "Overview",
+   "title": "In short",
    "claims": [
     {
-     "text": "This repository contains a single deployable service with 20 routes, consumers, or scheduled jobs.",
+     "text": "Start with GET /api/articles in src/app/routes/article/article.controller.ts to see how node-express-realworld-example-app handles a request.",
      "fact_ids": [
-      "f1"
+      "f16"
      ]
     },
     {
-     "text": "The codebase consists of 31 TypeScript files, 4 SQL files, and 1 JavaScript file.",
+     "text": "20 HTTP routes found.",
      "fact_ids": [
-      "f2",
-      "f3",
-      "f4"
+      "f15"
      ]
     },
     {
-     "text": "It uses a Dockerfile and a package.json for build and deployment.",
+     "text": "3 package scripts found.",
      "fact_ids": [
-      "f6",
-      "f7"
+      "f36"
      ]
     }
    ]
   },
   {
    "id": "system",
-   "title": "System design",
+   "title": "How it connects",
    "claims": [
     {
-     "text": "The repository runs a service named node-express-realworld-example-app via Docker with the command \"node api\".",
+     "text": "Service run from this repo: node-express-realworld-example-app (Dockerfile, runs [ \"node\", \"api\" ]).",
      "fact_ids": [
       "f8"
      ]
     },
     {
-     "text": "PostgreSQL is used as the database, accessed through Prisma as the datasource provider.",
+     "text": "Database, cache or queue: PostgreSQL (Prisma datasource, provider postgresql).",
      "fact_ids": [
       "f9"
      ]
     },
     {
-     "text": "The database schema is managed through 4 Prisma migrations located in src/prisma/migrations.",
+     "text": "4 Prisma database migrations in src/prisma/migrations.",
      "fact_ids": [
       "f14"
+     ]
+    },
+    {
+     "text": "Setting HOST is read from the environment in e2e/src/support/test-setup.ts.",
+     "fact_ids": [
+      "f10"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flow",
+   "title": "How a request moves",
+   "claims": [
+    {
+     "text": "GET /api/articles is handled by inline handler in src/app/routes/article/article.controller.ts; inline handler calls getArticles in src/app/routes/article/article.service.ts.",
+     "fact_ids": [
+      "f40"
+     ]
+    },
+    {
+     "text": "GET /api/articles/feed is handled by inline handler in src/app/routes/article/article.controller.ts; inline handler calls getFeed in src/app/routes/article/article.service.ts.",
+     "fact_ids": [
+      "f41"
+     ]
+    },
+    {
+     "text": "POST /api/users is handled by inline handler in src/app/routes/auth/auth.controller.ts; inline handler calls createUser in src/app/routes/auth/auth.service.ts.",
+     "fact_ids": [
+      "f42"
      ]
     }
    ]
   },
   {
    "id": "entry_points",
-   "title": "Ways into the code",
+   "title": "Ways in",
    "claims": [
     {
-     "text": "A root route is defined in src/main.ts.",
+     "text": "HTTP route GET /api/articles/feed (express) in src/app/routes/article/article.controller.ts.",
      "fact_ids": [
-      "f35"
+      "f17"
      ]
     },
     {
-     "text": "Three package scripts are available: start, build, and test, each delegating to nx commands.",
+     "text": "HTTP route POST /api/articles (express) in src/app/routes/article/article.controller.ts.",
      "fact_ids": [
-      "f36",
-      "f37",
-      "f38",
-      "f39"
+      "f18"
+     ]
+    },
+    {
+     "text": "HTTP route GET /api/articles/:slug (express) in src/app/routes/article/article.controller.ts.",
+     "fact_ids": [
+      "f19"
      ]
     }
    ]
@@ -85,84 +118,21 @@
    "title": "Code map",
    "claims": [
     {
-     "text": "The source code contains 31 TypeScript files, 4 SQL files, and 1 JavaScript file.",
+     "text": "Code in src/app/routes/article uses code in src/app/routes/auth (2 references).",
      "fact_ids": [
-      "f2",
-      "f3",
-      "f4"
+      "f46"
      ]
     },
     {
-     "text": "Code is organized under src/app/routes with four route modules: article, auth, profile, and tag.",
+     "text": "Code in src/app/routes/auth uses code in src/app/routes/article (2 references).",
      "fact_ids": [
-      "f46",
-      "f47",
-      "f48",
-      "f49"
+      "f47"
      ]
     },
     {
-     "text": "The src/app/routes directory uses each of the four route modules.",
+     "text": "Code in src/app/routes/profile uses code in src/app/routes/auth (2 references).",
      "fact_ids": [
-      "f46",
-      "f47",
-      "f48",
-      "f49"
-     ]
-    },
-    {
-     "text": "The article route uses the auth, profile, and tag routes as well as models and prisma.",
-     "fact_ids": [
-      "f40",
-      "f50",
-      "f51",
-      "f52",
-      "f53"
-     ]
-    },
-    {
-     "text": "The auth route uses the article route, models, and prisma.",
-     "fact_ids": [
-      "f41",
-      "f54",
-      "f57"
-     ]
-    },
-    {
-     "text": "The profile route uses the auth route.",
-     "fact_ids": [
-      "f42"
-     ]
-    },
-    {
-     "text": "The prisma code uses the auth route.",
-     "fact_ids": [
-      "f43"
-     ]
-    },
-    {
-     "text": "There are circular dependencies between article and auth routes, between article and prisma, and between auth and prisma.",
-     "fact_ids": [
-      "f55",
-      "f56",
-      "f57"
-     ]
-    },
-    {
-     "text": "The src directory uses both the models and routes directories.",
-     "fact_ids": [
-      "f44",
-      "f45"
-     ]
-    },
-    {
-     "text": "The most used files are prisma-client.ts used by 5 files, http-exception.model.ts and auth.ts each used by 4 files, and article.service.ts and auth.service.ts each used by 3 files.",
-     "fact_ids": [
-      "f58",
-      "f59",
-      "f60",
-      "f61",
-      "f62"
+      "f48"
      ]
     }
    ]
@@ -172,83 +142,21 @@
    "title": "Hot spots",
    "claims": [
     {
-     "text": "There were 4 commits between 06 Oct 2023 and 04 Jan 2024.",
+     "text": "4 commits between 06 Oct 2023 and 04 Jan 2024.",
      "fact_ids": [
-      "f63"
+      "f69"
      ]
     },
     {
-     "text": "src/app/routes/auth/auth.service.ts changed in 3 commits by 1 author during this period.",
+     "text": "src/app/routes/auth/auth.service.ts changed in 3 commits by 1 author between 06 Oct 2023 and 04 Jan 2024.",
      "fact_ids": [
-      "f64"
-     ]
-    },
-    {
-     "text": "src/main.ts changed in 3 commits by 1 author during this period.",
-     "fact_ids": [
-      "f65"
-     ]
-    },
-    {
-     "text": "src/prisma/seed.ts changed in 3 commits by 1 author during this period.",
-     "fact_ids": [
-      "f66"
-     ]
-    },
-    {
-     "text": "Each of these three files changed in 3 of the 4 commits in the period.",
-     "fact_ids": [
-      "f63",
-      "f64",
-      "f65",
-      "f66"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "contribute",
-   "title": "How to contribute",
-   "claims": [
-    {
-     "text": "The project has three package scripts: npm run start runs nx serve, npm run build runs nx build, and npm run test runs nx test.",
-     "fact_ids": [
-      "f36",
-      "f37",
-      "f38",
-      "f39"
+      "f70"
      ]
     }
    ]
   }
  ],
- "removed": [
-  {
-   "section": "entry_points",
-   "text": "The service exposes 20 HTTP routes handled by Express.",
-   "reason": "names technology its facts do not: Express"
-  },
-  {
-   "section": "entry_points",
-   "text": "Article routes provide 11 endpoints for articles, comments, and favorites in src/app/routes/article/article.controller.ts.",
-   "reason": "states numbers its facts do not: 11"
-  },
-  {
-   "section": "entry_points",
-   "text": "Auth routes provide 4 endpoints for user registration, login, and profile in src/app/routes/auth/auth.controller.ts.",
-   "reason": "states numbers its facts do not: 4"
-  },
-  {
-   "section": "entry_points",
-   "text": "Profile routes provide 3 endpoints for viewing and following profiles in src/app/routes/profile/profile.controller.ts.",
-   "reason": "states numbers its facts do not: 3"
-  },
-  {
-   "section": "entry_points",
-   "text": "Tag routes provide 1 endpoint for listing tags in src/app/routes/tag/tag.controller.ts.",
-   "reason": "states numbers its facts do not: 1"
-  }
- ],
+ "removed": [],
  "facts": [
   {
    "id": "f1",
@@ -339,6 +247,19 @@
    ]
   },
   {
+   "id": "f5",
+   "topic": "skipped",
+   "statement": "1 generated file left out of the analysis",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "package-lock.json",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
    "id": "f6",
    "topic": "build",
    "statement": "Build or deploy file Dockerfile",
@@ -391,6 +312,70 @@
    ]
   },
   {
+   "id": "f10",
+   "topic": "settings",
+   "statement": "Setting HOST is read from the environment in e2e/src/support/test-setup.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "e2e/src/support/test-setup.ts",
+     "start_line": 7,
+     "end_line": 7
+    }
+   ]
+  },
+  {
+   "id": "f11",
+   "topic": "settings",
+   "statement": "Setting JWT_SECRET is read from the environment in src/app/routes/auth/auth.ts, src/app/routes/auth/token.utils.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/auth/auth.ts",
+     "start_line": 16,
+     "end_line": 16
+    },
+    {
+     "kind": "file",
+     "path": "src/app/routes/auth/token.utils.ts",
+     "start_line": 4,
+     "end_line": 4
+    }
+   ]
+  },
+  {
+   "id": "f12",
+   "topic": "settings",
+   "statement": "Setting NODE_ENV is read from the environment in src/prisma/prisma-client.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/prisma/prisma-client.ts",
+     "start_line": 19,
+     "end_line": 19
+    }
+   ]
+  },
+  {
+   "id": "f13",
+   "topic": "settings",
+   "statement": "Setting PORT is read from the environment in e2e/src/support/test-setup.ts, src/main.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "e2e/src/support/test-setup.ts",
+     "start_line": 8,
+     "end_line": 8
+    },
+    {
+     "kind": "file",
+     "path": "src/main.ts",
+     "start_line": 53,
+     "end_line": 53
+    }
+   ]
+  },
+  {
    "id": "f14",
    "topic": "migrations",
    "statement": "4 Prisma database migrations in src/prisma/migrations",
@@ -406,6 +391,278 @@
      "path": "src/prisma/migrations/20211221184529_deprecated_preview/migration.sql",
      "start_line": null,
      "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f15",
+   "topic": "entry_points",
+   "statement": "20 http routes found",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/article/article.controller.ts",
+     "start_line": 30,
+     "end_line": 30
+    },
+    {
+     "kind": "file",
+     "path": "src/app/routes/article/article.controller.ts",
+     "start_line": 45,
+     "end_line": 45
+    },
+    {
+     "kind": "file",
+     "path": "src/app/routes/article/article.controller.ts",
+     "start_line": 71,
+     "end_line": 71
+    }
+   ]
+  },
+  {
+   "id": "f16",
+   "topic": "entry_points",
+   "statement": "HTTP route GET /api/articles (express) in src/app/routes/article/article.controller.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/article/article.controller.ts",
+     "start_line": 30,
+     "end_line": 30
+    }
+   ]
+  },
+  {
+   "id": "f17",
+   "topic": "entry_points",
+   "statement": "HTTP route GET /api/articles/feed (express) in src/app/routes/article/article.controller.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/article/article.controller.ts",
+     "start_line": 45,
+     "end_line": 45
+    }
+   ]
+  },
+  {
+   "id": "f18",
+   "topic": "entry_points",
+   "statement": "HTTP route POST /api/articles (express) in src/app/routes/article/article.controller.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/article/article.controller.ts",
+     "start_line": 71,
+     "end_line": 71
+    }
+   ]
+  },
+  {
+   "id": "f19",
+   "topic": "entry_points",
+   "statement": "HTTP route GET /api/articles/:slug (express) in src/app/routes/article/article.controller.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/article/article.controller.ts",
+     "start_line": 87,
+     "end_line": 87
+    }
+   ]
+  },
+  {
+   "id": "f20",
+   "topic": "entry_points",
+   "statement": "HTTP route PUT /api/articles/:slug (express) in src/app/routes/article/article.controller.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/article/article.controller.ts",
+     "start_line": 110,
+     "end_line": 110
+    }
+   ]
+  },
+  {
+   "id": "f21",
+   "topic": "entry_points",
+   "statement": "HTTP route DELETE /api/articles/:slug (express) in src/app/routes/article/article.controller.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/article/article.controller.ts",
+     "start_line": 129,
+     "end_line": 129
+    }
+   ]
+  },
+  {
+   "id": "f22",
+   "topic": "entry_points",
+   "statement": "HTTP route GET /api/articles/:slug/comments (express) in src/app/routes/article/article.controller.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/article/article.controller.ts",
+     "start_line": 149,
+     "end_line": 149
+    }
+   ]
+  },
+  {
+   "id": "f23",
+   "topic": "entry_points",
+   "statement": "HTTP route POST /api/articles/:slug/comments (express) in src/app/routes/article/article.controller.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/article/article.controller.ts",
+     "start_line": 170,
+     "end_line": 170
+    }
+   ]
+  },
+  {
+   "id": "f24",
+   "topic": "entry_points",
+   "statement": "HTTP route DELETE /api/articles/:slug/comments/:id (express) in src/app/routes/article/article.controller.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/article/article.controller.ts",
+     "start_line": 190,
+     "end_line": 190
+    }
+   ]
+  },
+  {
+   "id": "f25",
+   "topic": "entry_points",
+   "statement": "HTTP route POST /api/articles/:slug/favorite (express) in src/app/routes/article/article.controller.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/article/article.controller.ts",
+     "start_line": 210,
+     "end_line": 210
+    }
+   ]
+  },
+  {
+   "id": "f26",
+   "topic": "entry_points",
+   "statement": "HTTP route DELETE /api/articles/:slug/favorite (express) in src/app/routes/article/article.controller.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/article/article.controller.ts",
+     "start_line": 230,
+     "end_line": 230
+    }
+   ]
+  },
+  {
+   "id": "f27",
+   "topic": "entry_points",
+   "statement": "HTTP route POST /api/users (express) in src/app/routes/auth/auth.controller.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/auth/auth.controller.ts",
+     "start_line": 14,
+     "end_line": 14
+    }
+   ]
+  },
+  {
+   "id": "f28",
+   "topic": "entry_points",
+   "statement": "HTTP route POST /api/users/login (express) in src/app/routes/auth/auth.controller.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/auth/auth.controller.ts",
+     "start_line": 30,
+     "end_line": 30
+    }
+   ]
+  },
+  {
+   "id": "f29",
+   "topic": "entry_points",
+   "statement": "HTTP route GET /api/user (express) in src/app/routes/auth/auth.controller.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/auth/auth.controller.ts",
+     "start_line": 45,
+     "end_line": 45
+    }
+   ]
+  },
+  {
+   "id": "f30",
+   "topic": "entry_points",
+   "statement": "HTTP route PUT /api/user (express) in src/app/routes/auth/auth.controller.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/auth/auth.controller.ts",
+     "start_line": 61,
+     "end_line": 61
+    }
+   ]
+  },
+  {
+   "id": "f31",
+   "topic": "entry_points",
+   "statement": "HTTP route GET /api/profiles/:username (express) in src/app/routes/profile/profile.controller.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/profile/profile.controller.ts",
+     "start_line": 14,
+     "end_line": 14
+    }
+   ]
+  },
+  {
+   "id": "f32",
+   "topic": "entry_points",
+   "statement": "HTTP route POST /api/profiles/:username/follow (express) in src/app/routes/profile/profile.controller.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/profile/profile.controller.ts",
+     "start_line": 34,
+     "end_line": 34
+    }
+   ]
+  },
+  {
+   "id": "f33",
+   "topic": "entry_points",
+   "statement": "HTTP route DELETE /api/profiles/:username/follow (express) in src/app/routes/profile/profile.controller.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/profile/profile.controller.ts",
+     "start_line": 54,
+     "end_line": 54
+    }
+   ]
+  },
+  {
+   "id": "f34",
+   "topic": "entry_points",
+   "statement": "HTTP route GET /api/tags (express) in src/app/routes/tag/tag.controller.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/tag/tag.controller.ts",
+     "start_line": 13,
+     "end_line": 13
     }
    ]
   },
@@ -488,6 +745,156 @@
   },
   {
    "id": "f40",
+   "topic": "flow",
+   "statement": "GET /api/articles is handled by inline handler in src/app/routes/article/article.controller.ts; inline handler calls getArticles in src/app/routes/article/article.service.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/article/article.controller.ts",
+     "start_line": 30,
+     "end_line": 30
+    },
+    {
+     "kind": "file",
+     "path": "src/app/routes/article/article.controller.ts",
+     "start_line": 30,
+     "end_line": 30
+    },
+    {
+     "kind": "file",
+     "path": "src/app/routes/article/article.service.ts",
+     "start_line": 69,
+     "end_line": 69
+    }
+   ]
+  },
+  {
+   "id": "f41",
+   "topic": "flow",
+   "statement": "GET /api/articles/feed is handled by inline handler in src/app/routes/article/article.controller.ts; inline handler calls getFeed in src/app/routes/article/article.service.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/article/article.controller.ts",
+     "start_line": 45,
+     "end_line": 45
+    },
+    {
+     "kind": "file",
+     "path": "src/app/routes/article/article.controller.ts",
+     "start_line": 48,
+     "end_line": 48
+    },
+    {
+     "kind": "file",
+     "path": "src/app/routes/article/article.service.ts",
+     "start_line": 113,
+     "end_line": 113
+    }
+   ]
+  },
+  {
+   "id": "f42",
+   "topic": "flow",
+   "statement": "POST /api/users is handled by inline handler in src/app/routes/auth/auth.controller.ts; inline handler calls createUser in src/app/routes/auth/auth.service.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/auth/auth.controller.ts",
+     "start_line": 14,
+     "end_line": 14
+    },
+    {
+     "kind": "file",
+     "path": "src/app/routes/auth/auth.controller.ts",
+     "start_line": 14,
+     "end_line": 14
+    },
+    {
+     "kind": "file",
+     "path": "src/app/routes/auth/auth.service.ts",
+     "start_line": 38,
+     "end_line": 38
+    }
+   ]
+  },
+  {
+   "id": "f43",
+   "topic": "flow",
+   "statement": "POST /api/users/login is handled by inline handler in src/app/routes/auth/auth.controller.ts; inline handler calls login in src/app/routes/auth/auth.service.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/auth/auth.controller.ts",
+     "start_line": 30,
+     "end_line": 30
+    },
+    {
+     "kind": "file",
+     "path": "src/app/routes/auth/auth.controller.ts",
+     "start_line": 30,
+     "end_line": 30
+    },
+    {
+     "kind": "file",
+     "path": "src/app/routes/auth/auth.service.ts",
+     "start_line": 84,
+     "end_line": 84
+    }
+   ]
+  },
+  {
+   "id": "f44",
+   "topic": "flow",
+   "statement": "GET /api/profiles/:username is handled by inline handler in src/app/routes/profile/profile.controller.ts; inline handler calls getProfile in src/app/routes/profile/profile.service.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/profile/profile.controller.ts",
+     "start_line": 14,
+     "end_line": 14
+    },
+    {
+     "kind": "file",
+     "path": "src/app/routes/profile/profile.controller.ts",
+     "start_line": 17,
+     "end_line": 17
+    },
+    {
+     "kind": "file",
+     "path": "src/app/routes/profile/profile.service.ts",
+     "start_line": 5,
+     "end_line": 5
+    }
+   ]
+  },
+  {
+   "id": "f45",
+   "topic": "flow",
+   "statement": "POST /api/profiles/:username/follow is handled by inline handler in src/app/routes/profile/profile.controller.ts; inline handler calls followUser in src/app/routes/profile/profile.service.ts",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/app/routes/profile/profile.controller.ts",
+     "start_line": 34,
+     "end_line": 34
+    },
+    {
+     "kind": "file",
+     "path": "src/app/routes/profile/profile.controller.ts",
+     "start_line": 37,
+     "end_line": 37
+    },
+    {
+     "kind": "file",
+     "path": "src/app/routes/profile/profile.service.ts",
+     "start_line": 22,
+     "end_line": 22
+    }
+   ]
+  },
+  {
+   "id": "f46",
    "topic": "structure",
    "statement": "Code in src/app/routes/article uses code in src/app/routes/auth (2 references)",
    "evidence": [
@@ -506,7 +913,7 @@
    ]
   },
   {
-   "id": "f41",
+   "id": "f47",
    "topic": "structure",
    "statement": "Code in src/app/routes/auth uses code in src/app/routes/article (2 references)",
    "evidence": [
@@ -525,7 +932,7 @@
    ]
   },
   {
-   "id": "f42",
+   "id": "f48",
    "topic": "structure",
    "statement": "Code in src/app/routes/profile uses code in src/app/routes/auth (2 references)",
    "evidence": [
@@ -544,7 +951,7 @@
    ]
   },
   {
-   "id": "f43",
+   "id": "f49",
    "topic": "structure",
    "statement": "Code in src/prisma uses code in src/app/routes/auth (2 references)",
    "evidence": [
@@ -563,7 +970,7 @@
    ]
   },
   {
-   "id": "f44",
+   "id": "f50",
    "topic": "structure",
    "statement": "Code in src uses code in src/app/models (1 reference)",
    "evidence": [
@@ -576,7 +983,7 @@
    ]
   },
   {
-   "id": "f45",
+   "id": "f51",
    "topic": "structure",
    "statement": "Code in src uses code in src/app/routes (1 reference)",
    "evidence": [
@@ -589,7 +996,7 @@
    ]
   },
   {
-   "id": "f46",
+   "id": "f52",
    "topic": "structure",
    "statement": "Code in src/app/routes uses code in src/app/routes/article (1 reference)",
    "evidence": [
@@ -602,7 +1009,7 @@
    ]
   },
   {
-   "id": "f47",
+   "id": "f53",
    "topic": "structure",
    "statement": "Code in src/app/routes uses code in src/app/routes/auth (1 reference)",
    "evidence": [
@@ -615,7 +1022,7 @@
    ]
   },
   {
-   "id": "f48",
+   "id": "f54",
    "topic": "structure",
    "statement": "Code in src/app/routes uses code in src/app/routes/profile (1 reference)",
    "evidence": [
@@ -628,7 +1035,7 @@
    ]
   },
   {
-   "id": "f49",
+   "id": "f55",
    "topic": "structure",
    "statement": "Code in src/app/routes uses code in src/app/routes/tag (1 reference)",
    "evidence": [
@@ -641,7 +1048,7 @@
    ]
   },
   {
-   "id": "f50",
+   "id": "f56",
    "topic": "structure",
    "statement": "Code in src/app/routes/article uses code in src/app/models (1 reference)",
    "evidence": [
@@ -654,7 +1061,7 @@
    ]
   },
   {
-   "id": "f51",
+   "id": "f57",
    "topic": "structure",
    "statement": "Code in src/app/routes/article uses code in src/app/routes/profile (1 reference)",
    "evidence": [
@@ -667,7 +1074,7 @@
    ]
   },
   {
-   "id": "f52",
+   "id": "f58",
    "topic": "structure",
    "statement": "Code in src/app/routes/article uses code in src/app/routes/tag (1 reference)",
    "evidence": [
@@ -680,7 +1087,7 @@
    ]
   },
   {
-   "id": "f53",
+   "id": "f59",
    "topic": "structure",
    "statement": "Code in src/app/routes/article uses code in src/prisma (1 reference)",
    "evidence": [
@@ -693,7 +1100,7 @@
    ]
   },
   {
-   "id": "f54",
+   "id": "f60",
    "topic": "structure",
    "statement": "Code in src/app/routes/auth uses code in src/app/models (1 reference)",
    "evidence": [
@@ -706,7 +1113,7 @@
    ]
   },
   {
-   "id": "f55",
+   "id": "f61",
    "topic": "structure",
    "statement": "src/app/routes/article and src/app/routes/auth each use the other",
    "evidence": [
@@ -725,7 +1132,7 @@
    ]
   },
   {
-   "id": "f56",
+   "id": "f62",
    "topic": "structure",
    "statement": "src/app/routes/article and src/prisma each use the other",
    "evidence": [
@@ -744,7 +1151,7 @@
    ]
   },
   {
-   "id": "f57",
+   "id": "f63",
    "topic": "structure",
    "statement": "src/app/routes/auth and src/prisma each use the other",
    "evidence": [
@@ -763,7 +1170,7 @@
    ]
   },
   {
-   "id": "f58",
+   "id": "f64",
    "topic": "structure",
    "statement": "src/prisma/prisma-client.ts is used by 5 other files",
    "evidence": [
@@ -788,7 +1195,7 @@
    ]
   },
   {
-   "id": "f59",
+   "id": "f65",
    "topic": "structure",
    "statement": "src/app/models/http-exception.model.ts is used by 4 other files",
    "evidence": [
@@ -813,7 +1220,7 @@
    ]
   },
   {
-   "id": "f60",
+   "id": "f66",
    "topic": "structure",
    "statement": "src/app/routes/auth/auth.ts is used by 4 other files",
    "evidence": [
@@ -838,7 +1245,7 @@
    ]
   },
   {
-   "id": "f61",
+   "id": "f67",
    "topic": "structure",
    "statement": "src/app/routes/article/article.service.ts is used by 3 other files",
    "evidence": [
@@ -863,7 +1270,7 @@
    ]
   },
   {
-   "id": "f62",
+   "id": "f68",
    "topic": "structure",
    "statement": "src/app/routes/auth/auth.service.ts is used by 3 other files",
    "evidence": [
@@ -888,7 +1295,7 @@
    ]
   },
   {
-   "id": "f63",
+   "id": "f69",
    "topic": "history",
    "statement": "4 commits between 06 Oct 2023 and 04 Jan 2024",
    "evidence": [
@@ -907,7 +1314,7 @@
    ]
   },
   {
-   "id": "f64",
+   "id": "f70",
    "topic": "history",
    "statement": "src/app/routes/auth/auth.service.ts changed in 3 commits by 1 author between 06 Oct 2023 and 04 Jan 2024",
    "evidence": [
@@ -932,7 +1339,7 @@
    ]
   },
   {
-   "id": "f65",
+   "id": "f71",
    "topic": "history",
    "statement": "src/main.ts changed in 3 commits by 1 author between 06 Oct 2023 and 04 Jan 2024",
    "evidence": [
@@ -957,7 +1364,7 @@
    ]
   },
   {
-   "id": "f66",
+   "id": "f72",
    "topic": "history",
    "statement": "src/prisma/seed.ts changed in 3 commits by 1 author between 06 Oct 2023 and 04 Jan 2024",
    "evidence": [
@@ -983,6 +1390,265 @@
   }
  ],
  "views": {
+  "imports": [
+   {
+    "source": "src/app/routes/article/article.controller.ts",
+    "target": "src/app/routes/auth/auth.ts",
+    "line": 2
+   },
+   {
+    "source": "src/app/routes/article/article.controller.ts",
+    "target": "src/app/routes/article/article.service.ts",
+    "line": 3
+   },
+   {
+    "source": "src/app/routes/article/article.mapper.ts",
+    "target": "src/app/routes/article/author.mapper.ts",
+    "line": 1
+   },
+   {
+    "source": "src/app/routes/article/article.model.ts",
+    "target": "src/app/routes/article/comment.model.ts",
+    "line": 1
+   },
+   {
+    "source": "src/app/routes/article/article.service.ts",
+    "target": "src/prisma/prisma-client.ts",
+    "line": 2
+   },
+   {
+    "source": "src/app/routes/article/article.service.ts",
+    "target": "src/app/models/http-exception.model.ts",
+    "line": 3
+   },
+   {
+    "source": "src/app/routes/article/article.service.ts",
+    "target": "src/app/routes/profile/profile.utils.ts",
+    "line": 4
+   },
+   {
+    "source": "src/app/routes/article/article.service.ts",
+    "target": "src/app/routes/article/article.mapper.ts",
+    "line": 5
+   },
+   {
+    "source": "src/app/routes/article/article.service.ts",
+    "target": "src/app/routes/tag/tag.model.ts",
+    "line": 6
+   },
+   {
+    "source": "src/app/routes/article/author.mapper.ts",
+    "target": "src/app/routes/auth/user.model.ts",
+    "line": 1
+   },
+   {
+    "source": "src/app/routes/article/comment.model.ts",
+    "target": "src/app/routes/article/article.model.ts",
+    "line": 1
+   },
+   {
+    "source": "src/app/routes/auth/auth.controller.ts",
+    "target": "src/app/routes/auth/auth.ts",
+    "line": 2
+   },
+   {
+    "source": "src/app/routes/auth/auth.controller.ts",
+    "target": "src/app/routes/auth/auth.service.ts",
+    "line": 3
+   },
+   {
+    "source": "src/app/routes/auth/auth.service.ts",
+    "target": "src/app/routes/auth/register-input.model.ts",
+    "line": 2
+   },
+   {
+    "source": "src/app/routes/auth/auth.service.ts",
+    "target": "src/prisma/prisma-client.ts",
+    "line": 3
+   },
+   {
+    "source": "src/app/routes/auth/auth.service.ts",
+    "target": "src/app/models/http-exception.model.ts",
+    "line": 4
+   },
+   {
+    "source": "src/app/routes/auth/auth.service.ts",
+    "target": "src/app/routes/auth/registered-user.model.ts",
+    "line": 5
+   },
+   {
+    "source": "src/app/routes/auth/auth.service.ts",
+    "target": "src/app/routes/auth/token.utils.ts",
+    "line": 6
+   },
+   {
+    "source": "src/app/routes/auth/auth.service.ts",
+    "target": "src/app/routes/auth/user.model.ts",
+    "line": 7
+   },
+   {
+    "source": "src/app/routes/auth/user.model.ts",
+    "target": "src/app/routes/article/article.model.ts",
+    "line": 1
+   },
+   {
+    "source": "src/app/routes/auth/user.model.ts",
+    "target": "src/app/routes/article/comment.model.ts",
+    "line": 2
+   },
+   {
+    "source": "src/app/routes/profile/profile.controller.ts",
+    "target": "src/app/routes/auth/auth.ts",
+    "line": 2
+   },
+   {
+    "source": "src/app/routes/profile/profile.controller.ts",
+    "target": "src/app/routes/profile/profile.service.ts",
+    "line": 3
+   },
+   {
+    "source": "src/app/routes/profile/profile.service.ts",
+    "target": "src/prisma/prisma-client.ts",
+    "line": 1
+   },
+   {
+    "source": "src/app/routes/profile/profile.service.ts",
+    "target": "src/app/routes/profile/profile.utils.ts",
+    "line": 2
+   },
+   {
+    "source": "src/app/routes/profile/profile.service.ts",
+    "target": "src/app/models/http-exception.model.ts",
+    "line": 3
+   },
+   {
+    "source": "src/app/routes/profile/profile.utils.ts",
+    "target": "src/app/routes/auth/user.model.ts",
+    "line": 1
+   },
+   {
+    "source": "src/app/routes/profile/profile.utils.ts",
+    "target": "src/app/routes/profile/profile.model.ts",
+    "line": 2
+   },
+   {
+    "source": "src/app/routes/routes.ts",
+    "target": "src/app/routes/tag/tag.controller.ts",
+    "line": 2
+   },
+   {
+    "source": "src/app/routes/routes.ts",
+    "target": "src/app/routes/article/article.controller.ts",
+    "line": 3
+   },
+   {
+    "source": "src/app/routes/routes.ts",
+    "target": "src/app/routes/auth/auth.controller.ts",
+    "line": 4
+   },
+   {
+    "source": "src/app/routes/routes.ts",
+    "target": "src/app/routes/profile/profile.controller.ts",
+    "line": 5
+   },
+   {
+    "source": "src/app/routes/tag/tag.controller.ts",
+    "target": "src/app/routes/auth/auth.ts",
+    "line": 2
+   },
+   {
+    "source": "src/app/routes/tag/tag.controller.ts",
+    "target": "src/app/routes/tag/tag.service.ts",
+    "line": 3
+   },
+   {
+    "source": "src/app/routes/tag/tag.service.ts",
+    "target": "src/prisma/prisma-client.ts",
+    "line": 1
+   },
+   {
+    "source": "src/app/routes/tag/tag.service.ts",
+    "target": "src/app/routes/tag/tag.model.ts",
+    "line": 2
+   },
+   {
+    "source": "src/main.ts",
+    "target": "src/app/routes/routes.ts",
+    "line": 4
+   },
+   {
+    "source": "src/main.ts",
+    "target": "src/app/models/http-exception.model.ts",
+    "line": 5
+   },
+   {
+    "source": "src/prisma/seed.ts",
+    "target": "src/app/routes/auth/registered-user.model.ts",
+    "line": 10
+   },
+   {
+    "source": "src/prisma/seed.ts",
+    "target": "src/app/routes/auth/auth.service.ts",
+    "line": 11
+   },
+   {
+    "source": "src/prisma/seed.ts",
+    "target": "src/app/routes/article/article.service.ts",
+    "line": 12
+   },
+   {
+    "source": "src/tests/prisma-mock.ts",
+    "target": "src/prisma/prisma-client.ts",
+    "line": 3
+   },
+   {
+    "source": "src/tests/services/article.service.test.ts",
+    "target": "src/tests/prisma-mock.ts",
+    "line": 1
+   },
+   {
+    "source": "src/tests/services/article.service.test.ts",
+    "target": "src/app/routes/article/article.service.ts",
+    "line": 2
+   },
+   {
+    "source": "src/tests/services/auth.service.test.ts",
+    "target": "src/app/routes/auth/auth.service.ts",
+    "line": 2
+   },
+   {
+    "source": "src/tests/services/auth.service.test.ts",
+    "target": "src/tests/prisma-mock.ts",
+    "line": 3
+   },
+   {
+    "source": "src/tests/services/profile.service.test.ts",
+    "target": "src/tests/prisma-mock.ts",
+    "line": 1
+   },
+   {
+    "source": "src/tests/services/profile.service.test.ts",
+    "target": "src/app/routes/profile/profile.service.ts",
+    "line": 2
+   },
+   {
+    "source": "src/tests/utils/profile.utils.test.ts",
+    "target": "src/app/routes/profile/profile.utils.ts",
+    "line": 1
+   }
+  ],
+  "tests": [
+   "e2e/src/server/server.spec.ts",
+   "src/tests/prisma-mock.ts",
+   "src/tests/services/article.service.test.ts",
+   "src/tests/services/auth.service.test.ts",
+   "src/tests/services/profile.service.test.ts",
+   "src/tests/services/tag.service.test.ts",
+   "src/tests/utils/profile.utils.test.ts"
+  ],
+  "routes_total": 23,
+  "api_total": 0,
+  "history_days": 90,
   "stats": [
    {
     "label": "Commit",
@@ -1044,11 +1710,11 @@
     {
      "source": "node-express-realworld-example-app",
      "target": "PostgreSQL",
-     "label": "uses",
+     "label": "inferred",
      "place": null
     }
    ],
-   "links_known": true
+   "links_known": false
   },
   "code_map": {
    "rows": [
@@ -1352,8 +2018,93 @@
   "window": "06 Oct 2023 and 04 Jan 2024",
   "api": [],
   "api_root": "",
-  "flows": [],
-  "flows_traced": 0,
+  "flows": [
+   {
+    "route": "GET /api/articles",
+    "place": {
+     "path": "src/app/routes/article/article.controller.ts",
+     "line": 30
+    },
+    "steps": [
+     {
+      "name": "inline handler",
+      "place": {
+       "path": "src/app/routes/article/article.controller.ts",
+       "line": 30
+      },
+      "caller": null,
+      "before": false
+     },
+     {
+      "name": "getArticles",
+      "place": {
+       "path": "src/app/routes/article/article.service.ts",
+       "line": 69
+      },
+      "caller": 0,
+      "before": false
+     }
+    ],
+    "reaches": []
+   },
+   {
+    "route": "POST /api/users",
+    "place": {
+     "path": "src/app/routes/auth/auth.controller.ts",
+     "line": 14
+    },
+    "steps": [
+     {
+      "name": "inline handler",
+      "place": {
+       "path": "src/app/routes/auth/auth.controller.ts",
+       "line": 14
+      },
+      "caller": null,
+      "before": false
+     },
+     {
+      "name": "createUser",
+      "place": {
+       "path": "src/app/routes/auth/auth.service.ts",
+       "line": 38
+      },
+      "caller": 0,
+      "before": false
+     }
+    ],
+    "reaches": []
+   },
+   {
+    "route": "GET /api/profiles/:username",
+    "place": {
+     "path": "src/app/routes/profile/profile.controller.ts",
+     "line": 14
+    },
+    "steps": [
+     {
+      "name": "inline handler",
+      "place": {
+       "path": "src/app/routes/profile/profile.controller.ts",
+       "line": 17
+      },
+      "caller": null,
+      "before": false
+     },
+     {
+      "name": "getProfile",
+      "place": {
+       "path": "src/app/routes/profile/profile.service.ts",
+       "line": 5
+      },
+      "caller": 0,
+      "before": false
+     }
+    ],
+    "reaches": []
+   }
+  ],
+  "flows_traced": 20,
   "routes": [
    {
     "kind": "Package script",
@@ -1569,14 +2320,10 @@
     "detail": "No GitHub Actions workflows were found, and other CI systems are not read."
    },
    {
-    "title": "How 20 of 20 routes are handled",
-    "detail": "Their handlers could not be found in the code, so they are not traced. Routes declared in OpenAPI files or written in other languages are not followed."
-   },
-   {
     "title": "Expected traffic, scale and why it was built this way",
     "detail": "These are rarely written in code, and this report does not guess them."
    }
   ]
  },
- "written_at": "2026-11-20"
+ "written_at": "2026-12-18"
 }

@@ -57,3 +57,16 @@ Render rebuilds the API only when the server's code changes
 - The server writes at most `PLUMB_DAILY_REPORTS` reports a day with a
   free model, so the key never costs money. A restart resets that count;
   OpenRouter's own daily limit on free models still applies.
+
+## Job recovery and limits
+
+With PLUMB_RETENTION_DAYS set to a positive number the worker prunes
+finished jobs older than that many days at startup and hourly. The blueprint
+uses seven. Unset or zero keeps finished jobs while the database persists.
+This controls job rows only. GitHub response files are reused for a day and
+the model answer cache is separate. Treat PLUMB_HOME as application data.
+
+The API exposes ready, worker_running and server_reports_left_today under
+/api/health. A completed analysis is available under /api/jobs/{id}/analysis
+even if optional writing is interrupted. The browser keeps a tab-scoped
+copy for recovery. Pin report links and keep downloads for long-term use.

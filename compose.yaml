@@ -14,9 +14,9 @@ services:
     image: plumb:local
     init: true
     ports:
-      - "8000:7860"
+      - "127.0.0.1:8000:7860"
     environment:
-      PLUMB_ALLOWED_ORIGINS: "http://localhost:8080"
+      PLUMB_ALLOWED_ORIGINS: "http://localhost:8080,http://127.0.0.1:8080"
       PLUMB_MODEL: ${PLUMB_MODEL:-}
       PLUMB_DAILY_REPORTS: ${PLUMB_DAILY_REPORTS:-6}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
@@ -27,11 +27,19 @@ services:
 
   site:
     image: plumb:local
-    depends_on: [api]
+    pull_policy: never
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
     init: true
     command: ["python", "-m", "http.server", "8080", "--directory", "/web"]
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     volumes:
       - ./web:/web:ro
 

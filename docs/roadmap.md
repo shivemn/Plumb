@@ -1,5 +1,7 @@
 # Roadmap
 
+The week-by-week entries below are historical notes. See the [release guide](../README.md) for the current workflow. The site has a configured API, a no-key report and browser regression checks. Revisit the Go miner only after profiling.
+
 About 16 weeks at 10 to 12 hours a week.
 
 | Weeks | Work | Done when |

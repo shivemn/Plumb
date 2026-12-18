@@ -27,6 +27,7 @@ from dataclasses import dataclass
 
 from plumb.model import Claim, Fact, FactSet, FileEvidence, RemovedClaim, Report, Section
 from plumb.system import DEPENDENCIES, IMAGES
+from plumb.writer.plan import PROMPT_REVISION
 from plumb.writer.write import Draft, DraftClaim
 
 _PATH = re.compile(
@@ -117,6 +118,31 @@ def check_claim(claim: DraftClaim, given: dict[str, Fact], all_ids: set[str]) ->
     ]
     if wrong:
         return Check(False, f"states numbers its facts do not: {', '.join(wrong)}")
+    # Matching nouns cannot establish polarity, obligation or direction.
+    if text.casefold().rstrip(".") not in {f.statement.casefold().rstrip(".") for f in cited}:
+        if re.search(
+            r"\b(never|no|not|without|cannot|neither|lacks?|excludes?|requires?|required|"
+            r"mandatory|must|only|optional)\b|n['’]t\b",
+            text,
+            re.I,
+        ):
+            return Check(False, "negation or requirement needs a direct source statement")
+        relation = re.compile(
+            r"([\w./-]+)\x60?\s+(uses|calls|imports|depends on|is used by)\s+\x60?([\w./-]+)", re.I
+        )
+        for left, verb, right in relation.findall(text):
+            right = right.rstrip(".")
+            if left.lower() in {"app", "service", "project", "repository", "it", "repo"}:
+                continue
+            if not any(
+                re.search(
+                    rf"(?<![\w.-]){re.escape(left)}\x60?\s+{verb}\s+\x60?{re.escape(right)}(?![\w-])",
+                    f.statement,
+                    re.I,
+                )
+                for f in cited
+            ):
+                return Check(False, "the cited facts do not establish this relationship")
     return Check(True)
 
 
@@ -166,6 +192,8 @@ def verify(drafts: list[Draft], facts: FactSet, model: str) -> Report:
         # extra ones are not wrong, so they are not listed as removed.
         sections.append(Section(id=spec.id, title=spec.title, claims=kept[: spec.max_claims]))
     return Report(
+        analyzer_revision=facts.analyzer_revision,
+        prompt_revision=PROMPT_REVISION,
         repo=facts.repo,
         kind=facts.kind,
         model=model,

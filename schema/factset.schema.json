@@ -217,6 +217,18 @@
       "title": "Schema Version",
       "type": "integer"
     },
+    "analyzer_revision": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Analyzer Revision"
+    },
     "repo": {
       "$ref": "#/$defs/RepoRef"
     },

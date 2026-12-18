@@ -21,6 +21,8 @@ import {
   whenSeen,
 } from "./common.js";
 
+import {explorer, exportsFor} from "./explore.js";
+
 const ORDER = {
   service: ["system", "flow", "entry_points", "structure", "hot_spots", "contribute", "gaps"],
   library: ["api", "system", "structure", "hot_spots", "contribute", "gaps"],
@@ -58,7 +60,7 @@ async function start() {
   }
   const report = await getJSON(`reports/${slug}.json`);
   document.title = `${report.repo.owner}/${report.repo.name} · Plumb`;
-  show(root, render(report, { download: { href: `reports/${slug}.md`, name: `${report.repo.name}-plumb.md`, text: "Download Markdown" } }));
+  show(root, render(report, {snapshot:true}));
 }
 
 // Put a rendered report on the page and wire up its moving parts.
@@ -81,8 +83,8 @@ export function render(report, options = {}) {
   }
   const kept = report.sections.reduce((n, s) => n + s.claims.length, 0);
   const removed = report.removed.filter((r) => r.text).length;
-  const statsWanted = ["Language", "Lines of code", "Source files", "Authors in 90 days"];
-  const stats = ctx.views.stats.filter((s) => statsWanted.includes(s.label));
+  const statsWanted = ["Language", "Lines of code", "Source files"];
+  const stats = ctx.views.stats.filter((s) => statsWanted.includes(s.label) || s.label.startsWith("Authors in "));
   const overview = claimsBy.get("overview") || [];
 
   return shell(h(
@@ -97,9 +99,12 @@ export function render(report, options = {}) {
         { class: "commit" },
         "At commit ",
         h("a", { href: githubCommit(report.repo, report.repo.commit), class: "mono", text: report.repo.commit.slice(0, 7) }),
-        report.model ? (report.written_at ? `, explained on ${niceDate(report.written_at)}` : "") : ". Not explained yet",
-        report.model ? ` by ${modelName(report.model)}.` : ".",
+        options.snapshot ? " · Example snapshot" : " · Public analysis",
+        report.written_at ? " · "+niceDate(report.written_at) : "",
+        report.mode === "analysis" ? " · Extracted from code" : " · AI interpretation by "+modelName(report.model),
+        options.snapshot ? h("a",{class:"refresh",href:"./?repo="+encodeURIComponent(report.repo.owner+"/"+report.repo.name),text:"Analyze latest →"}) : null,
       ),
+      exportsFor(report),
     ),
     h(
       "div",
@@ -108,7 +113,7 @@ export function render(report, options = {}) {
         "nav",
         { class: "spine", "aria-label": "Contents" },
         h("span", { class: "bob", "aria-hidden": "true" }, bobShape()),
-        h("a", { href: "#top-summary", text: "In short" }),
+        h("a", { href: "#top-summary", text: "In short" }), h("a",{href:"#explore",text:"Explore"}),
         sections.map((s) => h("a", { href: `#${s.id}`, text: s.title })),
         h(
           "div",
@@ -120,7 +125,6 @@ export function render(report, options = {}) {
       h(
         "main",
         { class: "report", id: "main" },
-        options.lead || null,
         h(
           "section",
           { id: "top-summary", "aria-label": "In short" },
@@ -129,9 +133,11 @@ export function render(report, options = {}) {
             "dl",
             { class: "stats" },
             stats.map((s) => h("div", {}, h("dt", { text: s.label }), h("dd", { text: s.value }))),
-            report.model ? h("div", { class: "checked" }, h("dt", { text: "Sentences checked" }), h("dd", { text: `${kept} kept, ${removed} removed` })) : null,
+            report.mode === "analysis" ? h("div",{class:"checked"},h("dt",{text:"Source facts"}),h("dd",{text:String(report.facts.length)})) : h("div", { class: "checked" }, h("dt", { text: "References checked" }), h("dd", { text: `${kept} kept, ${removed} removed` })),
           ),
         ),
+        explorer(report, ids=>sources(ctx,ids)),
+        options.lead || null,
         sections.map((s) => h("section", { class: "section", id: s.id, "aria-labelledby": `${s.id}-h` }, h("h2", { id: `${s.id}-h`, text: s.title }), s.node)),
       ),
     ),
@@ -154,7 +160,7 @@ function wireSpine() {
       const on = a.getAttribute("href") === `#${id}`;
       a.setAttribute("aria-current", on ? "true" : "false");
       if (on && bob) bob.style.transform = `translateY(${a.offsetTop + a.offsetHeight / 2 - 8}px)`;
-      if (on && getComputedStyle(spine).display === "flex") a.scrollIntoView({ block: "nearest", inline: "center" });
+      if (on && getComputedStyle(spine).display === "flex") spine.scrollLeft = a.offsetLeft - (spine.clientWidth - a.offsetWidth) / 2;
     }
   };
   // The current section is the last one whose top has passed a third of the
@@ -203,7 +209,9 @@ function wireSources() {
     if (!event.target.closest("details.src")) for (const d of document.querySelectorAll("details.src[open]")) d.open = false;
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") for (const d of document.querySelectorAll("details.src[open]")) d.open = false;
+    if (event.key === "Escape") for (const d of document.querySelectorAll("details.src[open]")) {
+      d.open = false;d.querySelector("summary").focus();
+    }
   });
 }
 
@@ -247,7 +255,7 @@ function sources(ctx, factIds) {
     "details",
     { class: "src" },
     h("summary", { "aria-label": `${plural(links.length, "source")}`, text: String(links.length) }),
-    h("div", { class: "pop", role: "group", "aria-label": "Sources" }, links.slice(0, 8), links.length > 8 ? h("span", { text: `and ${links.length - 8} more` }) : null, h("span", { class: "said", text: `From: ${said.join(" · ")}`.slice(0, 400) })),
+    h("div", { class: "pop", role: "group", "aria-label": "Sources" }, links, h("span", { class: "said", text: `From: ${said.join(" · ")}` })),
   );
 }
 
@@ -266,7 +274,20 @@ function drawer(label, content) {
 }
 
 function table(head, rows) {
-  return h("table", {}, h("thead", {}, h("tr", {}, head.map((t) => h("th", { scope: "col", text: t })))), h("tbody", {}, rows));
+  const body=h("tbody");
+  const status=h("p",{class:"note","aria-live":"polite"});
+  const more=h("button",{class:"pill",type:"button",text:"Show more",onclick:()=>{limit+=30;draw();}});
+  let limit=30;
+  const field=h("input",{class:"filter",type:"search",placeholder:"Filter by name or file","aria-label":"Filter by name or file",oninput:()=>{limit=30;draw();}});
+  function draw(){
+    const q=field.value.trim().toLowerCase();
+    const shown=rows.filter(row=>!q||row.textContent.toLowerCase().includes(q));
+    body.replaceChildren(...shown.slice(0,limit));
+    status.textContent=Math.min(limit,shown.length)+" of "+shown.length+(q?" matches":" entries");
+    more.hidden=limit>=shown.length;
+  }
+  draw();
+  return h("div",{},field,status,h("div",{class:"table-wrap"},h("table",{},h("thead",{},h("tr",{},head.map(text=>h("th",{text})))),body)),more);
 }
 
 const SECTION = {
@@ -300,7 +321,7 @@ const SECTION = {
     );
     return fragment([
       claims.length ? h("p", { class: "prose" }, prose(ctx, claims)) : null,
-      names.length ? drawer(`All ${plural(names.length, "public name")}${ctx.views.api_root ? `, from ${ctx.views.api_root}` : ""}`, table(["Name", "Kind", "What it does", "Defined in"], rows)) : null,
+      names.length ? drawer(`${plural(names.length, "public name")}${ctx.views.api_root ? `, from ${ctx.views.api_root}` : ""}`, table(["Name", "Kind", "What it does", "Defined in"], rows)) : null,
     ]);
   },
 
@@ -313,7 +334,7 @@ const SECTION = {
     const rows = routes.map((r) => h("tr", {}, h("td", {}, h("code", { text: r.name }), r.framework ? h("span", { class: "tag", text: `  ${r.framework}` }) : null), h("td", { class: "tag", text: r.kind }), h("td", {}, placeLink(ctx, r.place))));
     return fragment([
       claims.length ? h("p", { class: "prose" }, prose(ctx, claims)) : null,
-      routes.length ? drawer(`All ${label}`, table(["Name", "Kind", "Where"], rows)) : null,
+      routes.length ? drawer(`${label}`, table(["Name", "Kind", "Where"], rows)) : null,
     ]);
   },
 
@@ -426,6 +447,7 @@ function systemFigure(ctx, view) {
     path.setAttribute("d", `M${x1} ${y1} C${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}`);
     path.setAttribute("marker-end", "url(#tip)");
     path.style.setProperty("--i", String(index++));
+    if(link.label==="inferred") path.classList.add("inferred");
     layer.append(path);
     if (x2 - x1 >= 64 && (link.source === "Clients" || links.length <= 5)) canvas.append(h("div", { class: "link-label", style: `left:${mid - 30}px;top:${(y1 + y2) / 2 - 16}px`, text: link.label }));
   }
@@ -472,7 +494,7 @@ function systemFigure(ctx, view) {
     { class: "figure" },
     figure,
     h("div", { class: "legend" }, h("span", {}, h("i"), "Runs from this repo"), h("span", {}, h("i", { class: "store" }), "Stores data"), h("span", {}, h("i", { class: "outside" }), "Outside this repo"), h("span", { class: "legend-hint", text: "Select a part to see where it was found." }), h("span", { class: "swipe-hint", text: "Swipe the diagram sideways to see all of it." })),
-    view.links_known ? null : h("p", { class: "note", text: "No file says which service uses which store, so no arrows are drawn between them." }),
+    view.links_known ? null : h("p", { class: "note", text: "Dotted connections are inferred from detected components. Some may be optional." }),
     detail,
   );
 }
@@ -487,6 +509,7 @@ function partDetail(ctx, name, part, links) {
     { class: "part-detail reveal-in" },
     h("b", { text: name }),
     `: ${part.detail}`,
+    uses.map(l=>h("div",{},l.label+" → "+l.target+" ",l.place?placeLink(ctx,l.place):null)),
     h("div", {}, part.places.map((pl, i) => [i ? ", " : "Found in ", placeLink(ctx, pl, `${pl.path}${pl.line ? `:${pl.line}` : ""}`)])),
   );
 }

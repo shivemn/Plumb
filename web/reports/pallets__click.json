@@ -1,45 +1,24 @@
 {
  "schema_version": 1,
+ "analyzer_revision": 1,
+ "prompt_revision": null,
  "repo": {
   "owner": "pallets",
   "name": "click",
   "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"
  },
  "kind": "library",
- "model": "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free",
+ "mode": "analysis",
+ "model": "plumb:analysis",
  "sections": [
   {
    "id": "overview",
-   "title": "Overview",
+   "title": "In short",
    "claims": [
     {
-     "text": "This repository is a Python library with 17 source files totaling 12,823 lines of code.",
+     "text": "Explore the public function argument in src/click/decorators.py.",
      "fact_ids": [
-      "f1",
-      "f2"
-     ]
-    },
-    {
-     "text": "It includes a single shell script file of 7 lines.",
-     "fact_ids": [
-      "f3"
-     ]
-    },
-    {
-     "text": "The project uses a pyproject.toml file for build configuration.",
-     "fact_ids": [
-      "f22"
-     ]
-    },
-    {
-     "text": "Continuous integration is managed through six GitHub Actions workflows.",
-     "fact_ids": [
-      "f6",
-      "f7",
-      "f8",
-      "f9",
-      "f10",
-      "f11"
+      "f30"
      ]
     }
    ]
@@ -49,64 +28,27 @@
    "title": "What it lets your code do",
    "claims": [
     {
-     "text": "The library provides decorators for building command-line interfaces: command creates a Command with a callback, group creates a Group with a callback, argument attaches an argument, option attaches an option, confirmation_option adds a --yes prompt, custom_version_option adds a --version with a custom callback, help_option adds a --help that prints help and exits, version_option adds a --version that prints the version and exits, password_option adds a --password prompt with hidden input, pass_context marks a callback to receive the context, pass_obj passes the context object, and make_pass_decorator creates a decorator for a given object type.",
+     "text": "src/click/__init__.py makes 64 names public for code that uses click: 31 functions, 17 classes, 6 names, 10 exceptions.",
      "fact_ids": [
-      "f30",
-      "f31",
-      "f32",
-      "f33",
-      "f34",
-      "f35",
-      "f36",
-      "f37",
-      "f38",
-      "f39",
-      "f40",
-      "f41"
+      "f29"
      ]
     },
     {
-     "text": "Terminal interaction utilities include clear to clear the screen, confirm for yes/no prompts, echo_via_pager to show text via a pager, edit to open text in an editor, get_pager_file as a context manager for pager output, getchar to fetch a single character, launch to open a URL or file in the default viewer, pause to wait for a key press, progressbar to show a progress bar while iterating, prompt for user input, secho to print styled text, style to apply ANSI styles, and unstyle to remove ANSI styling.",
+     "text": "Public function command(name, cls, **attrs) in src/click/decorators.py: Creates a new Command and uses the decorated function as callback.",
      "fact_ids": [
-      "f44",
-      "f45",
-      "f46",
-      "f47",
-      "f48",
-      "f49",
-      "f50",
-      "f51",
-      "f52",
-      "f53",
-      "f54",
-      "f55",
-      "f56"
+      "f31"
      ]
     },
     {
-     "text": "Utility functions provide echo to print a message with a newline, format_filename to format a filename for display, and get_app_dir to get the application config directory.",
+     "text": "Public function confirmation_option(*param_decls, **kwargs) in src/click/decorators.py: Add a `--yes` option which shows a prompt before continuing if not passed.",
      "fact_ids": [
-      "f57",
-      "f58",
-      "f59"
+      "f32"
      ]
     },
     {
-     "text": "The wrap_text function in formatting intelligently wraps text.",
+     "text": "Public function custom_version_option(callback, *param_decls, **kwargs) in src/click/decorators.py: Add a `--version` option whose output is produced by `callback`.",
      "fact_ids": [
-      "f42"
-     ]
-    },
-    {
-     "text": "The get_current_context function returns the current click context.",
-     "fact_ids": [
-      "f43"
-     ]
-    },
-    {
-     "text": "The library defines ten public exceptions: Abort, BadArgumentUsage, BadOptionUsage, BadParameter, ClickException, FileError, MissingParameter, NoSuchCommand, NoSuchOption, and UsageError.",
-     "fact_ids": [
-      "f60"
+      "f33"
      ]
     }
    ]
@@ -116,42 +58,21 @@
    "title": "Code map",
    "claims": [
     {
-     "text": "The repository contains 17 Python source files totaling 12,823 lines and one shell file with 7 lines.",
+     "text": "Code in tests uses code in src/click (74 references).",
      "fact_ids": [
-      "f2",
-      "f3"
+      "f71"
      ]
     },
     {
-     "text": "Test code depends on src/click with 74 references from tests and 20 references from tests/test_utils.",
+     "text": "Code in tests/test_utils uses code in src/click (20 references).",
      "fact_ids": [
-      "f73",
-      "f74"
+      "f72"
      ]
     },
     {
-     "text": "src/click/__init__.py is the most depended-upon file, used by 51 other files.",
+     "text": "src/click/__init__.py is used by 51 other files.",
      "fact_ids": [
-      "f75"
-     ]
-    },
-    {
-     "text": "src/click/_compat.py is used by 17 other files.",
-     "fact_ids": [
-      "f76"
-     ]
-    },
-    {
-     "text": "src/click/core.py and src/click/utils.py are each used by 12 other files.",
-     "fact_ids": [
-      "f77",
-      "f78"
-     ]
-    },
-    {
-     "text": "src/click/exceptions.py is used by 9 other files.",
-     "fact_ids": [
-      "f79"
+      "f73"
      ]
     }
    ]
@@ -161,102 +82,15 @@
    "title": "Hot spots",
    "claims": [
     {
-     "text": "Between 18 Aug 2026 and 16 Nov 2026 there were 45 commits.",
+     "text": "45 commits between 18 Aug 2026 and 16 Nov 2026.",
      "fact_ids": [
-      "f80"
+      "f78"
      ]
     },
     {
-     "text": "src/click/core.py changed in 14 commits by 1 author.",
+     "text": "src/click/core.py changed in 14 commits by 1 author between 18 Aug 2026 and 16 Nov 2026.",
      "fact_ids": [
-      "f81"
-     ]
-    },
-    {
-     "text": "tests/test_options.py changed in 10 commits by 1 author.",
-     "fact_ids": [
-      "f82"
-     ]
-    },
-    {
-     "text": "tests/test_arguments.py changed in 8 commits by 1 author.",
-     "fact_ids": [
-      "f83"
-     ]
-    },
-    {
-     "text": "tests/test_deprecations.py changed in 5 commits by 1 author.",
-     "fact_ids": [
-      "f84"
-     ]
-    },
-    {
-     "text": "src/click/_termui_impl.py and tests/test_termui.py each changed in 4 commits by 1 author.",
-     "fact_ids": [
-      "f85",
-      "f86"
-     ]
-    },
-    {
-     "text": "tests/test_basic.py changed in 3 commits by 2 authors.",
-     "fact_ids": [
-      "f87"
-     ]
-    },
-    {
-     "text": "src/click/testing.py, src/click/utils.py, and tests/test_testing.py each changed in 3 commits by 1 author.",
-     "fact_ids": [
-      "f88",
-      "f89",
-      "f90"
-     ]
-    },
-    {
-     "text": "src/click/core.py and tests/test_options.py changed together in 9 commits.",
-     "fact_ids": [
-      "f91"
-     ]
-    },
-    {
-     "text": "src/click/core.py and tests/test_arguments.py changed together in 8 commits.",
-     "fact_ids": [
-      "f92"
-     ]
-    },
-    {
-     "text": "tests/test_arguments.py and tests/test_options.py changed together in 6 commits.",
-     "fact_ids": [
-      "f93"
-     ]
-    },
-    {
-     "text": "src/click/core.py and tests/test_deprecations.py changed together in 5 commits.",
-     "fact_ids": [
-      "f94"
-     ]
-    },
-    {
-     "text": "tests/test_arguments.py and tests/test_deprecations.py changed together in 5 commits.",
-     "fact_ids": [
-      "f95"
-     ]
-    },
-    {
-     "text": "tests/test_deprecations.py and tests/test_options.py changed together in 5 commits.",
-     "fact_ids": [
-      "f96"
-     ]
-    },
-    {
-     "text": "src/click/testing.py and tests/test_testing.py changed together in 3 commits.",
-     "fact_ids": [
-      "f97"
-     ]
-    },
-    {
-     "text": "src/click/_termui_impl.py and tests/test_termui.py changed together in 3 commits.",
-     "fact_ids": [
-      "f98"
+      "f79"
      ]
     }
    ]
@@ -266,47 +100,33 @@
    "title": "How to contribute",
    "claims": [
     {
-     "text": "The contribution guide is at docs/contributing.md and includes sections on Extra Test Environments, Code Style, and Formatting.",
+     "text": "Contribution guide docs/contributing.md has a section \"Extra Test Environments\".",
      "fact_ids": [
-      "f66",
-      "f67",
+      "f66"
+     ]
+    },
+    {
+     "text": "Contribution guide docs/contributing.md has a section \"Code Style\".",
+     "fact_ids": [
+      "f67"
+     ]
+    },
+    {
+     "text": "Contribution guide docs/contributing.md has a section \"Formatting\".",
+     "fact_ids": [
       "f68"
      ]
     },
     {
-     "text": "CI runs tests with uv run --locked --no-default-groups --group dev tox run.",
+     "text": "A CI step in job flask-tests of .github/workflows/nightly.yaml runs: uv sync --all-extras (this job checks out pallets/flask, so it tests that repository against this one rather than this repository's own code).",
+     "fact_ids": [
+      "f69"
+     ]
+    },
+    {
+     "text": "A CI step in job race-tests of .github/workflows/nightly.yaml runs: uv run --locked --no-default-groups --group dev tox run.",
      "fact_ids": [
       "f61"
-     ]
-    },
-    {
-     "text": "CI runs type checking with uv run --locked --no-default-groups --group dev tox run -e typing.",
-     "fact_ids": [
-      "f65"
-     ]
-    },
-    {
-     "text": "CI runs pre-commit checks with uv run --locked --no-default-groups --group pre-commit pre-commit run --show-diff-on-failure --color=always --all-files.",
-     "fact_ids": [
-      "f62"
-     ]
-    },
-    {
-     "text": "CI builds the package with uv build.",
-     "fact_ids": [
-      "f63"
-     ]
-    },
-    {
-     "text": "Recently closed pull requests were merged a median of 27 hours after being opened.",
-     "fact_ids": [
-      "f71"
-     ]
-    },
-    {
-     "text": "First review by someone other than the author came a median of 25 hours after opening.",
-     "fact_ids": [
-      "f72"
      ]
     }
    ]
@@ -360,6 +180,38 @@
     {
      "kind": "file",
      "path": ".devcontainer/on-create-command.sh",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f4",
+   "topic": "skipped",
+   "statement": "1 generated file left out of the analysis",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "uv.lock",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f5",
+   "topic": "skipped",
+   "statement": "38 example files left out of the analysis",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "examples/README",
+     "start_line": null,
+     "end_line": null
+    },
+    {
+     "kind": "file",
+     "path": "docs/conf.py",
      "start_line": null,
      "end_line": null
     }
@@ -444,6 +296,136 @@
    ]
   },
   {
+   "id": "f12",
+   "topic": "build",
+   "statement": "Build or deploy file examples/aliases/pyproject.toml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "examples/aliases/pyproject.toml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f13",
+   "topic": "build",
+   "statement": "Build or deploy file examples/colors/pyproject.toml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "examples/colors/pyproject.toml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f14",
+   "topic": "build",
+   "statement": "Build or deploy file examples/completion/pyproject.toml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "examples/completion/pyproject.toml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f15",
+   "topic": "build",
+   "statement": "Build or deploy file examples/complex/pyproject.toml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "examples/complex/pyproject.toml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f16",
+   "topic": "build",
+   "statement": "Build or deploy file examples/imagepipe/pyproject.toml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "examples/imagepipe/pyproject.toml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f17",
+   "topic": "build",
+   "statement": "Build or deploy file examples/inout/pyproject.toml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "examples/inout/pyproject.toml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f18",
+   "topic": "build",
+   "statement": "Build or deploy file examples/naval/pyproject.toml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "examples/naval/pyproject.toml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f19",
+   "topic": "build",
+   "statement": "Build or deploy file examples/repo/pyproject.toml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "examples/repo/pyproject.toml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f20",
+   "topic": "build",
+   "statement": "Build or deploy file examples/termui/pyproject.toml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "examples/termui/pyproject.toml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f21",
+   "topic": "build",
+   "statement": "Build or deploy file examples/validation/pyproject.toml",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "examples/validation/pyproject.toml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
    "id": "f22",
    "topic": "build",
    "statement": "Build or deploy file pyproject.toml",
@@ -451,6 +433,97 @@
     {
      "kind": "file",
      "path": "pyproject.toml",
+     "start_line": null,
+     "end_line": null
+    }
+   ]
+  },
+  {
+   "id": "f23",
+   "topic": "settings",
+   "statement": "Setting COMP_CWORD is read from the environment in src/click/shell_completion.py",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/click/shell_completion.py",
+     "start_line": 433,
+     "end_line": 433
+    }
+   ]
+  },
+  {
+   "id": "f24",
+   "topic": "settings",
+   "statement": "Setting COMP_WORDS is read from the environment in src/click/shell_completion.py",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/click/shell_completion.py",
+     "start_line": 432,
+     "end_line": 432
+    }
+   ]
+  },
+  {
+   "id": "f25",
+   "topic": "settings",
+   "statement": "Setting LESS is read from the environment in src/click/_termui_impl.py",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/click/_termui_impl.py",
+     "start_line": 577,
+     "end_line": 577
+    }
+   ]
+  },
+  {
+   "id": "f26",
+   "topic": "settings",
+   "statement": "Setting PAGER is read from the environment in src/click/_termui_impl.py",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/click/_termui_impl.py",
+     "start_line": 467,
+     "end_line": 467
+    }
+   ]
+  },
+  {
+   "id": "f27",
+   "topic": "settings",
+   "statement": "Setting TERM is read from the environment in src/click/_termui_impl.py",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/click/_termui_impl.py",
+     "start_line": 474,
+     "end_line": 474
+    }
+   ]
+  },
+  {
+   "id": "f28",
+   "topic": "settings",
+   "statement": "Setting XDG_CONFIG_HOME is read from the environment in src/click/utils.py",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/click/utils.py",
+     "start_line": 512,
+     "end_line": 512
+    }
+   ]
+  },
+  {
+   "id": "f29",
+   "topic": "public_api",
+   "statement": "src/click/__init__.py makes 64 names public for code that uses click: 31 functions, 17 classes, 6 names, 10 exceptions",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": "src/click/__init__.py",
      "start_line": null,
      "end_line": null
     }
@@ -1103,6 +1176,19 @@
    ]
   },
   {
+   "id": "f64",
+   "topic": "contribute",
+   "statement": "CI step \"create release\" in job create-release of .github/workflows/publish.yaml runs: gh release create --draft --repo ${GITHUB_REPOSITORY} ${GITHUB_REF_NAME} dist/*",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/publish.yaml",
+     "start_line": 43,
+     "end_line": 43
+    }
+   ]
+  },
+  {
    "id": "f65",
    "topic": "contribute",
    "statement": "A CI step in job typing of .github/workflows/tests.yaml runs: uv run --locked --no-default-groups --group dev tox run -e typing",
@@ -1155,45 +1241,33 @@
    ]
   },
   {
+   "id": "f69",
+   "topic": "contribute",
+   "statement": "A CI step in job flask-tests of .github/workflows/nightly.yaml runs: uv sync --all-extras (this job checks out pallets/flask, so it tests that repository against this one rather than this repository's own code)",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/nightly.yaml",
+     "start_line": 64,
+     "end_line": 64
+    }
+   ]
+  },
+  {
+   "id": "f70",
+   "topic": "contribute",
+   "statement": "A CI step in job flask-tests of .github/workflows/nightly.yaml runs: uv run --with \"git+https://github.com/pallets/click.git@${CLICK_REF}\" -- pytest (this job checks out pallets/flask, so it tests that repository against this one rather than this repository's own code)",
+   "evidence": [
+    {
+     "kind": "file",
+     "path": ".github/workflows/nightly.yaml",
+     "start_line": 67,
+     "end_line": 67
+    }
+   ]
+  },
+  {
    "id": "f71",
-   "topic": "activity",
-   "statement": "Recently closed pull requests were merged a median of 27 hours after being opened (26 merged pull requests measured)",
-   "evidence": [
-    {
-     "kind": "issue",
-     "number": 3921
-    },
-    {
-     "kind": "issue",
-     "number": 3919
-    },
-    {
-     "kind": "issue",
-     "number": 3899
-    }
-   ]
-  },
-  {
-   "id": "f72",
-   "topic": "activity",
-   "statement": "Their first review by someone other than the author came a median of 25 hours after opening (6 pull requests measured)",
-   "evidence": [
-    {
-     "kind": "issue",
-     "number": 3921
-    },
-    {
-     "kind": "issue",
-     "number": 3919
-    },
-    {
-     "kind": "issue",
-     "number": 3899
-    }
-   ]
-  },
-  {
-   "id": "f73",
    "topic": "structure",
    "statement": "Code in tests uses code in src/click (74 references)",
    "evidence": [
@@ -1218,7 +1292,7 @@
    ]
   },
   {
-   "id": "f74",
+   "id": "f72",
    "topic": "structure",
    "statement": "Code in tests/test_utils uses code in src/click (20 references)",
    "evidence": [
@@ -1243,7 +1317,7 @@
    ]
   },
   {
-   "id": "f75",
+   "id": "f73",
    "topic": "structure",
    "statement": "src/click/__init__.py is used by 51 other files",
    "evidence": [
@@ -1268,7 +1342,7 @@
    ]
   },
   {
-   "id": "f76",
+   "id": "f74",
    "topic": "structure",
    "statement": "src/click/_compat.py is used by 17 other files",
    "evidence": [
@@ -1293,7 +1367,7 @@
    ]
   },
   {
-   "id": "f77",
+   "id": "f75",
    "topic": "structure",
    "statement": "src/click/core.py is used by 12 other files",
    "evidence": [
@@ -1318,7 +1392,7 @@
    ]
   },
   {
-   "id": "f78",
+   "id": "f76",
    "topic": "structure",
    "statement": "src/click/utils.py is used by 12 other files",
    "evidence": [
@@ -1343,7 +1417,7 @@
    ]
   },
   {
-   "id": "f79",
+   "id": "f77",
    "topic": "structure",
    "statement": "src/click/exceptions.py is used by 9 other files",
    "evidence": [
@@ -1368,7 +1442,7 @@
    ]
   },
   {
-   "id": "f80",
+   "id": "f78",
    "topic": "history",
    "statement": "45 commits between 18 Aug 2026 and 16 Nov 2026",
    "evidence": [
@@ -1387,7 +1461,7 @@
    ]
   },
   {
-   "id": "f81",
+   "id": "f79",
    "topic": "history",
    "statement": "src/click/core.py changed in 14 commits by 1 author between 18 Aug 2026 and 16 Nov 2026",
    "evidence": [
@@ -1412,7 +1486,7 @@
    ]
   },
   {
-   "id": "f82",
+   "id": "f80",
    "topic": "history",
    "statement": "tests/test_options.py changed in 10 commits by 1 author between 18 Aug 2026 and 16 Nov 2026",
    "evidence": [
@@ -1437,7 +1511,7 @@
    ]
   },
   {
-   "id": "f83",
+   "id": "f81",
    "topic": "history",
    "statement": "tests/test_arguments.py changed in 8 commits by 1 author between 18 Aug 2026 and 16 Nov 2026",
    "evidence": [
@@ -1462,7 +1536,7 @@
    ]
   },
   {
-   "id": "f84",
+   "id": "f82",
    "topic": "history",
    "statement": "tests/test_deprecations.py changed in 5 commits by 1 author between 18 Aug 2026 and 16 Nov 2026",
    "evidence": [
@@ -1487,7 +1561,7 @@
    ]
   },
   {
-   "id": "f85",
+   "id": "f83",
    "topic": "history",
    "statement": "src/click/_termui_impl.py changed in 4 commits by 1 author between 18 Aug 2026 and 16 Nov 2026",
    "evidence": [
@@ -1512,7 +1586,7 @@
    ]
   },
   {
-   "id": "f86",
+   "id": "f84",
    "topic": "history",
    "statement": "tests/test_termui.py changed in 4 commits by 1 author between 18 Aug 2026 and 16 Nov 2026",
    "evidence": [
@@ -1537,7 +1611,7 @@
    ]
   },
   {
-   "id": "f87",
+   "id": "f85",
    "topic": "history",
    "statement": "tests/test_basic.py changed in 3 commits by 2 authors between 18 Aug 2026 and 16 Nov 2026",
    "evidence": [
@@ -1562,7 +1636,7 @@
    ]
   },
   {
-   "id": "f88",
+   "id": "f86",
    "topic": "history",
    "statement": "src/click/testing.py changed in 3 commits by 1 author between 18 Aug 2026 and 16 Nov 2026",
    "evidence": [
@@ -1587,7 +1661,7 @@
    ]
   },
   {
-   "id": "f89",
+   "id": "f87",
    "topic": "history",
    "statement": "src/click/utils.py changed in 3 commits by 1 author between 18 Aug 2026 and 16 Nov 2026",
    "evidence": [
@@ -1612,7 +1686,7 @@
    ]
   },
   {
-   "id": "f90",
+   "id": "f88",
    "topic": "history",
    "statement": "tests/test_testing.py changed in 3 commits by 1 author between 18 Aug 2026 and 16 Nov 2026",
    "evidence": [
@@ -1637,7 +1711,7 @@
    ]
   },
   {
-   "id": "f91",
+   "id": "f89",
    "topic": "history",
    "statement": "src/click/core.py and tests/test_options.py changed in the same commit 9 times between 18 Aug 2026 and 16 Nov 2026",
    "evidence": [
@@ -1656,7 +1730,7 @@
    ]
   },
   {
-   "id": "f92",
+   "id": "f90",
    "topic": "history",
    "statement": "src/click/core.py and tests/test_arguments.py changed in the same commit 8 times between 18 Aug 2026 and 16 Nov 2026",
    "evidence": [
@@ -1675,7 +1749,7 @@
    ]
   },
   {
-   "id": "f93",
+   "id": "f91",
    "topic": "history",
    "statement": "tests/test_arguments.py and tests/test_options.py changed in the same commit 6 times between 18 Aug 2026 and 16 Nov 2026",
    "evidence": [
@@ -1694,7 +1768,7 @@
    ]
   },
   {
-   "id": "f94",
+   "id": "f92",
    "topic": "history",
    "statement": "src/click/core.py and tests/test_deprecations.py changed in the same commit 5 times between 18 Aug 2026 and 16 Nov 2026",
    "evidence": [
@@ -1713,7 +1787,7 @@
    ]
   },
   {
-   "id": "f95",
+   "id": "f93",
    "topic": "history",
    "statement": "tests/test_arguments.py and tests/test_deprecations.py changed in the same commit 5 times between 18 Aug 2026 and 16 Nov 2026",
    "evidence": [
@@ -1732,7 +1806,7 @@
    ]
   },
   {
-   "id": "f96",
+   "id": "f94",
    "topic": "history",
    "statement": "tests/test_deprecations.py and tests/test_options.py changed in the same commit 5 times between 18 Aug 2026 and 16 Nov 2026",
    "evidence": [
@@ -1751,7 +1825,7 @@
    ]
   },
   {
-   "id": "f97",
+   "id": "f95",
    "topic": "history",
    "statement": "src/click/testing.py and tests/test_testing.py changed in the same commit 3 times between 18 Aug 2026 and 16 Nov 2026",
    "evidence": [
@@ -1770,7 +1844,7 @@
    ]
   },
   {
-   "id": "f98",
+   "id": "f96",
    "topic": "history",
    "statement": "src/click/_termui_impl.py and tests/test_termui.py changed in the same commit 3 times between 18 Aug 2026 and 16 Nov 2026",
    "evidence": [
@@ -1790,6 +1864,1667 @@
   }
  ],
  "views": {
+  "imports": [
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/core.py",
+    "line": 10
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/core.py",
+    "line": 11
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/core.py",
+    "line": 12
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/core.py",
+    "line": 13
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/core.py",
+    "line": 14
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/core.py",
+    "line": 15
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/core.py",
+    "line": 16
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/core.py",
+    "line": 17
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/decorators.py",
+    "line": 18
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/decorators.py",
+    "line": 19
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/decorators.py",
+    "line": 20
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/decorators.py",
+    "line": 21
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/decorators.py",
+    "line": 22
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/decorators.py",
+    "line": 23
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/decorators.py",
+    "line": 24
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/decorators.py",
+    "line": 25
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/decorators.py",
+    "line": 26
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/decorators.py",
+    "line": 27
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/decorators.py",
+    "line": 28
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/decorators.py",
+    "line": 29
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/exceptions.py",
+    "line": 30
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/exceptions.py",
+    "line": 31
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/exceptions.py",
+    "line": 32
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/exceptions.py",
+    "line": 33
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/exceptions.py",
+    "line": 34
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/exceptions.py",
+    "line": 35
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/exceptions.py",
+    "line": 36
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/exceptions.py",
+    "line": 37
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/exceptions.py",
+    "line": 38
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/exceptions.py",
+    "line": 39
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/formatting.py",
+    "line": 40
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/formatting.py",
+    "line": 41
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/globals.py",
+    "line": 42
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/termui.py",
+    "line": 43
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/termui.py",
+    "line": 44
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/termui.py",
+    "line": 45
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/termui.py",
+    "line": 46
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/termui.py",
+    "line": 47
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/termui.py",
+    "line": 48
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/termui.py",
+    "line": 49
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/termui.py",
+    "line": 50
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/termui.py",
+    "line": 51
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/termui.py",
+    "line": 52
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/termui.py",
+    "line": 53
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/termui.py",
+    "line": 54
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/termui.py",
+    "line": 55
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/types.py",
+    "line": 56
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/types.py",
+    "line": 57
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/types.py",
+    "line": 58
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/types.py",
+    "line": 59
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/types.py",
+    "line": 60
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/types.py",
+    "line": 61
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/types.py",
+    "line": 62
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/types.py",
+    "line": 63
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/types.py",
+    "line": 64
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/types.py",
+    "line": 65
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/types.py",
+    "line": 66
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/types.py",
+    "line": 67
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/types.py",
+    "line": 68
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/types.py",
+    "line": 69
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/utils.py",
+    "line": 70
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/utils.py",
+    "line": 71
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/utils.py",
+    "line": 72
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/utils.py",
+    "line": 73
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/core.py",
+    "line": 80
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/core.py",
+    "line": 91
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/parser.py",
+    "line": 102
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/utils.py",
+    "line": 125
+   },
+   {
+    "source": "src/click/__init__.py",
+    "target": "src/click/utils.py",
+    "line": 135
+   },
+   {
+    "source": "src/click/_compat.py",
+    "target": "src/click/_winconsole.py",
+    "line": 518
+   },
+   {
+    "source": "src/click/_termui_impl.py",
+    "target": "src/click/_compat.py",
+    "line": 22
+   },
+   {
+    "source": "src/click/_termui_impl.py",
+    "target": "src/click/_compat.py",
+    "line": 23
+   },
+   {
+    "source": "src/click/_termui_impl.py",
+    "target": "src/click/_compat.py",
+    "line": 24
+   },
+   {
+    "source": "src/click/_termui_impl.py",
+    "target": "src/click/_compat.py",
+    "line": 25
+   },
+   {
+    "source": "src/click/_termui_impl.py",
+    "target": "src/click/_compat.py",
+    "line": 26
+   },
+   {
+    "source": "src/click/_termui_impl.py",
+    "target": "src/click/_compat.py",
+    "line": 27
+   },
+   {
+    "source": "src/click/_termui_impl.py",
+    "target": "src/click/_compat.py",
+    "line": 28
+   },
+   {
+    "source": "src/click/_termui_impl.py",
+    "target": "src/click/exceptions.py",
+    "line": 29
+   },
+   {
+    "source": "src/click/_termui_impl.py",
+    "target": "src/click/utils.py",
+    "line": 30
+   },
+   {
+    "source": "src/click/_textwrap.py",
+    "target": "src/click/_compat.py",
+    "line": 7
+   },
+   {
+    "source": "src/click/_winconsole.py",
+    "target": "src/click/_compat.py",
+    "line": 33
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/types.py",
+    "line": 24
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/_utils.py",
+    "line": 25
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/_utils.py",
+    "line": 26
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/exceptions.py",
+    "line": 27
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/exceptions.py",
+    "line": 28
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/exceptions.py",
+    "line": 29
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/exceptions.py",
+    "line": 30
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/exceptions.py",
+    "line": 31
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/exceptions.py",
+    "line": 32
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/exceptions.py",
+    "line": 33
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/exceptions.py",
+    "line": 34
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/formatting.py",
+    "line": 35
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/formatting.py",
+    "line": 36
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/globals.py",
+    "line": 37
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/globals.py",
+    "line": 38
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/parser.py",
+    "line": 39
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/parser.py",
+    "line": 40
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/termui.py",
+    "line": 41
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/termui.py",
+    "line": 42
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/termui.py",
+    "line": 43
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/utils.py",
+    "line": 44
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/utils.py",
+    "line": 45
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/utils.py",
+    "line": 46
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/utils.py",
+    "line": 47
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/utils.py",
+    "line": 48
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/utils.py",
+    "line": 49
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/shell_completion.py",
+    "line": 52
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/decorators.py",
+    "line": 1240
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/shell_completion.py",
+    "line": 1451
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/shell_completion.py",
+    "line": 1669
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/decorators.py",
+    "line": 1861
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/decorators.py",
+    "line": 1910
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/shell_completion.py",
+    "line": 2147
+   },
+   {
+    "source": "src/click/core.py",
+    "target": "src/click/shell_completion.py",
+    "line": 3032
+   },
+   {
+    "source": "src/click/decorators.py",
+    "target": "src/click/core.py",
+    "line": 8
+   },
+   {
+    "source": "src/click/decorators.py",
+    "target": "src/click/core.py",
+    "line": 9
+   },
+   {
+    "source": "src/click/decorators.py",
+    "target": "src/click/core.py",
+    "line": 10
+   },
+   {
+    "source": "src/click/decorators.py",
+    "target": "src/click/core.py",
+    "line": 11
+   },
+   {
+    "source": "src/click/decorators.py",
+    "target": "src/click/core.py",
+    "line": 12
+   },
+   {
+    "source": "src/click/decorators.py",
+    "target": "src/click/core.py",
+    "line": 13
+   },
+   {
+    "source": "src/click/decorators.py",
+    "target": "src/click/globals.py",
+    "line": 14
+   },
+   {
+    "source": "src/click/decorators.py",
+    "target": "src/click/utils.py",
+    "line": 15
+   },
+   {
+    "source": "src/click/exceptions.py",
+    "target": "src/click/_compat.py",
+    "line": 8
+   },
+   {
+    "source": "src/click/exceptions.py",
+    "target": "src/click/globals.py",
+    "line": 9
+   },
+   {
+    "source": "src/click/exceptions.py",
+    "target": "src/click/utils.py",
+    "line": 10
+   },
+   {
+    "source": "src/click/exceptions.py",
+    "target": "src/click/utils.py",
+    "line": 11
+   },
+   {
+    "source": "src/click/exceptions.py",
+    "target": "src/click/core.py",
+    "line": 14
+   },
+   {
+    "source": "src/click/exceptions.py",
+    "target": "src/click/core.py",
+    "line": 15
+   },
+   {
+    "source": "src/click/exceptions.py",
+    "target": "src/click/core.py",
+    "line": 16
+   },
+   {
+    "source": "src/click/formatting.py",
+    "target": "src/click/_compat.py",
+    "line": 7
+   },
+   {
+    "source": "src/click/formatting.py",
+    "target": "src/click/parser.py",
+    "line": 8
+   },
+   {
+    "source": "src/click/formatting.py",
+    "target": "src/click/_textwrap.py",
+    "line": 67
+   },
+   {
+    "source": "src/click/globals.py",
+    "target": "src/click/core.py",
+    "line": 7
+   },
+   {
+    "source": "src/click/parser.py",
+    "target": "src/click/_utils.py",
+    "line": 33
+   },
+   {
+    "source": "src/click/parser.py",
+    "target": "src/click/_utils.py",
+    "line": 34
+   },
+   {
+    "source": "src/click/parser.py",
+    "target": "src/click/exceptions.py",
+    "line": 35
+   },
+   {
+    "source": "src/click/parser.py",
+    "target": "src/click/exceptions.py",
+    "line": 36
+   },
+   {
+    "source": "src/click/parser.py",
+    "target": "src/click/exceptions.py",
+    "line": 37
+   },
+   {
+    "source": "src/click/parser.py",
+    "target": "src/click/exceptions.py",
+    "line": 38
+   },
+   {
+    "source": "src/click/parser.py",
+    "target": "src/click/_utils.py",
+    "line": 41
+   },
+   {
+    "source": "src/click/parser.py",
+    "target": "src/click/_utils.py",
+    "line": 42
+   },
+   {
+    "source": "src/click/parser.py",
+    "target": "src/click/core.py",
+    "line": 43
+   },
+   {
+    "source": "src/click/parser.py",
+    "target": "src/click/core.py",
+    "line": 44
+   },
+   {
+    "source": "src/click/parser.py",
+    "target": "src/click/core.py",
+    "line": 45
+   },
+   {
+    "source": "src/click/parser.py",
+    "target": "src/click/core.py",
+    "line": 46
+   },
+   {
+    "source": "src/click/parser.py",
+    "target": "src/click/shell_completion.py",
+    "line": 523
+   },
+   {
+    "source": "src/click/shell_completion.py",
+    "target": "src/click/core.py",
+    "line": 9
+   },
+   {
+    "source": "src/click/shell_completion.py",
+    "target": "src/click/core.py",
+    "line": 10
+   },
+   {
+    "source": "src/click/shell_completion.py",
+    "target": "src/click/core.py",
+    "line": 11
+   },
+   {
+    "source": "src/click/shell_completion.py",
+    "target": "src/click/core.py",
+    "line": 12
+   },
+   {
+    "source": "src/click/shell_completion.py",
+    "target": "src/click/core.py",
+    "line": 13
+   },
+   {
+    "source": "src/click/shell_completion.py",
+    "target": "src/click/core.py",
+    "line": 14
+   },
+   {
+    "source": "src/click/shell_completion.py",
+    "target": "src/click/core.py",
+    "line": 15
+   },
+   {
+    "source": "src/click/shell_completion.py",
+    "target": "src/click/utils.py",
+    "line": 16
+   },
+   {
+    "source": "src/click/termui.py",
+    "target": "src/click/_compat.py",
+    "line": 15
+   },
+   {
+    "source": "src/click/termui.py",
+    "target": "src/click/_compat.py",
+    "line": 16
+   },
+   {
+    "source": "src/click/termui.py",
+    "target": "src/click/_compat.py",
+    "line": 17
+   },
+   {
+    "source": "src/click/termui.py",
+    "target": "src/click/exceptions.py",
+    "line": 18
+   },
+   {
+    "source": "src/click/termui.py",
+    "target": "src/click/exceptions.py",
+    "line": 19
+   },
+   {
+    "source": "src/click/termui.py",
+    "target": "src/click/globals.py",
+    "line": 20
+   },
+   {
+    "source": "src/click/termui.py",
+    "target": "src/click/types.py",
+    "line": 21
+   },
+   {
+    "source": "src/click/termui.py",
+    "target": "src/click/types.py",
+    "line": 22
+   },
+   {
+    "source": "src/click/termui.py",
+    "target": "src/click/types.py",
+    "line": 23
+   },
+   {
+    "source": "src/click/termui.py",
+    "target": "src/click/utils.py",
+    "line": 24
+   },
+   {
+    "source": "src/click/termui.py",
+    "target": "src/click/utils.py",
+    "line": 25
+   },
+   {
+    "source": "src/click/termui.py",
+    "target": "src/click/_termui_impl.py",
+    "line": 28
+   },
+   {
+    "source": "src/click/termui.py",
+    "target": "src/click/_termui_impl.py",
+    "line": 360
+   },
+   {
+    "source": "src/click/termui.py",
+    "target": "src/click/_termui_impl.py",
+    "line": 579
+   },
+   {
+    "source": "src/click/termui.py",
+    "target": "src/click/_termui_impl.py",
+    "line": 909
+   },
+   {
+    "source": "src/click/termui.py",
+    "target": "src/click/_termui_impl.py",
+    "line": 947
+   },
+   {
+    "source": "src/click/termui.py",
+    "target": "src/click/_termui_impl.py",
+    "line": 980
+   },
+   {
+    "source": "src/click/termui.py",
+    "target": "src/click/_termui_impl.py",
+    "line": 988
+   },
+   {
+    "source": "src/click/testing.py",
+    "target": "src/click/_compat.py",
+    "line": 14
+   },
+   {
+    "source": "src/click/testing.py",
+    "target": "src/click/formatting.py",
+    "line": 15
+   },
+   {
+    "source": "src/click/testing.py",
+    "target": "src/click/termui.py",
+    "line": 16
+   },
+   {
+    "source": "src/click/testing.py",
+    "target": "src/click/utils.py",
+    "line": 17
+   },
+   {
+    "source": "src/click/testing.py",
+    "target": "src/click/_compat.py",
+    "line": 18
+   },
+   {
+    "source": "src/click/testing.py",
+    "target": "src/click/core.py",
+    "line": 23
+   },
+   {
+    "source": "src/click/types.py",
+    "target": "src/click/_compat.py",
+    "line": 15
+   },
+   {
+    "source": "src/click/types.py",
+    "target": "src/click/_compat.py",
+    "line": 16
+   },
+   {
+    "source": "src/click/types.py",
+    "target": "src/click/exceptions.py",
+    "line": 17
+   },
+   {
+    "source": "src/click/types.py",
+    "target": "src/click/utils.py",
+    "line": 18
+   },
+   {
+    "source": "src/click/types.py",
+    "target": "src/click/utils.py",
+    "line": 19
+   },
+   {
+    "source": "src/click/types.py",
+    "target": "src/click/utils.py",
+    "line": 20
+   },
+   {
+    "source": "src/click/types.py",
+    "target": "src/click/core.py",
+    "line": 25
+   },
+   {
+    "source": "src/click/types.py",
+    "target": "src/click/core.py",
+    "line": 26
+   },
+   {
+    "source": "src/click/types.py",
+    "target": "src/click/shell_completion.py",
+    "line": 27
+   },
+   {
+    "source": "src/click/types.py",
+    "target": "src/click/shell_completion.py",
+    "line": 488
+   },
+   {
+    "source": "src/click/types.py",
+    "target": "src/click/shell_completion.py",
+    "line": 1012
+   },
+   {
+    "source": "src/click/types.py",
+    "target": "src/click/shell_completion.py",
+    "line": 1219
+   },
+   {
+    "source": "src/click/utils.py",
+    "target": "src/click/_compat.py",
+    "line": 13
+   },
+   {
+    "source": "src/click/utils.py",
+    "target": "src/click/_compat.py",
+    "line": 14
+   },
+   {
+    "source": "src/click/utils.py",
+    "target": "src/click/_compat.py",
+    "line": 15
+   },
+   {
+    "source": "src/click/utils.py",
+    "target": "src/click/_compat.py",
+    "line": 16
+   },
+   {
+    "source": "src/click/utils.py",
+    "target": "src/click/_compat.py",
+    "line": 17
+   },
+   {
+    "source": "src/click/utils.py",
+    "target": "src/click/_compat.py",
+    "line": 18
+   },
+   {
+    "source": "src/click/utils.py",
+    "target": "src/click/_compat.py",
+    "line": 19
+   },
+   {
+    "source": "src/click/utils.py",
+    "target": "src/click/_compat.py",
+    "line": 20
+   },
+   {
+    "source": "src/click/utils.py",
+    "target": "src/click/_compat.py",
+    "line": 21
+   },
+   {
+    "source": "src/click/utils.py",
+    "target": "src/click/globals.py",
+    "line": 22
+   },
+   {
+    "source": "src/click/utils.py",
+    "target": "src/click/exceptions.py",
+    "line": 161
+   },
+   {
+    "source": "tests/conftest.py",
+    "target": "src/click/testing.py",
+    "line": 3
+   },
+   {
+    "source": "tests/test_abort_interrupt.py",
+    "target": "src/click/__init__.py",
+    "line": 18
+   },
+   {
+    "source": "tests/test_arguments.py",
+    "target": "tests/test_options.py",
+    "line": 8
+   },
+   {
+    "source": "tests/test_arguments.py",
+    "target": "src/click/__init__.py",
+    "line": 10
+   },
+   {
+    "source": "tests/test_arguments.py",
+    "target": "src/click/_utils.py",
+    "line": 11
+   },
+   {
+    "source": "tests/test_basic.py",
+    "target": "src/click/__init__.py",
+    "line": 8
+   },
+   {
+    "source": "tests/test_basic.py",
+    "target": "src/click/_utils.py",
+    "line": 9
+   },
+   {
+    "source": "tests/test_chain.py",
+    "target": "src/click/__init__.py",
+    "line": 5
+   },
+   {
+    "source": "tests/test_command_decorators.py",
+    "target": "src/click/__init__.py",
+    "line": 3
+   },
+   {
+    "source": "tests/test_commands.py",
+    "target": "src/click/__init__.py",
+    "line": 5
+   },
+   {
+    "source": "tests/test_compat.py",
+    "target": "src/click/__init__.py",
+    "line": 8
+   },
+   {
+    "source": "tests/test_compat.py",
+    "target": "src/click/_compat.py",
+    "line": 9
+   },
+   {
+    "source": "tests/test_compat.py",
+    "target": "src/click/_compat.py",
+    "line": 10
+   },
+   {
+    "source": "tests/test_compat.py",
+    "target": "src/click/_compat.py",
+    "line": 11
+   },
+   {
+    "source": "tests/test_context.py",
+    "target": "src/click/__init__.py",
+    "line": 8
+   },
+   {
+    "source": "tests/test_context.py",
+    "target": "src/click/__init__.py",
+    "line": 9
+   },
+   {
+    "source": "tests/test_context.py",
+    "target": "src/click/__init__.py",
+    "line": 10
+   },
+   {
+    "source": "tests/test_context.py",
+    "target": "src/click/__init__.py",
+    "line": 11
+   },
+   {
+    "source": "tests/test_context.py",
+    "target": "src/click/core.py",
+    "line": 12
+   },
+   {
+    "source": "tests/test_context.py",
+    "target": "src/click/decorators.py",
+    "line": 13
+   },
+   {
+    "source": "tests/test_context.py",
+    "target": "src/click/decorators.py",
+    "line": 14
+   },
+   {
+    "source": "tests/test_custom_classes.py",
+    "target": "src/click/__init__.py",
+    "line": 1
+   },
+   {
+    "source": "tests/test_defaults.py",
+    "target": "src/click/__init__.py",
+    "line": 5
+   },
+   {
+    "source": "tests/test_defaults.py",
+    "target": "src/click/__init__.py",
+    "line": 6
+   },
+   {
+    "source": "tests/test_defaults.py",
+    "target": "src/click/_utils.py",
+    "line": 7
+   },
+   {
+    "source": "tests/test_defaults.py",
+    "target": "src/click/core.py",
+    "line": 8
+   },
+   {
+    "source": "tests/test_deprecations.py",
+    "target": "src/click/__init__.py",
+    "line": 6
+   },
+   {
+    "source": "tests/test_deprecations.py",
+    "target": "src/click/core.py",
+    "line": 7
+   },
+   {
+    "source": "tests/test_deprecations.py",
+    "target": "src/click/parser.py",
+    "line": 8
+   },
+   {
+    "source": "tests/test_deprecations.py",
+    "target": "src/click/shell_completion.py",
+    "line": 9
+   },
+   {
+    "source": "tests/test_deprecations.py",
+    "target": "src/click/utils.py",
+    "line": 10
+   },
+   {
+    "source": "tests/test_exceptions/test_FileError.py",
+    "target": "src/click/__init__.py",
+    "line": 1
+   },
+   {
+    "source": "tests/test_formatting.py",
+    "target": "src/click/__init__.py",
+    "line": 5
+   },
+   {
+    "source": "tests/test_formatting.py",
+    "target": "src/click/_compat.py",
+    "line": 6
+   },
+   {
+    "source": "tests/test_imports.py",
+    "target": "src/click/_compat.py",
+    "line": 5
+   },
+   {
+    "source": "tests/test_info_dict.py",
+    "target": "src/click/types.py",
+    "line": 3
+   },
+   {
+    "source": "tests/test_normalization.py",
+    "target": "src/click/__init__.py",
+    "line": 1
+   },
+   {
+    "source": "tests/test_options.py",
+    "target": "src/click/__init__.py",
+    "line": 13
+   },
+   {
+    "source": "tests/test_options.py",
+    "target": "src/click/__init__.py",
+    "line": 14
+   },
+   {
+    "source": "tests/test_options.py",
+    "target": "src/click/__init__.py",
+    "line": 15
+   },
+   {
+    "source": "tests/test_options.py",
+    "target": "src/click/_utils.py",
+    "line": 16
+   },
+   {
+    "source": "tests/test_options.py",
+    "target": "src/click/parser.py",
+    "line": 17
+   },
+   {
+    "source": "tests/test_options.py",
+    "target": "src/click/testing.py",
+    "line": 18
+   },
+   {
+    "source": "tests/test_parser.py",
+    "target": "src/click/__init__.py",
+    "line": 3
+   },
+   {
+    "source": "tests/test_parser.py",
+    "target": "src/click/parser.py",
+    "line": 4
+   },
+   {
+    "source": "tests/test_parser.py",
+    "target": "src/click/shell_completion.py",
+    "line": 5
+   },
+   {
+    "source": "tests/test_shell_completion.py",
+    "target": "src/click/shell_completion.py",
+    "line": 8
+   },
+   {
+    "source": "tests/test_shell_completion.py",
+    "target": "src/click/core.py",
+    "line": 9
+   },
+   {
+    "source": "tests/test_shell_completion.py",
+    "target": "src/click/core.py",
+    "line": 10
+   },
+   {
+    "source": "tests/test_shell_completion.py",
+    "target": "src/click/core.py",
+    "line": 11
+   },
+   {
+    "source": "tests/test_shell_completion.py",
+    "target": "src/click/core.py",
+    "line": 12
+   },
+   {
+    "source": "tests/test_shell_completion.py",
+    "target": "src/click/shell_completion.py",
+    "line": 13
+   },
+   {
+    "source": "tests/test_shell_completion.py",
+    "target": "src/click/shell_completion.py",
+    "line": 14
+   },
+   {
+    "source": "tests/test_shell_completion.py",
+    "target": "src/click/shell_completion.py",
+    "line": 15
+   },
+   {
+    "source": "tests/test_shell_completion.py",
+    "target": "src/click/shell_completion.py",
+    "line": 16
+   },
+   {
+    "source": "tests/test_shell_completion.py",
+    "target": "src/click/shell_completion.py",
+    "line": 17
+   },
+   {
+    "source": "tests/test_shell_completion.py",
+    "target": "src/click/shell_completion.py",
+    "line": 18
+   },
+   {
+    "source": "tests/test_shell_completion.py",
+    "target": "src/click/types.py",
+    "line": 19
+   },
+   {
+    "source": "tests/test_shell_completion.py",
+    "target": "src/click/types.py",
+    "line": 20
+   },
+   {
+    "source": "tests/test_shell_completion.py",
+    "target": "src/click/types.py",
+    "line": 21
+   },
+   {
+    "source": "tests/test_stream_lifecycle.py",
+    "target": "src/click/__init__.py",
+    "line": 55
+   },
+   {
+    "source": "tests/test_stream_lifecycle.py",
+    "target": "src/click/testing.py",
+    "line": 56
+   },
+   {
+    "source": "tests/test_stream_lifecycle.py",
+    "target": "src/click/testing.py",
+    "line": 57
+   },
+   {
+    "source": "tests/test_stream_lifecycle.py",
+    "target": "src/click/testing.py",
+    "line": 58
+   },
+   {
+    "source": "tests/test_stream_lifecycle.py",
+    "target": "src/click/testing.py",
+    "line": 59
+   },
+   {
+    "source": "tests/test_termui.py",
+    "target": "src/click/__init__.py",
+    "line": 17
+   },
+   {
+    "source": "tests/test_termui.py",
+    "target": "src/click/_termui_impl.py",
+    "line": 18
+   },
+   {
+    "source": "tests/test_termui.py",
+    "target": "src/click/_compat.py",
+    "line": 19
+   },
+   {
+    "source": "tests/test_termui.py",
+    "target": "src/click/_termui_impl.py",
+    "line": 20
+   },
+   {
+    "source": "tests/test_termui.py",
+    "target": "src/click/_utils.py",
+    "line": 21
+   },
+   {
+    "source": "tests/test_termui.py",
+    "target": "src/click/exceptions.py",
+    "line": 22
+   },
+   {
+    "source": "tests/test_termui.py",
+    "target": "src/click/exceptions.py",
+    "line": 23
+   },
+   {
+    "source": "tests/test_testing.py",
+    "target": "src/click/__init__.py",
+    "line": 10
+   },
+   {
+    "source": "tests/test_testing.py",
+    "target": "src/click/exceptions.py",
+    "line": 11
+   },
+   {
+    "source": "tests/test_testing.py",
+    "target": "src/click/testing.py",
+    "line": 12
+   },
+   {
+    "source": "tests/test_testing.py",
+    "target": "src/click/utils.py",
+    "line": 13
+   },
+   {
+    "source": "tests/test_types/test_Choice.py",
+    "target": "src/click/__init__.py",
+    "line": 1
+   },
+   {
+    "source": "tests/test_types/test_File.py",
+    "target": "src/click/__init__.py",
+    "line": 3
+   },
+   {
+    "source": "tests/test_types/test_FloatRange.py",
+    "target": "src/click/__init__.py",
+    "line": 3
+   },
+   {
+    "source": "tests/test_types/test_FuncParamType.py",
+    "target": "src/click/__init__.py",
+    "line": 3
+   },
+   {
+    "source": "tests/test_types/test_IntRange.py",
+    "target": "src/click/__init__.py",
+    "line": 3
+   },
+   {
+    "source": "tests/test_types/test_ParamType.py",
+    "target": "src/click/__init__.py",
+    "line": 3
+   },
+   {
+    "source": "tests/test_types/test_Path.py",
+    "target": "src/click/__init__.py",
+    "line": 11
+   },
+   {
+    "source": "tests/test_types/test_convert_type.py",
+    "target": "src/click/__init__.py",
+    "line": 6
+   },
+   {
+    "source": "tests/test_utils/test_KeepOpenFile.py",
+    "target": "src/click/__init__.py",
+    "line": 1
+   },
+   {
+    "source": "tests/test_utils/test_LazyFile.py",
+    "target": "src/click/__init__.py",
+    "line": 1
+   },
+   {
+    "source": "tests/test_utils/test__detect_program_name.py",
+    "target": "src/click/__init__.py",
+    "line": 5
+   },
+   {
+    "source": "tests/test_utils/test__expand_args.py",
+    "target": "src/click/__init__.py",
+    "line": 3
+   },
+   {
+    "source": "tests/test_utils/test_confirm.py",
+    "target": "src/click/__init__.py",
+    "line": 1
+   },
+   {
+    "source": "tests/test_utils/test_echo.py",
+    "target": "src/click/_termui_impl.py",
+    "line": 7
+   },
+   {
+    "source": "tests/test_utils/test_echo.py",
+    "target": "src/click/utils.py",
+    "line": 8
+   },
+   {
+    "source": "tests/test_utils/test_echo.py",
+    "target": "src/click/_compat.py",
+    "line": 9
+   },
+   {
+    "source": "tests/test_utils/test_echo_via_pager.py",
+    "target": "src/click/__init__.py",
+    "line": 11
+   },
+   {
+    "source": "tests/test_utils/test_echo_via_pager.py",
+    "target": "src/click/_compat.py",
+    "line": 12
+   },
+   {
+    "source": "tests/test_utils/test_format_filename.py",
+    "target": "src/click/__init__.py",
+    "line": 1
+   },
+   {
+    "source": "tests/test_utils/test_make_default_short_help.py",
+    "target": "src/click/__init__.py",
+    "line": 3
+   },
+   {
+    "source": "tests/test_utils/test_open_file.py",
+    "target": "src/click/__init__.py",
+    "line": 7
+   },
+   {
+    "source": "tests/test_utils/test_open_file.py",
+    "target": "src/click/_compat.py",
+    "line": 8
+   },
+   {
+    "source": "tests/test_utils/test_prompt.py",
+    "target": "src/click/__init__.py",
+    "line": 6
+   },
+   {
+    "source": "tests/test_utils/test_prompt.py",
+    "target": "src/click/_compat.py",
+    "line": 7
+   },
+   {
+    "source": "tests/test_utils/test_sentinel.py",
+    "target": "src/click/__init__.py",
+    "line": 8
+   },
+   {
+    "source": "tests/test_utils/test_sentinel.py",
+    "target": "src/click/_utils.py",
+    "line": 9
+   },
+   {
+    "source": "tests/test_utils/test_sentinel.py",
+    "target": "src/click/_utils.py",
+    "line": 10
+   },
+   {
+    "source": "tests/test_utils/test_style.py",
+    "target": "src/click/__init__.py",
+    "line": 3
+   },
+   {
+    "source": "tests/typing/typing_aliased_group.py",
+    "target": "src/click/__init__.py",
+    "line": 7
+   },
+   {
+    "source": "tests/typing/typing_confirmation_option.py",
+    "target": "src/click/__init__.py",
+    "line": 5
+   },
+   {
+    "source": "tests/typing/typing_edit.py",
+    "target": "src/click/__init__.py",
+    "line": 4
+   },
+   {
+    "source": "tests/typing/typing_group_kw_options.py",
+    "target": "src/click/__init__.py",
+    "line": 3
+   },
+   {
+    "source": "tests/typing/typing_help_option.py",
+    "target": "src/click/__init__.py",
+    "line": 3
+   },
+   {
+    "source": "tests/typing/typing_options.py",
+    "target": "src/click/__init__.py",
+    "line": 5
+   },
+   {
+    "source": "tests/typing/typing_password_option.py",
+    "target": "src/click/__init__.py",
+    "line": 4
+   },
+   {
+    "source": "tests/typing/typing_path.py",
+    "target": "src/click/__init__.py",
+    "line": 5
+   },
+   {
+    "source": "tests/typing/typing_progressbar.py",
+    "target": "src/click/__init__.py",
+    "line": 5
+   },
+   {
+    "source": "tests/typing/typing_progressbar.py",
+    "target": "src/click/_termui_impl.py",
+    "line": 6
+   },
+   {
+    "source": "tests/typing/typing_prompt.py",
+    "target": "src/click/__init__.py",
+    "line": 3
+   },
+   {
+    "source": "tests/typing/typing_simple_example.py",
+    "target": "src/click/__init__.py",
+    "line": 5
+   },
+   {
+    "source": "tests/typing/typing_version_option.py",
+    "target": "src/click/__init__.py",
+    "line": 7
+   }
+  ],
+  "tests": [
+   "tests/conftest.py",
+   "tests/test_abort_interrupt.py",
+   "tests/test_arguments.py",
+   "tests/test_basic.py",
+   "tests/test_chain.py",
+   "tests/test_command_decorators.py",
+   "tests/test_commands.py",
+   "tests/test_compat.py",
+   "tests/test_context.py",
+   "tests/test_custom_classes.py",
+   "tests/test_defaults.py",
+   "tests/test_deprecations.py",
+   "tests/test_exceptions/__init__.py",
+   "tests/test_exceptions/test_FileError.py",
+   "tests/test_formatting.py",
+   "tests/test_imports.py",
+   "tests/test_info_dict.py",
+   "tests/test_normalization.py",
+   "tests/test_options.py",
+   "tests/test_parser.py",
+   "tests/test_shell_completion.py",
+   "tests/test_stream_lifecycle.py",
+   "tests/test_termui.py",
+   "tests/test_testing.py",
+   "tests/test_types/__init__.py",
+   "tests/test_types/test_Choice.py",
+   "tests/test_types/test_File.py",
+   "tests/test_types/test_FloatRange.py",
+   "tests/test_types/test_FuncParamType.py",
+   "tests/test_types/test_IntRange.py",
+   "tests/test_types/test_ParamType.py",
+   "tests/test_types/test_Path.py",
+   "tests/test_types/test_convert_type.py",
+   "tests/test_utils/__init__.py",
+   "tests/test_utils/test_KeepOpenFile.py",
+   "tests/test_utils/test_LazyFile.py",
+   "tests/test_utils/test__detect_program_name.py",
+   "tests/test_utils/test__expand_args.py",
+   "tests/test_utils/test_confirm.py",
+   "tests/test_utils/test_echo.py",
+   "tests/test_utils/test_echo_via_pager.py",
+   "tests/test_utils/test_format_filename.py",
+   "tests/test_utils/test_make_default_short_help.py",
+   "tests/test_utils/test_open_file.py",
+   "tests/test_utils/test_prompt.py",
+   "tests/test_utils/test_sentinel.py",
+   "tests/test_utils/test_style.py",
+   "tests/typing/typing_aliased_group.py",
+   "tests/typing/typing_confirmation_option.py",
+   "tests/typing/typing_edit.py",
+   "tests/typing/typing_group_kw_options.py",
+   "tests/typing/typing_help_option.py",
+   "tests/typing/typing_options.py",
+   "tests/typing/typing_password_option.py",
+   "tests/typing/typing_path.py",
+   "tests/typing/typing_progressbar.py",
+   "tests/typing/typing_prompt.py",
+   "tests/typing/typing_simple_example.py",
+   "tests/typing/typing_version_option.py"
+  ],
+  "routes_total": 0,
+  "api_total": 64,
+  "history_days": 90,
   "stats": [
    {
     "label": "Commit",
@@ -2389,6 +4124,246 @@
      "path": "src/click/formatting.py",
      "line": 119
     }
+   },
+   {
+    "name": "Choice",
+    "kind": "class",
+    "signature": "",
+    "summary": "The choice type allows a value to be checked against a fixed set of supported values.",
+    "place": {
+     "path": "src/click/types.py",
+     "line": 324
+    }
+   },
+   {
+    "name": "DateTime",
+    "kind": "class",
+    "signature": "",
+    "summary": "The DateTime type converts date strings into `datetime` objects.",
+    "place": {
+     "path": "src/click/types.py",
+     "line": 504
+    }
+   },
+   {
+    "name": "File",
+    "kind": "class",
+    "signature": "",
+    "summary": "Declares a parameter to be a file for reading or writing.",
+    "place": {
+     "path": "src/click/types.py",
+     "line": 886
+    }
+   },
+   {
+    "name": "FloatRange",
+    "kind": "class",
+    "signature": "",
+    "summary": "Restrict a click.FLOAT value to a range of accepted values.",
+    "place": {
+     "path": "src/click/types.py",
+     "line": 747
+    }
+   },
+   {
+    "name": "IntRange",
+    "kind": "class",
+    "signature": "",
+    "summary": "Restrict an click.INT value to a range of accepted values.",
+    "place": {
+     "path": "src/click/types.py",
+     "line": 715
+    }
+   },
+   {
+    "name": "ParamType",
+    "kind": "class",
+    "signature": "",
+    "summary": "Represents the type of a parameter.",
+    "place": {
+     "path": "src/click/types.py",
+     "line": 65
+    }
+   },
+   {
+    "name": "Path",
+    "kind": "class",
+    "signature": "",
+    "summary": "The `Path` type is similar to the File type, but returns the filename instead of an open file.",
+    "place": {
+     "path": "src/click/types.py",
+     "line": 1030
+    }
+   },
+   {
+    "name": "Tuple",
+    "kind": "class",
+    "signature": "",
+    "summary": "The default behavior of Click is to apply a type on a value directly.",
+    "place": {
+     "path": "src/click/types.py",
+     "line": 1229
+    }
+   },
+   {
+    "name": "BOOL",
+    "kind": "value",
+    "signature": "",
+    "summary": "",
+    "place": {
+     "path": "src/click/types.py",
+     "line": 1398
+    }
+   },
+   {
+    "name": "FLOAT",
+    "kind": "value",
+    "signature": "",
+    "summary": "",
+    "place": {
+     "path": "src/click/types.py",
+     "line": 1394
+    }
+   },
+   {
+    "name": "INT",
+    "kind": "value",
+    "signature": "",
+    "summary": "",
+    "place": {
+     "path": "src/click/types.py",
+     "line": 1390
+    }
+   },
+   {
+    "name": "STRING",
+    "kind": "value",
+    "signature": "",
+    "summary": "",
+    "place": {
+     "path": "src/click/types.py",
+     "line": 1386
+    }
+   },
+   {
+    "name": "UNPROCESSED",
+    "kind": "value",
+    "signature": "",
+    "summary": "",
+    "place": {
+     "path": "src/click/types.py",
+     "line": 1382
+    }
+   },
+   {
+    "name": "UUID",
+    "kind": "value",
+    "signature": "",
+    "summary": "",
+    "place": {
+     "path": "src/click/types.py",
+     "line": 1401
+    }
+   },
+   {
+    "name": "Abort",
+    "kind": "exception",
+    "signature": "",
+    "summary": "An internal signalling exception that signals Click to abort.",
+    "place": {
+     "path": "src/click/exceptions.py",
+     "line": 362
+    }
+   },
+   {
+    "name": "BadArgumentUsage",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Raised if an argument is generally supplied but the use of the argument was incorrect.",
+    "place": {
+     "path": "src/click/exceptions.py",
+     "line": 323
+    }
+   },
+   {
+    "name": "BadOptionUsage",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Raised if an option is generally supplied but the use of the option was incorrect.",
+    "place": {
+     "path": "src/click/exceptions.py",
+     "line": 304
+    }
+   },
+   {
+    "name": "BadParameter",
+    "kind": "exception",
+    "signature": "",
+    "summary": "An exception that formats out a standardized error message for a bad parameter.",
+    "place": {
+     "path": "src/click/exceptions.py",
+     "line": 114
+    }
+   },
+   {
+    "name": "ClickException",
+    "kind": "exception",
+    "signature": "",
+    "summary": "An exception that Click can handle and show to the user.",
+    "place": {
+     "path": "src/click/exceptions.py",
+     "line": 35
+    }
+   },
+   {
+    "name": "FileError",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Raised if a file cannot be opened.",
+    "place": {
+     "path": "src/click/exceptions.py",
+     "line": 342
+    }
+   },
+   {
+    "name": "MissingParameter",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Raised if click required an option or argument but it was not provided when invoking the script.",
+    "place": {
+     "path": "src/click/exceptions.py",
+     "line": 159
+    }
+   },
+   {
+    "name": "NoSuchCommand",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Raised if Click attempted to handle a command that does not exist.",
+    "place": {
+     "path": "src/click/exceptions.py",
+     "line": 268
+    }
+   },
+   {
+    "name": "NoSuchOption",
+    "kind": "exception",
+    "signature": "",
+    "summary": "Raised if Click attempted to handle an option that does not exist.",
+    "place": {
+     "path": "src/click/exceptions.py",
+     "line": 232
+    }
+   },
+   {
+    "name": "UsageError",
+    "kind": "exception",
+    "signature": "",
+    "summary": "An internal exception that signals a usage error.",
+    "place": {
+     "path": "src/click/exceptions.py",
+     "line": 68
+    }
    }
   ],
   "api_root": "src/click/__init__.py",
@@ -2402,5 +4377,5 @@
    }
   ]
  },
- "written_at": "2026-11-20"
+ "written_at": "2026-12-18"
 }

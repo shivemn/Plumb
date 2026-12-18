@@ -7,7 +7,10 @@ on:
 
 jobs:
   core:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     defaults:
       run:
         working-directory: core
@@ -18,20 +21,30 @@ jobs:
       - run: uv run ruff check . ../eval
       - run: uv run ruff format --check . ../eval
       - run: uv run pyright
-      - run: uv run pytest
+      - run: uv run pytest tests ../eval/test_gate.py
       - name: Schema matches the Python models
         run: |
           uv run plumb schema
           git diff --exit-code ../schema
 
+  browser:
+    uses: ./.github/workflows/check-site.yml
+
   image:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: docker build -t plumb .
-      - name: The container starts and answers
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm install --prefix .plumb --ignore-scripts playwright-core@1.66.1
+      - name: Start both services and wait for readiness
         run: |
-          docker run -d --name plumb -p 8000:7860 plumb
-          for i in $(seq 1 30); do curl -sf localhost:8000/api/health && exit 0; sleep 1; done
-          docker logs plumb
-          exit 1
+          docker compose build api
+          docker compose up -d --wait --wait-timeout 120
+      - name: Submit a public commit through Chrome and check both exports
+        run: node scripts/live.mjs
+      - if: failure()
+        run: docker compose logs --tail 80
+      - if: always()
+        run: docker compose down

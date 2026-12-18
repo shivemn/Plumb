@@ -16,7 +16,7 @@ const ASLEEP = "Plumb's server could not be reached. Check your connection, then
 async function call(path, init = {}) {
   let response;
   try {
-    response = await fetch(API + path, init);
+    response = await fetch(API + path, {signal:AbortSignal.timeout(25000), ...init});
   } catch {
     throw new ApiError(ASLEEP, 0, true);
   }
@@ -38,7 +38,7 @@ async function call(path, init = {}) {
 const post = (path, body) => call(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 const job = (id) => `/api/jobs/${encodeURIComponent(id)}`;
 
-export const startJob = (repo) => post("/api/jobs", { repo });
+export const startJob = (repo, commit = null) => post("/api/jobs", { repo, commit, refresh: !commit });
 export const getJob = (id) => call(job(id));
 export const getJobPart = (id, part) => call(`${job(id)}/${part}`); // facts, views, report, tasks
 export const getHealth = () => call("/api/health");

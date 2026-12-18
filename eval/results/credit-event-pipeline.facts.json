@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "analyzer_revision": 1,
   "repo": {
     "owner": "shivemn",
     "name": "credit-event-pipeline",
@@ -711,6 +712,12 @@
         },
         {
           "kind": "file",
+          "path": "src/main/java/com/shivemn/ccp/web/ReplayController.java",
+          "start_line": 27,
+          "end_line": 27
+        },
+        {
+          "kind": "file",
           "path": "src/main/java/com/shivemn/ccp/replay/DatasetReplayer.java",
           "start_line": 60,
           "end_line": 60
@@ -735,6 +742,12 @@
         },
         {
           "kind": "file",
+          "path": "src/main/java/com/shivemn/ccp/replay/DatasetReplayer.java",
+          "start_line": 167,
+          "end_line": 167
+        },
+        {
+          "kind": "file",
           "path": "src/main/java/com/shivemn/ccp/pipeline/EventPublisher.java",
           "start_line": 26,
           "end_line": 26
@@ -746,6 +759,12 @@
       "topic": "flow",
       "statement": "POST /api/archive/rebuild is handled by ArchiveController.rebuild in src/main/java/com/shivemn/ccp/web/ArchiveController.java; ArchiveController.rebuild calls RebuildService.start in src/main/java/com/shivemn/ccp/archive/RebuildService.java and RebuildService.status; RebuildService.start calls RebuildService.rebuildNow; RebuildService.rebuildNow calls ProfileService.clearAll in src/main/java/com/shivemn/ccp/service/ProfileService.java and EventArchive.page in src/main/java/com/shivemn/ccp/archive/EventArchive.java; 1 more step not shown; EventArchive.page reaches the database (JdbcTemplate.query in src/main/java/com/shivemn/ccp/archive/EventArchive.java)",
       "evidence": [
+        {
+          "kind": "file",
+          "path": "src/main/java/com/shivemn/ccp/web/ArchiveController.java",
+          "start_line": 61,
+          "end_line": 61
+        },
         {
           "kind": "file",
           "path": "src/main/java/com/shivemn/ccp/web/ArchiveController.java",
@@ -779,6 +798,12 @@
         {
           "kind": "file",
           "path": "src/main/java/com/shivemn/ccp/archive/EventArchive.java",
+          "start_line": 123,
+          "end_line": 123
+        },
+        {
+          "kind": "file",
+          "path": "src/main/java/com/shivemn/ccp/archive/EventArchive.java",
           "start_line": 124,
           "end_line": 124
         }
@@ -789,6 +814,12 @@
       "topic": "flow",
       "statement": "POST /api/events is handled by EventController.submit in src/main/java/com/shivemn/ccp/web/EventController.java; EventController.submit calls EventPublisher.publish in src/main/java/com/shivemn/ccp/pipeline/EventPublisher.java; EventPublisher.publish calls PipelineMetrics.recordPublished in src/main/java/com/shivemn/ccp/service/PipelineMetrics.java; EventPublisher.publish reaches Kafka (KafkaTemplate.send in src/main/java/com/shivemn/ccp/pipeline/EventPublisher.java)",
       "evidence": [
+        {
+          "kind": "file",
+          "path": "src/main/java/com/shivemn/ccp/web/EventController.java",
+          "start_line": 32,
+          "end_line": 32
+        },
         {
           "kind": "file",
           "path": "src/main/java/com/shivemn/ccp/web/EventController.java",
@@ -828,6 +859,12 @@
         },
         {
           "kind": "file",
+          "path": "src/main/java/com/shivemn/ccp/web/ProfileController.java",
+          "start_line": 55,
+          "end_line": 55
+        },
+        {
+          "kind": "file",
           "path": "src/main/java/com/shivemn/ccp/service/StatsService.java",
           "start_line": 24,
           "end_line": 24
@@ -849,6 +886,12 @@
           "path": "src/main/java/com/shivemn/ccp/service/ProfileService.java",
           "start_line": 126,
           "end_line": 126
+        },
+        {
+          "kind": "file",
+          "path": "src/main/java/com/shivemn/ccp/service/PipelineMetrics.java",
+          "start_line": 111,
+          "end_line": 111
         }
       ]
     },
@@ -857,6 +900,12 @@
       "topic": "flow",
       "statement": "GET /api/history/{borrowerId} is handled by ArchiveController.history in src/main/java/com/shivemn/ccp/web/ArchiveController.java; ArchiveController.history calls EventArchive.history in src/main/java/com/shivemn/ccp/archive/EventArchive.java; EventArchive.history reaches the database (JdbcTemplate.query in src/main/java/com/shivemn/ccp/archive/EventArchive.java)",
       "evidence": [
+        {
+          "kind": "file",
+          "path": "src/main/java/com/shivemn/ccp/web/ArchiveController.java",
+          "start_line": 50,
+          "end_line": 50
+        },
         {
           "kind": "file",
           "path": "src/main/java/com/shivemn/ccp/web/ArchiveController.java",
@@ -890,6 +939,12 @@
         },
         {
           "kind": "file",
+          "path": "src/main/java/com/shivemn/ccp/web/LiveController.java",
+          "start_line": 20,
+          "end_line": 20
+        },
+        {
+          "kind": "file",
           "path": "src/main/java/com/shivemn/ccp/web/LiveBroadcaster.java",
           "start_line": 48,
           "end_line": 48
@@ -911,6 +966,12 @@
           "path": "src/main/java/com/shivemn/ccp/service/StatsService.java",
           "start_line": 24,
           "end_line": 24
+        },
+        {
+          "kind": "file",
+          "path": "src/main/java/com/shivemn/ccp/service/PipelineMetrics.java",
+          "start_line": 127,
+          "end_line": 127
         }
       ]
     },
@@ -919,6 +980,12 @@
       "topic": "flow",
       "statement": "POST /api/replay/stop is handled by ReplayController.stop in src/main/java/com/shivemn/ccp/web/ReplayController.java; ReplayController.stop calls DatasetReplayer.stop in src/main/java/com/shivemn/ccp/replay/DatasetReplayer.java and DatasetReplayer.status; DatasetReplayer.stop calls DatasetReplayer.closeFile; DatasetReplayer.closeFile calls CsvRecordReader.close in src/main/java/com/shivemn/ccp/replay/CsvRecordReader.java",
       "evidence": [
+        {
+          "kind": "file",
+          "path": "src/main/java/com/shivemn/ccp/web/ReplayController.java",
+          "start_line": 33,
+          "end_line": 33
+        },
         {
           "kind": "file",
           "path": "src/main/java/com/shivemn/ccp/web/ReplayController.java",
@@ -964,6 +1031,12 @@
         },
         {
           "kind": "file",
+          "path": "src/main/java/com/shivemn/ccp/web/ProfileController.java",
+          "start_line": 47,
+          "end_line": 47
+        },
+        {
+          "kind": "file",
           "path": "src/main/java/com/shivemn/ccp/service/ProfileService.java",
           "start_line": 73,
           "end_line": 73
@@ -987,6 +1060,12 @@
       "topic": "flow",
       "statement": "GET /api/archive is handled by ArchiveController.status in src/main/java/com/shivemn/ccp/web/ArchiveController.java; ArchiveController.status calls EventArchive.storedEvents in src/main/java/com/shivemn/ccp/archive/EventArchive.java and RebuildService.status in src/main/java/com/shivemn/ccp/archive/RebuildService.java",
       "evidence": [
+        {
+          "kind": "file",
+          "path": "src/main/java/com/shivemn/ccp/web/ArchiveController.java",
+          "start_line": 38,
+          "end_line": 38
+        },
         {
           "kind": "file",
           "path": "src/main/java/com/shivemn/ccp/web/ArchiveController.java",
@@ -1020,6 +1099,12 @@
         },
         {
           "kind": "file",
+          "path": "src/main/java/com/shivemn/ccp/web/EventController.java",
+          "start_line": 42,
+          "end_line": 42
+        },
+        {
+          "kind": "file",
           "path": "src/main/java/com/shivemn/ccp/pipeline/SyntheticEventGenerator.java",
           "start_line": 18,
           "end_line": 18
@@ -1031,6 +1116,12 @@
       "topic": "flow",
       "statement": "GET /api/replay is handled by ReplayController.status in src/main/java/com/shivemn/ccp/web/ReplayController.java; ReplayController.status calls DatasetReplayer.status in src/main/java/com/shivemn/ccp/replay/DatasetReplayer.java",
       "evidence": [
+        {
+          "kind": "file",
+          "path": "src/main/java/com/shivemn/ccp/web/ReplayController.java",
+          "start_line": 22,
+          "end_line": 22
+        },
         {
           "kind": "file",
           "path": "src/main/java/com/shivemn/ccp/web/ReplayController.java",
@@ -1061,7 +1152,7 @@
     {
       "id": "f56",
       "topic": "contribute",
-      "statement": "A CI step in job React dashboard build of .github/workflows/ci.yml runs: npm ci",
+      "statement": "A CI step in job React dashboard build of .github/workflows/ci.yml from dashboard runs: npm ci",
       "evidence": [
         {
           "kind": "file",
@@ -1074,7 +1165,7 @@
     {
       "id": "f57",
       "topic": "contribute",
-      "statement": "A CI step in job React dashboard build of .github/workflows/ci.yml runs: npm run build",
+      "statement": "A CI step in job React dashboard build of .github/workflows/ci.yml from dashboard runs: npm run build",
       "evidence": [
         {
           "kind": "file",

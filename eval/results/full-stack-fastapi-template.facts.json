@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "analyzer_revision": 1,
   "repo": {
     "owner": "fastapi",
     "name": "full-stack-fastapi-template",
@@ -1421,6 +1422,12 @@
         },
         {
           "kind": "file",
+          "path": "backend/app/api/routes/users.py",
+          "start_line": 57,
+          "end_line": 57
+        },
+        {
+          "kind": "file",
           "path": "backend/app/crud.py",
           "start_line": 34,
           "end_line": 34
@@ -1445,6 +1452,12 @@
         },
         {
           "kind": "file",
+          "path": "backend/app/core/security.py",
+          "start_line": 35,
+          "end_line": 35
+        },
+        {
+          "kind": "file",
           "path": "backend/app/crud.py",
           "start_line": 36,
           "end_line": 36
@@ -1461,6 +1474,12 @@
           "path": "backend/app/api/routes/login.py",
           "start_line": 23,
           "end_line": 23
+        },
+        {
+          "kind": "file",
+          "path": "backend/app/api/routes/login.py",
+          "start_line": 24,
+          "end_line": 24
         },
         {
           "kind": "file",
@@ -1507,6 +1526,12 @@
         },
         {
           "kind": "file",
+          "path": "backend/app/api/routes/login.py",
+          "start_line": 54,
+          "end_line": 54
+        },
+        {
+          "kind": "file",
           "path": "backend/app/crud.py",
           "start_line": 34,
           "end_line": 34
@@ -1531,6 +1556,12 @@
         },
         {
           "kind": "file",
+          "path": "backend/app/utils.py",
+          "start_line": 25,
+          "end_line": 25
+        },
+        {
+          "kind": "file",
           "path": "backend/app/crud.py",
           "start_line": 36,
           "end_line": 36
@@ -1547,6 +1578,12 @@
           "path": "backend/app/api/routes/login.py",
           "start_line": 100,
           "end_line": 100
+        },
+        {
+          "kind": "file",
+          "path": "backend/app/api/routes/login.py",
+          "start_line": 105,
+          "end_line": 105
         },
         {
           "kind": "file",
@@ -1593,6 +1630,12 @@
         },
         {
           "kind": "file",
+          "path": "backend/app/api/routes/users.py",
+          "start_line": 104,
+          "end_line": 104
+        },
+        {
+          "kind": "file",
           "path": "backend/app/core/security.py",
           "start_line": 29,
           "end_line": 29
@@ -1624,6 +1667,12 @@
         },
         {
           "kind": "file",
+          "path": "backend/app/api/routes/private.py",
+          "start_line": 24,
+          "end_line": 24
+        },
+        {
+          "kind": "file",
           "path": "backend/app/core/security.py",
           "start_line": 35,
           "end_line": 35
@@ -1650,6 +1699,12 @@
         {
           "kind": "file",
           "path": "backend/app/api/routes/items.py",
+          "start_line": 14,
+          "end_line": 14
+        },
+        {
+          "kind": "file",
+          "path": "backend/app/api/routes/items.py",
           "start_line": 23,
           "end_line": 23
         }
@@ -1665,6 +1720,12 @@
           "path": "backend/app/api/routes/items.py",
           "start_line": 48,
           "end_line": 48
+        },
+        {
+          "kind": "file",
+          "path": "backend/app/api/routes/items.py",
+          "start_line": 49,
+          "end_line": 49
         },
         {
           "kind": "file",

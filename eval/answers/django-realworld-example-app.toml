@@ -56,4 +56,19 @@ run = "python manage.py runserver"
 [expect]
 kind = "service"
 http_routes = 12
+# Regression identities from the pinned extraction snapshot, separate from hand counts.
+routes = [
+  "ANY /admin",
+  "ANY /api/articles",
+  "ANY /api/articles/feed",
+  "ANY /api/articles/{article_slug}/comments",
+  "ANY /api/articles/{article_slug}/comments/{comment_pk}",
+  "ANY /api/articles/{article_slug}/favorite",
+  "ANY /api/profiles/{username}",
+  "ANY /api/profiles/{username}/follow",
+  "ANY /api/tags",
+  "ANY /api/user",
+  "ANY /api/users",
+  "ANY /api/users/login",
+]
 stores = ["SQLite"]

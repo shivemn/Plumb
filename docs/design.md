@@ -2,8 +2,8 @@
 
 ## The rule everything follows
 
-Every sentence in a report links to the file, commit or issue that
-supports it. If nothing supports it, it is removed. If the repo does not
+Reports cite files, commits or issues. The default report presents extracted facts.
+AI writing is optional and reference checks cannot guarantee semantic truth. If the repo does not
 answer a question, the report says "not determined".
 
 ## Pipeline
@@ -59,7 +59,7 @@ the commands CI runs and the contribution guide's headings.
 | Python for the core | Fastest to ship; best parsing, graph and model libraries. |
 | Go for the miner, later | Git history is the CPU-heavy stage; a measured rewrite shows the gain. |
 | One JSON contract generated from Pydantic | Python, Go and TypeScript validate against one definition. |
-| Postgres table as the job queue | One database instead of adding Redis. |
+| SQLite in WAL mode | A single-host queue with atomic admission, progress and recovery. |
 | Keys stay in the browser | Users can bring paid models without trusting Plumb's server. |
 | Python and Java first | Depth over breadth; the eval repos have known answers. |
 | Repo text is data, never instructions | READMEs and comments can contain text aimed at the model. |

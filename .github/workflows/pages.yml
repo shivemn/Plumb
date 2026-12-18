@@ -20,7 +20,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check:
+    uses: ./.github/workflows/check-site.yml
+    permissions:
+      contents: read
   deploy:
+    needs: check
     runs-on: ubuntu-latest
     environment:
       name: github-pages

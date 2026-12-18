@@ -306,7 +306,7 @@ def trace_python(files: _PythonFiles, route: EntryPoint) -> Flow | None:
 
 
 def trace_flows(repo: Path, files: list[FileInfo], entry_points: list[EntryPoint]) -> list[Flow]:
-    """Traces for HTTP routes whose handler could be found, in Python or Java."""
+    """Traces for HTTP routes whose handler could be found, in Python, Java or Express."""
     from plumb.javaflow import JavaFiles, trace_java  # imports this module's types
 
     def source(language: str, suffix: str) -> list[str]:
@@ -329,6 +329,16 @@ def trace_flows(repo: Path, files: list[FileInfo], entry_points: list[EntryPoint
             flow = trace_java(java, route)
         if flow is not None:
             flows.append(flow)
+    express = [route for route in routes if route.framework == "express"]
+    if express:
+        from plumb.expressflow import trace_express
+
+        paths = {
+            f.path
+            for f in files
+            if f.category == Category.SOURCE and f.language in {"javascript", "typescript"}
+        }
+        flows.extend(trace_express(repo, paths, express))
     return flows
 
 

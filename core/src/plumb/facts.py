@@ -41,6 +41,10 @@ _BUILD_FILES = (
 )  # fmt: skip
 
 
+# Increment when detection semantics change. Old saved analyses have no revision.
+ANALYZER_REVISION = 1
+
+
 class FactBuilder:
     def __init__(self) -> None:
         self.facts: list[Fact] = []
@@ -105,7 +109,12 @@ def build_facts(
     if history is not None:
         add_history_facts(builder, history)
     return FactSet(
-        repo=RepoRef(owner=checkout.owner, name=checkout.name, commit=checkout.commit),
+        analyzer_revision=ANALYZER_REVISION,
+        repo=RepoRef(
+            owner="local" if checkout.dirty else checkout.owner,
+            name=checkout.name,
+            commit=checkout.commit,
+        ),
         kind=kind,
         facts=builder.facts,
     )
@@ -344,7 +353,7 @@ def add_flow_facts(builder: FactBuilder, flows: list[Flow], limit: int = 10) -> 
                 for f in examples
             ],
         )
-    touched = Counter(t.what for f in flows for t in f.touches)
+    touched = Counter(what for f in flows for what in {t.what for t in f.touches})
     for what, count in touched.most_common():
         first = next(t for f in flows for t in f.touches if t.what == what)
         builder.add(
@@ -365,7 +374,7 @@ def add_flow_facts(builder: FactBuilder, flows: list[Flow], limit: int = 10) -> 
             FileEvidence(path=route.path, start_line=route.line, end_line=route.line)
         ]
         evidence += [
-            FileEvidence(path=s.path, start_line=s.line, end_line=s.line) for s in flow.steps[1:5]
+            FileEvidence(path=s.path, start_line=s.line, end_line=s.line) for s in flow.steps[:6]
         ]
         evidence += [
             FileEvidence(path=t.path, start_line=t.line, end_line=t.line) for t in flow.touches
@@ -388,7 +397,8 @@ def add_step_facts(builder: FactBuilder, steps: list[Step], limit: int = 24) -> 
         elif step.kind == "ci":
             named = f'CI step "{step.name}"' if step.name else "A CI step"
             job = f" in job {step.job}" if step.job else ""
-            text = f"{named}{job} of {step.path} runs: {step.command}"
+            directory = f" from {step.directory}" if step.directory else ""
+            text = f"{named}{job} of {step.path}{directory} runs: {step.command}"
             if step.other_repo:
                 text += (
                     f" (this job checks out {step.other_repo}, so it tests that repository "

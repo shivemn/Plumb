@@ -43,7 +43,7 @@ export const isFree = (provider, model) => provider === "openrouter" && model.en
 async function send(url, headers, body) {
   let response;
   try {
-    response = await fetch(url, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
+    response = await fetch(url, { signal:AbortSignal.timeout(90000), method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
   } catch {
     throw new ModelError("The model provider could not be reached from this browser.");
   }

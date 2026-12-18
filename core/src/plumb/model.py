@@ -111,6 +111,7 @@ class FactSet(Strict):
     """Everything the analysis stage hands to the writing stage."""
 
     schema_version: Literal[1] = 1
+    analyzer_revision: int | None = None
     repo: RepoRef
     kind: RepoKind
     facts: list[Fact]
@@ -244,7 +245,18 @@ class Gap(Strict):
     detail: str
 
 
+class ImportLink(Strict):
+    source: str
+    target: str
+    line: int
+
+
 class Views(Strict):
+    imports: list[ImportLink] = Field(default_factory=list[ImportLink])
+    tests: list[str] = Field(default_factory=list[str])
+    routes_total: int | None = None
+    api_total: int | None = None
+    history_days: int | None = None
     stats: list[Stat]
     system: SystemView | None = None
     code_map: CodeMap | None = None
@@ -262,9 +274,12 @@ class Report(Strict):
     """What the web app renders: verified claims, grouped into sections."""
 
     schema_version: Literal[1] = 1
+    analyzer_revision: int | None = None
+    prompt_revision: int | None = None
     repo: RepoRef
     kind: RepoKind
-    model: str = Field(description="The model that wrote the claims, as provider:model.")
+    mode: Literal["analysis", "model"] = "model"
+    model: str = Field(description="provider:model or plumb:analysis for direct observations")
     sections: list[Section]
     removed: list[RemovedClaim]
     facts: list[Fact] = Field(

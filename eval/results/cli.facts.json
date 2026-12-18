@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "analyzer_revision": 1,
   "repo": {
     "owner": "httpie",
     "name": "cli",
@@ -798,7 +799,7 @@
     {
       "id": "f57",
       "topic": "contribute",
-      "statement": "CI step \"Build the Choco package\" in job Release the Chocolatey of .github/workflows/release-choco.yml runs: choco pack -v",
+      "statement": "CI step \"Build the Choco package\" in job Release the Chocolatey of .github/workflows/release-choco.yml from ${{ env.package-dir }} runs: choco pack -v",
       "evidence": [
         {
           "kind": "file",
@@ -811,7 +812,7 @@
     {
       "id": "f58",
       "topic": "contribute",
-      "statement": "CI step \"Check the Choco package\" in job Release the Chocolatey of .github/workflows/release-choco.yml runs: choco info httpie -s .",
+      "statement": "CI step \"Check the Choco package\" in job Release the Chocolatey of .github/workflows/release-choco.yml from ${{ env.package-dir }} runs: choco info httpie -s .",
       "evidence": [
         {
           "kind": "file",
@@ -824,7 +825,7 @@
     {
       "id": "f59",
       "topic": "contribute",
-      "statement": "CI step \"Local installation\" in job Release the Chocolatey of .github/workflows/release-choco.yml runs: choco install httpie -y -dv -s \"'.;https://community.chocolatey.org/api/v2/'\"",
+      "statement": "CI step \"Local installation\" in job Release the Chocolatey of .github/workflows/release-choco.yml from ${{ env.package-dir }} runs: choco install httpie -y -dv -s \"'.;https://community.chocolatey.org/api/v2/'\"",
       "evidence": [
         {
           "kind": "file",
@@ -837,7 +838,7 @@
     {
       "id": "f60",
       "topic": "contribute",
-      "statement": "CI step \"Test the locally installed binaries\" in job Release the Chocolatey of .github/workflows/release-choco.yml runs: $env:ChocolateyInstall = Convert-Path \"$((Get-Command choco).Path)\\..\\..\"",
+      "statement": "CI step \"Test the locally installed binaries\" in job Release the Chocolatey of .github/workflows/release-choco.yml from ${{ env.package-dir }} runs: $env:ChocolateyInstall = Convert-Path \"$((Get-Command choco).Path)\\..\\..\"",
       "evidence": [
         {
           "kind": "file",
@@ -850,7 +851,7 @@
     {
       "id": "f61",
       "topic": "contribute",
-      "statement": "CI step \"Test the locally installed binaries\" in job Release the Chocolatey of .github/workflows/release-choco.yml runs: Import-Module \"$env:ChocolateyInstall\\helpers\\chocolateyProfile.psm1\"",
+      "statement": "CI step \"Test the locally installed binaries\" in job Release the Chocolatey of .github/workflows/release-choco.yml from ${{ env.package-dir }} runs: Import-Module \"$env:ChocolateyInstall\\helpers\\chocolateyProfile.psm1\"",
       "evidence": [
         {
           "kind": "file",
@@ -863,7 +864,7 @@
     {
       "id": "f62",
       "topic": "contribute",
-      "statement": "CI step \"Test the locally installed binaries\" in job Release the Chocolatey of .github/workflows/release-choco.yml runs: refreshenv",
+      "statement": "CI step \"Test the locally installed binaries\" in job Release the Chocolatey of .github/workflows/release-choco.yml from ${{ env.package-dir }} runs: refreshenv",
       "evidence": [
         {
           "kind": "file",
@@ -876,7 +877,7 @@
     {
       "id": "f63",
       "topic": "contribute",
-      "statement": "CI step \"Test the locally installed binaries\" in job Release the Chocolatey of .github/workflows/release-choco.yml runs: http --version",
+      "statement": "CI step \"Test the locally installed binaries\" in job Release the Chocolatey of .github/workflows/release-choco.yml from ${{ env.package-dir }} runs: http --version",
       "evidence": [
         {
           "kind": "file",

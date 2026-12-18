@@ -55,4 +55,26 @@ test = "scripts/test"
 [expect]
 kind = "service"
 http_routes = 19
+# Regression identities from the pinned extraction snapshot, separate from hand counts.
+routes = [
+  "DELETE /api/articles/{slug}",
+  "DELETE /api/articles/{slug}/comments/{comment_id}",
+  "DELETE /api/articles/{slug}/favorite",
+  "DELETE /api/profiles/{username}/follow",
+  "GET /api/articles",
+  "GET /api/articles/feed",
+  "GET /api/articles/{slug}",
+  "GET /api/articles/{slug}/comments",
+  "GET /api/profiles/{username}",
+  "GET /api/tags",
+  "GET /api/user",
+  "POST /api/articles",
+  "POST /api/articles/{slug}/comments",
+  "POST /api/articles/{slug}/favorite",
+  "POST /api/profiles/{username}/follow",
+  "POST /api/users",
+  "POST /api/users/login",
+  "PUT /api/articles/{slug}",
+  "PUT /api/user",
+]
 stores = ["PostgreSQL"]

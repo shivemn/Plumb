@@ -74,6 +74,39 @@ web = "cd web && npm ci && npm run build"
 [expect]
 kind = "service"
 http_routes = 30
+# Regression identities from the pinned extraction snapshot, separate from hand counts.
+routes = [
+  "DELETE /api/sessions/{session_id}",
+  "DELETE /api/sessions/{session_id}/orders/{order_id}",
+  "DELETE /api/worlds/{world_id}",
+  "DELETE /api/worlds/{world_id}/orders/{symbol}/{order_id}",
+  "GET /api/accounts/{owner}/days",
+  "GET /api/auth/me",
+  "GET /api/config",
+  "GET /api/health",
+  "GET /api/runs/{run_id}",
+  "GET /api/runs/{run_id}/ends",
+  "GET /api/runs/{run_id}/events",
+  "GET /api/runs/{run_id}/state",
+  "GET /api/sessions/{session_id}",
+  "GET /api/sessions/{session_id}/market",
+  "GET /api/sessions/{session_id}/statement",
+  "GET /api/worlds/{world_id}",
+  "GET /api/worlds/{world_id}/statement",
+  "GET,POST,PUT,PATCH,DELETE,HEAD,OPTIONS /{path:path}",
+  "POST /api/auth/enter",
+  "POST /api/auth/guest",
+  "POST /api/auth/logout",
+  "POST /api/runs",
+  "POST /api/sessions",
+  "POST /api/sessions/{session_id}/advance",
+  "POST /api/sessions/{session_id}/orders",
+  "POST /api/worlds",
+  "POST /api/worlds/{world_id}/advance",
+  "POST /api/worlds/{world_id}/orders",
+  "WEBSOCKET /ws/runs/{run_id}",
+  "WEBSOCKET /ws/{rest:path}",
+]
 stores = ["PostgreSQL", "SQLite"]
 
 # Note for the owner: node_modules/ (999 files) and a root package.json for the

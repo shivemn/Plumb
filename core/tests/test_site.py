@@ -49,7 +49,16 @@ def build(web: Path, client: FakeClient, tmp_path: Path, monkeypatch: pytest.Mon
         return client
 
     monkeypatch.setattr(cli, "make_client", make_client)
-    args = ["site", "build", "--web", str(web), "--cache", str(tmp_path / "c.sqlite")]
+    args = [
+        "site",
+        "build",
+        "--model",
+        "fake:test",
+        "--web",
+        str(web),
+        "--cache",
+        str(tmp_path / "c.sqlite"),
+    ]
     result = CliRunner().invoke(cli.app, args)
     return result.output
 

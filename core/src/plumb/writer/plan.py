@@ -23,6 +23,9 @@ class SectionSpec:
     max_claims: int = 4  # the page keeps at most this many sentences
 
 
+# Increment when the prompts or fact selection change.
+PROMPT_REVISION = 1
+
 SECTIONS: dict[str, SectionSpec] = {
     "overview": SectionSpec(
         "overview",
@@ -134,6 +137,7 @@ Rules that are checked, and sentences that break them are removed:
 - Do not add anything the facts do not say: no guesses about purpose, quality, scale \
 or intent, and no general knowledge about the tools named.
 - Write file paths, routes, names and technologies exactly as they appear in the cited facts.
+- Avoid negation, requirements and dependency directions unless quoting an exact fact.
 - Only use numbers that appear in the facts you cite.
 - If the facts do not support anything useful for this section, return no claims.
 

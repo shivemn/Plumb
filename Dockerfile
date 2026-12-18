@@ -43,5 +43,5 @@ WORKDIR /home/plumb
 VOLUME /data
 EXPOSE 7860
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
-    CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ['PORT'] + '/api/health', timeout=4)"]
+    CMD ["python", "-c", "import os, urllib.request; import json, sys; sys.exit(0 if json.load(urllib.request.urlopen('http://127.0.0.1:' + os.environ['PORT'] + '/api/health', timeout=4))['ready'] else 1)"]
 CMD ["plumb", "serve", "--host", "0.0.0.0"]

@@ -1,38 +1,67 @@
 # Plumb
 
-Plumb explains a GitHub repository: what runs, how the code is laid out,
-where it changes most, and how to start contributing. Every claim in a
-report links to the file, commit or issue it came from. Anything the
-repo does not show is marked "not determined" instead of guessed.
+Find the first file to read in an unfamiliar repository. Plumb maps
+dependencies, follows requests and links observations to their sources.
+The core report works without an account or a model key.
 
-**Site:** https://shivemn.github.io/Plumb/
+[Open the site](https://shivemn.github.io/Plumb/) ·
+[See Plumb explained](https://shivemn.github.io/Plumb/report.html?r=shivemn__Plumb) ·
+[Read the method](docs/design.md)
 
-**Status:** early development. Analysis works for Python, Java, JavaScript
-and TypeScript repos, and `plumb report` writes a checked report with a
-model, free ones included. The site and its server are built: paste a
-repo, follow it as it is read, and get its report, written by the
-server's free model or with your own key. Until the server is hosted, the
-published site shows reports written ahead of time. See
-[docs/roadmap.md](docs/roadmap.md).
+## Try it
 
-## How it works
+**In a browser** open a dated example or paste a public GitHub repository
+into the main form. A fresh run requests the default branch. To pin a
+revision, paste a GitHub commit URL. You can read and export the analysis
+while an optional AI explanation is being written.
 
-1. **Mine** the repo: clone it, read its git history and GitHub issues.
-2. **Analyse** without AI: parse the code, build the dependency graph,
-   detect services, databases and outside APIs, and work out what kind
-   of repo it is.
-3. **Write** with an AI model, using only the facts from step 2: the
-   server's free model for a few reports a day, or your own key, which
-   goes from your browser to the provider and never reaches Plumb's
-   server.
-4. **Verify** every claim against the facts and drop the ones that fail.
+**On your machine** start the site and API with `docker compose up --build`.
+Visit http://localhost:8080. Compose keeps job data in a named volume.
+For just the CLI use Python 3.12, Git and [uv](https://docs.astral.sh/uv/).
+
+```sh
+cd core
+uv sync --locked
+uv run plumb report .. --no-github
+```
+
+This creates JSON and Markdown for your checkout. Tracked edits are
+labeled local to avoid pointing to different remote lines. Untracked files
+are excluded. For reproducible runs use a clean checkout or a public
+GitHub repository with `--commit <sha>`.
+
+## Reading the report
+
+- **Beginner** follows a handler or public API into its implementation.
+- **Developer** adds test pointers and frequently changed files.
+- **Architect** connects components with evidence. Dotted links are inferred.
+- **Ask Plumb** finds matching facts locally and quotes observations.
+- **Impact** follows reverse imports including tests. Runtime dependencies
+  and dynamic imports can be missing.
+- **Compare** submits another job for an earlier SHA of the same repository.
+  Review changes to routes, public signatures, components and imports.
+- Save Markdown or JSON, use the print dialog to save PDF, or copy a link.
+  Job URLs can expire. Downloads remain available offline.
+
+## How analysis works
+
+Plumb reads source without executing the target application. Python, Java,
+JavaScript and TypeScript have the deepest support. Express tracing follows
+direct handlers and named local exports. Go detection covers executable
+main functions and references to exported functions in local modules.
+Language inventory,
+history and configuration detection also work on mixed-language repos.
+
+The optional model receives selected facts. The verifier checks citation
+IDs, paths, numbers, known technology names and common contradictions.
+AI interpretation can still be wrong. Inspect the cited code for decisions.
 
 ## Layout
 
 | Folder   | What it holds |
 |----------|---------------|
 | `core`   | Python analysis pipeline, verifier and command-line tool |
-| `miner`  | Go version of the repo miner (later phase) |
+| `miner`  | Notes on a possible future Go miner |
 | `web`    | The site: repo box, job progress, report page and privacy page, published to GitHub Pages |
 | `schema` | JSON Schema shared by the Python, Go and TypeScript parts |
 | `eval`   | Test repos and hand-written answer keys |
@@ -50,7 +79,7 @@ uv run plumb analyse pallets/click        # or a GitHub URL, or a local folder
 uv run python ../eval/run.py              # analyse and score the evaluation repos
 ```
 
-To write a report you need a model. Free ones work:
+To request a model-written report, choose a provider explicitly.
 
 ```
 export OPENROUTER_API_KEY=...                         # free account at openrouter.ai
@@ -60,7 +89,7 @@ uv run plumb report pallets/click --model openrouter:openai/gpt-oss-120b:free
 
 | Provider | Model option | Key |
 |----------|--------------|-----|
-| Anthropic | `anthropic:claude-opus-5-5` (default) | `ANTHROPIC_API_KEY` |
+| Anthropic | `anthropic:claude-opus-5-5` | `ANTHROPIC_API_KEY` |
 | OpenRouter | `openrouter:<model>`; free ones end in `:free` | `OPENROUTER_API_KEY` |
 | Groq | `groq:<model>` (free tier) | `GROQ_API_KEY` |
 | Google Gemini | `gemini:<model>` (free tier for Flash) | `GEMINI_API_KEY` |
@@ -91,12 +120,12 @@ curl -X POST localhost:8000/api/jobs -H 'content-type: application/json' \
 ```
 
 Or the whole thing, site included, in Docker: `docker compose up`, then
-open http://localhost:8080. The hosted API runs on Render's free plan;
+open http://localhost:8080. The included Render blueprint targets the free plan.
 [docs/hosting.md](docs/hosting.md) has the setup.
 
 With `PLUMB_MODEL` and its key set, the server writes a few reports a day
 itself (`PLUMB_DAILY_REPORTS`, 6 by default). Past that, or with no model
-set, it still finds the facts, and the reader's browser writes the report
+set, it still produces the report. The reader can request additional prose
 with the reader's own key. That key goes from their browser straight to
 the model provider and never reaches the server. `plumb serve --help`
 lists every setting.
@@ -104,3 +133,5 @@ lists every setting.
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
+
+See the [release checks](docs/release.md) for the browser and Docker tests.

@@ -18,12 +18,18 @@ Scores to track on every change:
 - **Recall:** share of answer-key items the report covers.
 - **Removal rate:** share of model claims the verifier dropped.
 
+The pinned repositories are regression examples. All have informed detector
+development. Route identities are snapshots of previous extraction and
+complement the manual counts. Missing repositories, keys, modules and
+changed method/path sets cause a failing exit status. Use new, unseen
+repositories to estimate generalization.
+
 ## Running it
 
     cd core
     uv run python ../eval/run.py          # analysis checks: kind, routes, stores, modules
 
-Claim precision needs a person. Write a report with a model, then judge
+Claim precision needs a person. Write a report, then judge
 each kept claim against the facts and source lines it cites:
 
     uv run plumb report encode/httpx --out ../eval/results/httpx.report.json
@@ -31,4 +37,7 @@ each kept claim against the facts and source lines it cites:
     uv run python ../eval/judge.py --summary   # writes results/precision.md
 
 Judgments are saved to `judgments/` as you go, so judging can stop and
-carry on later.
+carry on later. Each filename is the SHA-256 of the canonical report JSON.
+Changing the evidence, analyzer revision or prompt revision starts a new review.
+Historical judgments keyed only by claim text remain separate. Add
+`--model provider:model` to the report command to evaluate model prose.

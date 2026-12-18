@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "analyzer_revision": 1,
   "repo": {
     "owner": "nsidnev",
     "name": "fastapi-realworld-example-app",
@@ -592,6 +593,12 @@
         },
         {
           "kind": "file",
+          "path": "app/api/routes/authentication.py",
+          "start_line": 62,
+          "end_line": 62
+        },
+        {
+          "kind": "file",
           "path": "app/services/authentication.py",
           "start_line": 5,
           "end_line": 5
@@ -613,6 +620,12 @@
           "path": "app/services/jwt.py",
           "start_line": 27,
           "end_line": 27
+        },
+        {
+          "kind": "file",
+          "path": "app/db/repositories/users.py",
+          "start_line": 17,
+          "end_line": 17
         }
       ]
     },
@@ -626,6 +639,12 @@
           "path": "app/api/routes/articles/articles_resource.py",
           "start_line": 53,
           "end_line": 53
+        },
+        {
+          "kind": "file",
+          "path": "app/api/routes/articles/articles_resource.py",
+          "start_line": 59,
+          "end_line": 59
         },
         {
           "kind": "file",
@@ -650,6 +669,12 @@
           "path": "app/db/repositories/articles.py",
           "start_line": 237,
           "end_line": 237
+        },
+        {
+          "kind": "file",
+          "path": "app/db/repositories/articles.py",
+          "start_line": 326,
+          "end_line": 326
         }
       ]
     },
@@ -663,6 +688,12 @@
           "path": "app/api/routes/users.py",
           "start_line": 38,
           "end_line": 38
+        },
+        {
+          "kind": "file",
+          "path": "app/api/routes/users.py",
+          "start_line": 39,
+          "end_line": 39
         },
         {
           "kind": "file",
@@ -687,6 +718,12 @@
           "path": "app/services/jwt.py",
           "start_line": 27,
           "end_line": 27
+        },
+        {
+          "kind": "file",
+          "path": "app/db/repositories/users.py",
+          "start_line": 17,
+          "end_line": 17
         }
       ]
     },
@@ -700,6 +737,12 @@
           "path": "app/api/routes/authentication.py",
           "start_line": 22,
           "end_line": 22
+        },
+        {
+          "kind": "file",
+          "path": "app/api/routes/authentication.py",
+          "start_line": 23,
+          "end_line": 23
         },
         {
           "kind": "file",
@@ -734,6 +777,12 @@
         },
         {
           "kind": "file",
+          "path": "app/api/routes/articles/articles_resource.py",
+          "start_line": 95,
+          "end_line": 95
+        },
+        {
+          "kind": "file",
           "path": "app/services/articles.py",
           "start_line": 18,
           "end_line": 18
@@ -756,6 +805,12 @@
           "path": "app/api/routes/articles/articles_resource.py",
           "start_line": 30,
           "end_line": 30
+        },
+        {
+          "kind": "file",
+          "path": "app/api/routes/articles/articles_resource.py",
+          "start_line": 31,
+          "end_line": 31
         },
         {
           "kind": "file",
@@ -784,6 +839,12 @@
         {
           "kind": "file",
           "path": "app/db/repositories/articles.py",
+          "start_line": 266,
+          "end_line": 266
+        },
+        {
+          "kind": "file",
+          "path": "app/db/repositories/articles.py",
           "start_line": 202,
           "end_line": 202
         }
@@ -799,6 +860,12 @@
           "path": "app/api/routes/articles/articles_common.py",
           "start_line": 22,
           "end_line": 22
+        },
+        {
+          "kind": "file",
+          "path": "app/api/routes/articles/articles_common.py",
+          "start_line": 27,
+          "end_line": 27
         },
         {
           "kind": "file",
@@ -823,6 +890,12 @@
           "path": "app/db/repositories/articles.py",
           "start_line": 261,
           "end_line": 261
+        },
+        {
+          "kind": "file",
+          "path": "app/db/repositories/articles.py",
+          "start_line": 266,
+          "end_line": 266
         }
       ]
     },
@@ -836,6 +909,12 @@
           "path": "app/api/routes/comments.py",
           "start_line": 26,
           "end_line": 26
+        },
+        {
+          "kind": "file",
+          "path": "app/api/routes/comments.py",
+          "start_line": 31,
+          "end_line": 31
         },
         {
           "kind": "file",
@@ -864,6 +943,12 @@
         },
         {
           "kind": "file",
+          "path": "app/api/routes/comments.py",
+          "start_line": 46,
+          "end_line": 46
+        },
+        {
+          "kind": "file",
           "path": "app/db/repositories/comments.py",
           "start_line": 61,
           "end_line": 61
@@ -886,6 +971,12 @@
           "path": "app/api/routes/users.py",
           "start_line": 18,
           "end_line": 18
+        },
+        {
+          "kind": "file",
+          "path": "app/api/routes/users.py",
+          "start_line": 19,
+          "end_line": 19
         },
         {
           "kind": "file",

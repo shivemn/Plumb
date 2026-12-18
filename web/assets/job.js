@@ -3,6 +3,7 @@
 // done it shows the report, or, if the server did not write one, the
 // diagrams and tables with a panel to write the explanation with the
 // visitor's own key.
+import {jobLink, repository} from "./repo.js";
 import { ApiError, checkAnswers, getHealth, getJob, getJobPart, startJob } from "./api.js";
 import { bobShape, h, plural, shell } from "./common.js";
 import { complete, isFree, ModelError, openRouterModels, PROVIDERS, readable } from "./models.js";
@@ -20,6 +21,11 @@ const STAGES = [
 ];
 
 export async function showJob(id) {
+  const params = new URLSearchParams(location.search);
+  const ref = repository(params.get("repo") || "");
+  const commit = params.get("commit");
+  const saved = load("plumb:written:"+id);
+  if (saved) return show(root, render(saved));
   const title = h("h1", { text: "Explaining a repo" });
   const line = plumbLine(STAGES);
   const message = h("div", { "aria-live": "polite" });
@@ -34,6 +40,7 @@ export async function showJob(id) {
     ),
   );
 
+  const previous = load("plumb:analysis:"+id);
   let job;
   let misses = 0;
   for (;;) {
@@ -41,7 +48,10 @@ export async function showJob(id) {
       job = await getJob(id);
       misses = 0;
     } catch (error) {
-      if (error instanceof ApiError && error.status === 404) return failed(message, "This job is not on the server. It may have been cleared; start it again from the home page.");
+      if (previous && (error.status===404 || misses>=2)) {
+        return show(root,render(previous,{lead:notice("Restored the last completed analysis from this tab.")}));
+      }
+      if (error instanceof ApiError && error.status === 404) return failed(message, "This job expired. Run it again to restore the analysis.", ref?.repo, commit);
       if (++misses > 5) return failed(message, error.message);
       await wait(1500 * misses);
       continue;
@@ -50,24 +60,48 @@ export async function showJob(id) {
     document.title = `${job.repo} · Plumb`;
     if (job.status === "failed") {
       line.stop();
-      return failed(message, job.error || "The analysis stopped.", job.repo);
+      return failed(message, job.error || "The analysis stopped.", job.repo, job.commit);
     }
-    if (job.status === "done") break;
+    if (job.status === "done" || job.facts_url) break;
     if (job.status === "queued") line.at(0, job.queue_position > 1 ? `${job.queue_position} repos in line` : "");
     else line.at(stageIndex(line, job.stage));
     await wait(1200);
   }
   line.at(line.size);
   await wait(300);
-  if (job.report_url) {
-    const report = await getJobPart(id, "report");
-    return show(root, render(report, { download: jsonDownload(report) }));
+  history.replaceState(null,"",jobLink(job)+location.hash);
+  let analysis;
+  try {
+    analysis = await getJobPart(id, "analysis");
+  } catch (error) {
+    if (previous)
+      return show(root, render(previous, { lead: notice("Restored the last completed analysis from this tab.") }));
+    line.stop();
+    return failed(message, error.status === 404
+      ? "This analysis is no longer available. Retry the pinned commit."
+      : error.message, job.repo, job.commit);
   }
-  const saved = load(`plumb:written:${id}`);
-  if (saved) return show(root, render(saved, { download: jsonDownload(saved) }));
-  const [facts, views] = await Promise.all([getJobPart(id, "facts"), getJobPart(id, "views").catch(() => null)]);
-  const bare = { repo: facts.repo, kind: facts.kind, model: null, sections: [], removed: [], facts: [], views };
-  show(root, render(bare, { lead: writer(id, job.note) }));
+  save("plumb:analysis:"+id,analysis);
+  const lead = h("div",{class:"enhance"});
+  show(root,render(analysis,{lead}));
+  const offer = () => {
+    const button = h("button",{class:"pill",type:"button",text:"Add AI explanation",
+      onclick:()=>lead.replaceChildren(writer(id,job.note))});
+    lead.replaceChildren(...(job.note ? [notice(job.note)] : []), button);
+  };
+  if (job.status !== "done") {
+    lead.textContent="Your report is ready. An optional explanation is being written…";
+    try {
+      while(job.status==="running") {await wait(1800);job=await getJob(id);}
+    } catch { lead.textContent="The explanation could not be retrieved. Your report is available below.";return; }
+  }
+  if (!job.report_url) return offer();
+  lead.replaceChildren(h("button",{class:"pill",type:"button",text:"Read AI explanation",onclick:async()=>{
+    try {
+      const report=await getJobPart(id,"report");
+      show(root,render({...report,facts:analysis.facts}));
+    } catch {lead.textContent="Could not load explanation. Your report is still available.";}
+  }}));
 }
 
 function stageIndex(line, stage) {
@@ -76,7 +110,7 @@ function stageIndex(line, stage) {
   return i === -1 ? line.add(stage) : i;
 }
 
-function failed(into, text, repo) {
+function failed(into, text, repo, commit = null) {
   const again = repo
     ? h("button", {
         class: "pill",
@@ -84,8 +118,8 @@ function failed(into, text, repo) {
         text: "Try again",
         onclick: async () => {
           try {
-            const job = await startJob(repo);
-            location.replace(`report.html?job=${encodeURIComponent(job.id)}`);
+            const job = await startJob(repo,commit);
+            location.replace(jobLink(job));
           } catch (error) {
             into.replaceChildren(notice(error.message));
           }
@@ -139,12 +173,13 @@ function writer(id, note) {
   const remembered = load("plumb:writer") || {};
   let provider = PROVIDERS[remembered.provider] ? remembered.provider : "openrouter";
   let tasks = null;
-  const answers = new Map();
+  let session = "";
+  let answers = new Map();
 
   const why = h(
     "p",
     { class: "lead-text" },
-    "The diagrams and tables below come straight from the code. A model can add a short explanation, with every sentence checked against the facts. Use your own key: it goes from this browser to the model provider and never to Plumb's server. ",
+    "The diagrams and tables below come straight from the code. A model can add a short explanation, with its references checked against the facts. Use your own key: it goes from this browser to the model provider and never to Plumb's server. ",
     h("a", { href: "privacy.html", text: "More on privacy" }),
   );
   const modelBox = h("div", { class: "field" });
@@ -153,6 +188,12 @@ function writer(id, note) {
   const remember = h("input", { id: "remember", type: "checkbox" });
   const estimate = h("p", { class: "note" });
   const go = h("button", { class: "pill primary", type: "submit", text: "Write the explanation" });
+  go.disabled = true;
+  const forget = h("button",{class:"pill",type:"button",text:"Forget key",onclick:()=>{
+    const forgotten=removeKey("plumb:key:"+provider);
+    key.value=""; remember.checked=false;
+    error.replaceChildren(notice(forgotten ? "Key removed from this browser." : "Key cleared from this form. Clear site data to remove any saved copy."));
+  }});
   const progress = h("div", { class: "writing" });
   const error = h("div", { "aria-live": "polite" });
 
@@ -199,6 +240,7 @@ function writer(id, note) {
       class: "write-form",
       onsubmit: async (event) => {
         event.preventDefault();
+        if(!tasks || go.disabled) return;
         const model = modelBox.querySelector("#model").value.trim();
         if (!key.value.trim() || !model) {
           error.replaceChildren(notice("Add a key and a model first."));
@@ -207,6 +249,8 @@ function writer(id, note) {
         save("plumb:writer", { provider, model });
         if (remember.checked) saveText(`plumb:key:${provider}`, key.value.trim());
         else removeKey(`plumb:key:${provider}`);
+        const next = JSON.stringify([id,tasks.nonce,provider,model]);
+        if(session !== next){answers=new Map();session=next;}
         go.disabled = true;
         error.replaceChildren();
         try {
@@ -224,7 +268,7 @@ function writer(id, note) {
     modelBox,
     h("div", { class: "field" }, h("label", { for: "key", text: "Key" }), key, keyLink),
     h("label", { class: "check" }, remember, " Remember this key in this browser"),
-    estimate,
+    forget, estimate,
     go,
   );
 
@@ -234,6 +278,7 @@ function writer(id, note) {
   getJobPart(id, "tasks")
     .then((t) => {
       tasks = t;
+      go.disabled = !tasks.tasks.length;
       sayEstimate();
     })
     .catch((failure) => {
@@ -263,22 +308,23 @@ async function suggestModels(box) {
 
 async function write(id, tasks, answers, chosen, into) {
   const sections = tasks.tasks;
-  const line = plumbLine([...sections.map((t) => t.title), "Checking every sentence"]);
+  const line = plumbLine([...sections.map((t) => t.title), "Checking references"]);
   into.replaceChildren(line.node);
-  into.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  into.scrollIntoView({ block: "nearest", behavior: "instant" });
   const doneCount = () => sections.filter((t) => answers.has(t.section)).length;
   line.at(doneCount());
-  // Two at a time: quick, and gentle on free models' per-minute limits.
+  // Sequential requests leave no background work after a failed section.
   const queue = sections.filter((t) => !answers.has(t.section));
   const worker = async () => {
     for (let task = queue.shift(); task; task = queue.shift()) {
       let text = await complete(chosen.provider, chosen.model, chosen.key, task.system, task.prompt);
       if (!readable(text)) text = await complete(chosen.provider, chosen.model, chosen.key, task.system, task.prompt);
+      if (!readable(text)) throw new ModelError("The provider returned an unreadable section. Retry or change models.");
       answers.set(task.section, text);
       line.at(doneCount());
     }
   };
-  await Promise.all([worker(), worker()]);
+  await worker();
   line.at(sections.length);
   const report = await checkAnswers(id, {
     model: `${chosen.provider}:${chosen.model}`,
@@ -286,29 +332,28 @@ async function write(id, tasks, answers, chosen, into) {
     answers: sections.map((t) => ({ section: t.section, text: answers.get(t.section) || "" })),
   });
   line.at(sections.length + 1);
-  save(`plumb:written:${id}`, report, sessionStorage);
+  const direct = load("plumb:analysis:"+id);
+  if(direct) report.facts=direct.facts;
+  save(`plumb:written:${id}`, report);
   await wait(300);
-  show(root, render(report, { download: jsonDownload(report) }));
+  show(root, render(report));
   window.scrollTo({ top: 0 });
-}
-
-function jsonDownload(report) {
-  const blob = new Blob([JSON.stringify(report, null, 1)], { type: "application/json" });
-  return { href: URL.createObjectURL(blob), name: `${report.repo.name}-plumb.json`, text: "Download JSON" };
 }
 
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 // Browser storage may be missing or full; nothing here depends on it.
-function load(name, store = name.startsWith("plumb:written:") ? sessionStorage : localStorage) {
+function load(name, store) {
   try {
+    store ||= name.startsWith("plumb:written:") || name.startsWith("plumb:analysis:") ? sessionStorage : localStorage;
     return JSON.parse(store.getItem(name) || "null");
   } catch {
     return null;
   }
 }
-function save(name, value, store = localStorage) {
+function save(name, value, store) {
   try {
+    store ||= name.startsWith("plumb:written:") || name.startsWith("plumb:analysis:") ? sessionStorage : localStorage;
     store.setItem(name, JSON.stringify(value));
   } catch {
     /* not kept */
@@ -331,7 +376,8 @@ function saveText(name, value) {
 function removeKey(name) {
   try {
     localStorage.removeItem(name);
+    return true;
   } catch {
-    /* nothing to remove */
+    return false;
   }
 }

@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "analyzer_revision": 1,
   "repo": {
     "owner": "gothinkster",
     "name": "node-express-realworld-example-app",
@@ -594,6 +595,156 @@
     },
     {
       "id": "f40",
+      "topic": "flow",
+      "statement": "GET /api/articles is handled by inline handler in src/app/routes/article/article.controller.ts; inline handler calls getArticles in src/app/routes/article/article.service.ts",
+      "evidence": [
+        {
+          "kind": "file",
+          "path": "src/app/routes/article/article.controller.ts",
+          "start_line": 30,
+          "end_line": 30
+        },
+        {
+          "kind": "file",
+          "path": "src/app/routes/article/article.controller.ts",
+          "start_line": 30,
+          "end_line": 30
+        },
+        {
+          "kind": "file",
+          "path": "src/app/routes/article/article.service.ts",
+          "start_line": 69,
+          "end_line": 69
+        }
+      ]
+    },
+    {
+      "id": "f41",
+      "topic": "flow",
+      "statement": "GET /api/articles/feed is handled by inline handler in src/app/routes/article/article.controller.ts; inline handler calls getFeed in src/app/routes/article/article.service.ts",
+      "evidence": [
+        {
+          "kind": "file",
+          "path": "src/app/routes/article/article.controller.ts",
+          "start_line": 45,
+          "end_line": 45
+        },
+        {
+          "kind": "file",
+          "path": "src/app/routes/article/article.controller.ts",
+          "start_line": 48,
+          "end_line": 48
+        },
+        {
+          "kind": "file",
+          "path": "src/app/routes/article/article.service.ts",
+          "start_line": 113,
+          "end_line": 113
+        }
+      ]
+    },
+    {
+      "id": "f42",
+      "topic": "flow",
+      "statement": "POST /api/users is handled by inline handler in src/app/routes/auth/auth.controller.ts; inline handler calls createUser in src/app/routes/auth/auth.service.ts",
+      "evidence": [
+        {
+          "kind": "file",
+          "path": "src/app/routes/auth/auth.controller.ts",
+          "start_line": 14,
+          "end_line": 14
+        },
+        {
+          "kind": "file",
+          "path": "src/app/routes/auth/auth.controller.ts",
+          "start_line": 14,
+          "end_line": 14
+        },
+        {
+          "kind": "file",
+          "path": "src/app/routes/auth/auth.service.ts",
+          "start_line": 38,
+          "end_line": 38
+        }
+      ]
+    },
+    {
+      "id": "f43",
+      "topic": "flow",
+      "statement": "POST /api/users/login is handled by inline handler in src/app/routes/auth/auth.controller.ts; inline handler calls login in src/app/routes/auth/auth.service.ts",
+      "evidence": [
+        {
+          "kind": "file",
+          "path": "src/app/routes/auth/auth.controller.ts",
+          "start_line": 30,
+          "end_line": 30
+        },
+        {
+          "kind": "file",
+          "path": "src/app/routes/auth/auth.controller.ts",
+          "start_line": 30,
+          "end_line": 30
+        },
+        {
+          "kind": "file",
+          "path": "src/app/routes/auth/auth.service.ts",
+          "start_line": 84,
+          "end_line": 84
+        }
+      ]
+    },
+    {
+      "id": "f44",
+      "topic": "flow",
+      "statement": "GET /api/profiles/:username is handled by inline handler in src/app/routes/profile/profile.controller.ts; inline handler calls getProfile in src/app/routes/profile/profile.service.ts",
+      "evidence": [
+        {
+          "kind": "file",
+          "path": "src/app/routes/profile/profile.controller.ts",
+          "start_line": 14,
+          "end_line": 14
+        },
+        {
+          "kind": "file",
+          "path": "src/app/routes/profile/profile.controller.ts",
+          "start_line": 17,
+          "end_line": 17
+        },
+        {
+          "kind": "file",
+          "path": "src/app/routes/profile/profile.service.ts",
+          "start_line": 5,
+          "end_line": 5
+        }
+      ]
+    },
+    {
+      "id": "f45",
+      "topic": "flow",
+      "statement": "POST /api/profiles/:username/follow is handled by inline handler in src/app/routes/profile/profile.controller.ts; inline handler calls followUser in src/app/routes/profile/profile.service.ts",
+      "evidence": [
+        {
+          "kind": "file",
+          "path": "src/app/routes/profile/profile.controller.ts",
+          "start_line": 34,
+          "end_line": 34
+        },
+        {
+          "kind": "file",
+          "path": "src/app/routes/profile/profile.controller.ts",
+          "start_line": 37,
+          "end_line": 37
+        },
+        {
+          "kind": "file",
+          "path": "src/app/routes/profile/profile.service.ts",
+          "start_line": 22,
+          "end_line": 22
+        }
+      ]
+    },
+    {
+      "id": "f46",
       "topic": "structure",
       "statement": "Code in src/app/routes/article uses code in src/app/routes/auth (2 references)",
       "evidence": [
@@ -612,7 +763,7 @@
       ]
     },
     {
-      "id": "f41",
+      "id": "f47",
       "topic": "structure",
       "statement": "Code in src/app/routes/auth uses code in src/app/routes/article (2 references)",
       "evidence": [
@@ -631,7 +782,7 @@
       ]
     },
     {
-      "id": "f42",
+      "id": "f48",
       "topic": "structure",
       "statement": "Code in src/app/routes/profile uses code in src/app/routes/auth (2 references)",
       "evidence": [
@@ -650,7 +801,7 @@
       ]
     },
     {
-      "id": "f43",
+      "id": "f49",
       "topic": "structure",
       "statement": "Code in src/prisma uses code in src/app/routes/auth (2 references)",
       "evidence": [
@@ -669,7 +820,7 @@
       ]
     },
     {
-      "id": "f44",
+      "id": "f50",
       "topic": "structure",
       "statement": "Code in src uses code in src/app/models (1 reference)",
       "evidence": [
@@ -682,7 +833,7 @@
       ]
     },
     {
-      "id": "f45",
+      "id": "f51",
       "topic": "structure",
       "statement": "Code in src uses code in src/app/routes (1 reference)",
       "evidence": [
@@ -695,7 +846,7 @@
       ]
     },
     {
-      "id": "f46",
+      "id": "f52",
       "topic": "structure",
       "statement": "Code in src/app/routes uses code in src/app/routes/article (1 reference)",
       "evidence": [
@@ -708,7 +859,7 @@
       ]
     },
     {
-      "id": "f47",
+      "id": "f53",
       "topic": "structure",
       "statement": "Code in src/app/routes uses code in src/app/routes/auth (1 reference)",
       "evidence": [
@@ -721,7 +872,7 @@
       ]
     },
     {
-      "id": "f48",
+      "id": "f54",
       "topic": "structure",
       "statement": "Code in src/app/routes uses code in src/app/routes/profile (1 reference)",
       "evidence": [
@@ -734,7 +885,7 @@
       ]
     },
     {
-      "id": "f49",
+      "id": "f55",
       "topic": "structure",
       "statement": "Code in src/app/routes uses code in src/app/routes/tag (1 reference)",
       "evidence": [
@@ -747,7 +898,7 @@
       ]
     },
     {
-      "id": "f50",
+      "id": "f56",
       "topic": "structure",
       "statement": "Code in src/app/routes/article uses code in src/app/models (1 reference)",
       "evidence": [
@@ -760,7 +911,7 @@
       ]
     },
     {
-      "id": "f51",
+      "id": "f57",
       "topic": "structure",
       "statement": "Code in src/app/routes/article uses code in src/app/routes/profile (1 reference)",
       "evidence": [
@@ -773,7 +924,7 @@
       ]
     },
     {
-      "id": "f52",
+      "id": "f58",
       "topic": "structure",
       "statement": "Code in src/app/routes/article uses code in src/app/routes/tag (1 reference)",
       "evidence": [
@@ -786,7 +937,7 @@
       ]
     },
     {
-      "id": "f53",
+      "id": "f59",
       "topic": "structure",
       "statement": "Code in src/app/routes/article uses code in src/prisma (1 reference)",
       "evidence": [
@@ -799,7 +950,7 @@
       ]
     },
     {
-      "id": "f54",
+      "id": "f60",
       "topic": "structure",
       "statement": "Code in src/app/routes/auth uses code in src/app/models (1 reference)",
       "evidence": [
@@ -812,7 +963,7 @@
       ]
     },
     {
-      "id": "f55",
+      "id": "f61",
       "topic": "structure",
       "statement": "src/app/routes/article and src/app/routes/auth each use the other",
       "evidence": [
@@ -831,7 +982,7 @@
       ]
     },
     {
-      "id": "f56",
+      "id": "f62",
       "topic": "structure",
       "statement": "src/app/routes/article and src/prisma each use the other",
       "evidence": [
@@ -850,7 +1001,7 @@
       ]
     },
     {
-      "id": "f57",
+      "id": "f63",
       "topic": "structure",
       "statement": "src/app/routes/auth and src/prisma each use the other",
       "evidence": [
@@ -869,7 +1020,7 @@
       ]
     },
     {
-      "id": "f58",
+      "id": "f64",
       "topic": "structure",
       "statement": "src/prisma/prisma-client.ts is used by 5 other files",
       "evidence": [
@@ -894,7 +1045,7 @@
       ]
     },
     {
-      "id": "f59",
+      "id": "f65",
       "topic": "structure",
       "statement": "src/app/models/http-exception.model.ts is used by 4 other files",
       "evidence": [
@@ -919,7 +1070,7 @@
       ]
     },
     {
-      "id": "f60",
+      "id": "f66",
       "topic": "structure",
       "statement": "src/app/routes/auth/auth.ts is used by 4 other files",
       "evidence": [
@@ -944,7 +1095,7 @@
       ]
     },
     {
-      "id": "f61",
+      "id": "f67",
       "topic": "structure",
       "statement": "src/app/routes/article/article.service.ts is used by 3 other files",
       "evidence": [
@@ -969,7 +1120,7 @@
       ]
     },
     {
-      "id": "f62",
+      "id": "f68",
       "topic": "structure",
       "statement": "src/app/routes/auth/auth.service.ts is used by 3 other files",
       "evidence": [
@@ -994,7 +1145,7 @@
       ]
     },
     {
-      "id": "f63",
+      "id": "f69",
       "topic": "history",
       "statement": "4 commits between 06 Oct 2023 and 04 Jan 2024",
       "evidence": [
@@ -1013,7 +1164,7 @@
       ]
     },
     {
-      "id": "f64",
+      "id": "f70",
       "topic": "history",
       "statement": "src/app/routes/auth/auth.service.ts changed in 3 commits by 1 author between 06 Oct 2023 and 04 Jan 2024",
       "evidence": [
@@ -1038,7 +1189,7 @@
       ]
     },
     {
-      "id": "f65",
+      "id": "f71",
       "topic": "history",
       "statement": "src/main.ts changed in 3 commits by 1 author between 06 Oct 2023 and 04 Jan 2024",
       "evidence": [
@@ -1063,7 +1214,7 @@
       ]
     },
     {
-      "id": "f66",
+      "id": "f72",
       "topic": "history",
       "statement": "src/prisma/seed.ts changed in 3 commits by 1 author between 06 Oct 2023 and 04 Jan 2024",
       "evidence": [

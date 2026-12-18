@@ -26,6 +26,7 @@ class Step:
     path: str
     line: int
     job: str = ""  # the CI job a step belongs to
+    directory: str = ""
     other_repo: str = ""  # a repository the job checks out instead of this one
 
 
@@ -79,13 +80,21 @@ def workflow_steps(path: str, text: str) -> list[Step]:
                 continue
             name = _get(step, "name")
             label = str(name.value) if isinstance(name, ScalarNode) else ""
+            directory = ""
+            for scope in (root, job, step):
+                settings = scope if scope is step else _get(_get(scope, "defaults"), "run")
+                wd = _get(settings, "working-directory")
+                if isinstance(wd, ScalarNode):
+                    directory = str(wd.value)
             for offset, command in enumerate(str(run.value).splitlines()):
                 command = command.strip()
                 if command and not _SKIP_COMMANDS.match(command) and not command.startswith("#"):
                     line = run.start_mark.line + 1 + (offset if run.style in ("|", ">") else 0)
                     if run.style in ("|", ">"):
                         line += 1
-                    found.append(Step("ci", label, command, path, line, job_label, other))
+                    found.append(
+                        Step("ci", label, command, path, line, job_label, directory, other)
+                    )
     return found
 
 

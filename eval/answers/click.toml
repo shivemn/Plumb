@@ -23,4 +23,6 @@ test = "pytest"
 [expect]
 kind = "library"
 http_routes = 0
+# Regression identities from the pinned extraction snapshot, separate from hand counts.
+routes = []
 stores = []
