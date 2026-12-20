@@ -3,6 +3,7 @@
 // done it shows the report, or, if the server did not write one, the
 // diagrams and tables with a panel to write the explanation with the
 // visitor's own key.
+import { FREE_MODELS_ONLY } from "./config.js";
 import {jobLink, repository} from "./repo.js";
 import { ApiError, checkAnswers, getHealth, getJob, getJobPart, startJob } from "./api.js";
 import { bobShape, h, plural, shell } from "./common.js";
@@ -26,7 +27,8 @@ export async function showJob(id) {
   const commit = params.get("commit");
   const saved = load("plumb:written:"+id);
   if (saved) return show(root, render(saved));
-  const title = h("h1", { text: "Explaining a repo" });
+  const title = h("h1", { text: ref?.repo || "Opening report" });
+  const description = h("p", { class: "commit", role: "status", text: "Checking the analysis…" });
   const line = plumbLine(STAGES);
   const message = h("div", { "aria-live": "polite" });
   root.replaceChildren(
@@ -34,11 +36,20 @@ export async function showJob(id) {
       h(
         "div",
         { class: "wrap" },
-        h("section", { class: "report-top" }, title, h("p", { class: "commit", text: "Plumb is reading the code. This usually takes under a minute." })),
-        h("main", { class: "job" }, line.node, message),
+        h("section", { class: "report-top" }, title, description),
+        h("main", { class: "job", id: "main", tabindex: "-1" }, line.node, message),
       ),
     ),
   );
+
+  function stop(text, repo, revision) {
+    line.stop();
+    title.textContent = repo || "Report unavailable";
+    document.title = title.textContent + " · Plumb";
+    description.remove();
+    line.node.remove();
+    return failed(message, text, repo, revision);
+  }
 
   const previous = load("plumb:analysis:"+id);
   let job;
@@ -51,22 +62,28 @@ export async function showJob(id) {
       if (previous && (error.status===404 || misses>=2)) {
         return show(root,render(previous,{lead:notice("Restored the last completed analysis from this tab.")}));
       }
-      if (error instanceof ApiError && error.status === 404) return failed(message, "This job expired. Run it again to restore the analysis.", ref?.repo, commit);
-      if (++misses > 5) return failed(message, error.message);
+      if (error instanceof ApiError && error.status === 404) return stop("This report has expired. " + (ref ? "Run the analysis again" + (commit ? " at commit " + commit.slice(0,7) : "") + " or look for a saved copy." : "Look for a saved copy or start a new analysis."), ref?.repo, commit);
+      if (++misses > 5) return stop(error.message, ref?.repo, commit);
+      description.textContent = "Waiting for the server to reconnect…";
       await wait(1500 * misses);
       continue;
     }
     title.textContent = job.repo;
     document.title = `${job.repo} · Plumb`;
     if (job.status === "failed") {
-      line.stop();
-      return failed(message, job.error || "The analysis stopped.", job.repo, job.commit);
+      return stop(job.error || "The analysis stopped.", job.repo, job.commit);
     }
     if (job.status === "done" || job.facts_url) break;
-    if (job.status === "queued") line.at(0, job.queue_position > 1 ? `${job.queue_position} repos in line` : "");
-    else line.at(stageIndex(line, job.stage));
+    if (job.status === "queued") {
+      description.textContent = job.queue_position ? "Queue position " + job.queue_position : "Waiting for a worker…";
+      line.at(0);
+    } else {
+      description.textContent = job.stage || "Reading the repository…";
+      line.at(stageIndex(line, job.stage));
+    }
     await wait(1200);
   }
+  description.textContent = "Opening your report…";
   line.at(line.size);
   await wait(300);
   history.replaceState(null,"",jobLink(job)+location.hash);
@@ -76,18 +93,23 @@ export async function showJob(id) {
   } catch (error) {
     if (previous)
       return show(root, render(previous, { lead: notice("Restored the last completed analysis from this tab.") }));
-    line.stop();
-    return failed(message, error.status === 404
+    return stop(error.status === 404
       ? "This analysis is no longer available. Retry the pinned commit."
       : error.message, job.repo, job.commit);
   }
   save("plumb:analysis:"+id,analysis);
-  const lead = h("div",{class:"enhance"});
+  const lead = h("div",{class:"enhance", "aria-live": "polite"});
   show(root,render(analysis,{lead}));
   const offer = () => {
     const button = h("button",{class:"pill",type:"button",text:"Add AI explanation",
       onclick:()=>lead.replaceChildren(writer(id,job.note))});
-    lead.replaceChildren(...(job.note ? [notice(job.note)] : []), button);
+    const note = job.note
+      ? notice("Your report is complete. Plumb couldn’t add an automatic explanation.")
+      : null;
+    lead.replaceChildren(...(note ? [note] : []), button,
+      h("p", {class:"hint", text: FREE_MODELS_ONLY
+        ? "Optional. Requires your own OpenRouter key and a free model."
+        : "Optional. Requires your own provider key."}));
   };
   if (job.status !== "done") {
     lead.textContent="Your report is ready. An optional explanation is being written…";
@@ -96,11 +118,24 @@ export async function showJob(id) {
     } catch { lead.textContent="The explanation could not be retrieved. Your report is available below.";return; }
   }
   if (!job.report_url) return offer();
-  lead.replaceChildren(h("button",{class:"pill",type:"button",text:"Read AI explanation",onclick:async()=>{
+  const showAnalysis = () => show(root, render(analysis, { lead }));
+  lead.replaceChildren(h("button",{class:"pill",type:"button",text:"Read AI explanation",onclick:async event=>{
+    const button = event.currentTarget;
+    button.disabled = true;
     try {
       const report=await getJobPart(id,"report");
-      show(root,render({...report,facts:analysis.facts}));
-    } catch {lead.textContent="Could not load explanation. Your report is still available.";}
+      const back = h("button", { class: "pill", type: "button", text: "Back to code analysis", onclick: () => {
+        showAnalysis();
+        button.focus();
+      } });
+      show(root, render({ ...report, facts: analysis.facts }, { lead: back }));
+      back.focus({preventScroll:true});
+      document.getElementById("top-summary").scrollIntoView();
+    } catch {
+      lead.replaceChildren(notice("The explanation could not be loaded. Your analysis is still available."), button);
+    } finally {
+      button.disabled = false;
+    }
   }}));
 }
 
@@ -116,17 +151,22 @@ function failed(into, text, repo, commit = null) {
         class: "pill",
         type: "button",
         text: "Try again",
-        onclick: async () => {
+        onclick: async event => {
+          const button = event.currentTarget;
+          button.disabled = true;
+          button.textContent = "Requesting…";
           try {
             const job = await startJob(repo,commit);
             location.replace(jobLink(job));
           } catch (error) {
-            into.replaceChildren(notice(error.message));
+            failed(into, error.message, repo, commit);
           }
         },
       })
     : null;
-  into.replaceChildren(notice(text, again, h("a", { class: "pill", href: "./", text: "Explain another repo" })));
+  into.replaceChildren(notice(text, again,
+    h("a", { class: "pill", href: "./#saved", text: "Saved reports" }),
+    h("a", { class: "pill", href: "./", text: "Analyze another repo" })));
 }
 
 function notice(text, ...actions) {
@@ -171,7 +211,7 @@ function plumbLine(stages) {
 // The panel that writes the explanation with the visitor's own key.
 function writer(id, note) {
   const remembered = load("plumb:writer") || {};
-  let provider = PROVIDERS[remembered.provider] ? remembered.provider : "openrouter";
+  let provider = !FREE_MODELS_ONLY && Object.hasOwn(PROVIDERS, remembered.provider) ? remembered.provider : "openrouter";
   let tasks = null;
   let session = "";
   let answers = new Map();
@@ -179,7 +219,9 @@ function writer(id, note) {
   const why = h(
     "p",
     { class: "lead-text" },
-    "The diagrams and tables below come straight from the code. A model can add a short explanation, with its references checked against the facts. Use your own key: it goes from this browser to the model provider and never to Plumb's server. ",
+    FREE_MODELS_ONLY
+      ? "Your report works without AI. To add an explanation, use your own OpenRouter key with a free model. Your browser sends the key directly to OpenRouter. Free models have usage limits. "
+      : "Your browser sends your key directly to the selected provider. Paid models are billed by the provider. ",
     h("a", { href: "privacy.html", text: "More on privacy" }),
   );
   const modelBox = h("div", { class: "field" });
@@ -211,10 +253,10 @@ function writer(id, note) {
       list: "model-list",
       autocomplete: "off",
       spellcheck: "false",
-      value: remembered.provider === name && remembered.model ? remembered.model : p.model,
+      value: remembered.provider === name && remembered.model && (!FREE_MODELS_ONLY || isFree(name, remembered.model)) ? remembered.model : p.model,
       oninput: sayEstimate,
     });
-    modelBox.replaceChildren(h("label", { for: "model", text: "Model" }), input, h("datalist", { id: "model-list" }), h("p", { class: "hint", text: p.hint }));
+    modelBox.replaceChildren(h("label", { for: "model", text: "Model" }), input, h("datalist", { id: "model-list" }), h("p", { class: "hint", text: FREE_MODELS_ONLY ? "Choose a free model ending in :free." : p.hint }));
     if (name === "openrouter") suggestModels(modelBox);
     sayEstimate();
   };
@@ -222,6 +264,10 @@ function writer(id, note) {
     if (!tasks) return;
     const tokens = tasks.tasks.reduce((n, t) => n + t.estimated_tokens, 0);
     const model = modelBox.querySelector("#model")?.value.trim() || "";
+    if (FREE_MODELS_ONLY && !isFree(provider, model)) {
+      estimate.textContent = "Only free OpenRouter models ending in :free can be used here.";
+      return;
+    }
     const cost = isFree(provider, model) ? "This model is free." : provider === "openrouter" ? "This model is billed to your OpenRouter account at its rates." : PROVIDERS[provider].note;
     estimate.textContent = `${plural(tasks.tasks.length, "request")}, about ${Math.round(tokens / 1000)}k input tokens in all. ${cost}`;
   };
@@ -242,6 +288,11 @@ function writer(id, note) {
         event.preventDefault();
         if(!tasks || go.disabled) return;
         const model = modelBox.querySelector("#model").value.trim();
+        if (FREE_MODELS_ONLY && !isFree(provider, model)) {
+          error.replaceChildren(notice("Select a free OpenRouter model ending in :free. No requests were sent."));
+          modelBox.querySelector("#model").focus();
+          return;
+        }
         if (!key.value.trim() || !model) {
           error.replaceChildren(notice("Add a key and a model first."));
           return;
@@ -264,15 +315,21 @@ function writer(id, note) {
         }
       },
     },
-    choices,
+    FREE_MODELS_ONLY ? null : choices,
     modelBox,
-    h("div", { class: "field" }, h("label", { for: "key", text: "Key" }), key, keyLink),
+    h("div", { class: "field" }, h("label", { for: "key", text: FREE_MODELS_ONLY ? "OpenRouter key" : "Key" }), key, keyLink),
     h("label", { class: "check" }, remember, " Remember this key in this browser"),
     forget, estimate,
     go,
   );
 
   const panel = h("section", { class: "writer reveal-in", "aria-labelledby": "writer-h" }, h("h2", { id: "writer-h", text: "Write the explanation" }), why, form, progress, error);
+  if (FREE_MODELS_ONLY && loadText("plumb:key:anthropic")) {
+    const clearOld = h("button", {class: "pill", type: "button", text: "Forget saved Anthropic key", onclick: () => {
+      if (removeKey("plumb:key:anthropic")) clearOld.replaceWith(h("span", { role: "status", text: "Saved Anthropic key removed." }));
+    }});
+    panel.append(clearOld);
+  }
   pick(provider);
 
   getJobPart(id, "tasks")

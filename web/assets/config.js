@@ -8,3 +8,6 @@ const HOSTED = "https://plumb-api-8pu2.onrender.com";
 
 const local = ["localhost", "127.0.0.1"].includes(globalThis.location?.hostname);
 export const API = local ? `${location.protocol}//${location.hostname}:8000` : HOSTED;
+
+// Public builds never submit a billable model. Self-hosters can opt in explicitly.
+export const FREE_MODELS_ONLY = true;

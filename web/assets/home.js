@@ -1,7 +1,4 @@
-// Home: paste a repo, follow it as it is read, then open its report. Repos
-// already analysed open at once. The layout follows the Figma design; every
-// number, sentence and step on the page comes from a real report or a real
-// job on the server.
+// Offer dated examples separately from the live submission form.
 import { library } from "./library.js";
 import { repository, jobLink } from "./repo.js";
 import { getHealth, startJob } from "./api.js";
@@ -12,18 +9,21 @@ const root = document.getElementById("app");
 let reports = [];
 let featured = null; // { slug, report }: a full report for the preview window
 
-// What the visitor sees while a job runs, and the server's steps behind each.
-const STEPS = ["Reading repository structure", "Tracing imports and routes", "Mapping request paths", "Checking every explanation"];
-
-
-
 async function start() {
   const page = h("main", {id:"top"}, hero());
   root.replaceChildren(shell(page));
-  const saved = library();
+  const saved = library().then(area => {
+    page.append(area);
+    if (location.hash === "#saved") area.scrollIntoView();
+  });
+  window.addEventListener("pageshow", async event => {
+    if (event.persisted) document.getElementById("saved")?.replaceWith(await library());
+  });
   if (API) getHealth().catch(() => {});
   const want = new URLSearchParams(location.search).get("repo");
   if (want) {
+    // Returning from the report must not submit another job.
+    history.replaceState(null, "", location.pathname);
     document.getElementById("repo").value = want;
     submit(want);
   }
@@ -33,10 +33,17 @@ async function start() {
     reports = [];
   }
   const row = document.querySelector(".example-row");
-  if(row && reports.length) row.replaceChildren("Examples", ...reports.slice(0,3).map(example));
+  if(row && reports.length) row.replaceChildren("Try an example", ...reports.slice(0,3).map(example));
   featured = await pickFeatured();
-  page.append(await saved, preview(),how());
-  if(reports.length) page.append(recent());
+  await saved;
+  if (featured) page.append(preview());
+  page.append(how());
+  if (reports.length) page.append(recent());
+  else page.append(h("section", { id: "recent", class: "page-wrap notice" },
+    "Examples could not be loaded. ", h("a", {href: "./#recent", text: "Reload examples", onclick: e => {
+      e.preventDefault();
+      location.reload();
+    }})));
   revealOnScroll();
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
@@ -76,7 +83,15 @@ function hero() {
     name: "repo",
     type: "text",
     inputmode: "url",
-    placeholder: "github.com/owner/repository",
+    placeholder: "owner/repo or GitHub URL",
+    autocapitalize: "none",
+    autocorrect: "off",
+    "aria-describedby": "repo-tip message",
+    oninput: () => {
+      input.removeAttribute("aria-invalid");
+      say();
+      updateAction(input);
+    },
     autocomplete: "off",
     spellcheck: "false",
     onfocus: () => section.classList.add("has-focus"),
@@ -98,12 +113,13 @@ function hero() {
   section.append(
     h("div", { class: "hero-glow" }),
     plumbMark(true),
-    h("p", { class: "eyebrow", text: "Repository intelligence, with receipts" }),
+    h("p", { class: "eyebrow", text: "Explore public GitHub repositories" }),
     h("h1", { text: "Understand a repo before you read it." }),
-    h("p", { class: "hero-copy", text: "See the architecture, request flows, and files that matter—then trace every explanation back to its source." }),
-    h("div", { class: "repo-box" }, form, h("div", { class: "example-row" })),
-    h("div", { id: "progress" }),
-    h("div", { id: "message" }),
+    h("p", { class: "hero-copy", text: "Find the first file to read, follow a request through the code, and open the source behind each finding." }),
+    h("div", { class: "repo-box" }, form,
+      h("p", { id: "repo-tip", class: "repo-tip", text: "Use the default branch or paste a GitHub commit URL." }),
+      h("div", { id: "message", role: "status", "aria-live": "polite" }),
+      h("div", { class: "example-row" })),
     h(
       "div",
       { class: "hero-proof", "aria-label": "What Plumb offers" },
@@ -111,10 +127,27 @@ function hero() {
       h("i"),
       h("span", { text: "No API key needed" }),
       h("i"),
-      h("span", { text: "Public GitHub repos" }),
+      h("span", { text: "Free to use" }),
     ),
   );
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      setBusy(false);
+      say();
+    }
+    updateAction(input);
+  });
   return section;
+}
+
+function updateAction(input) {
+  const ref = repository(input.value);
+  const button = input.form.querySelector("button[type=submit]");
+  if (button.disabled) return;
+  button.querySelector("span").textContent = ref?.commit ? "Analyze commit" : "Analyze latest";
+  document.getElementById("repo-tip").textContent = ref?.commit
+    ? ref.repo + " · Commit " + ref.commit.slice(0, 12)
+    : "Use the default branch or paste a GitHub commit URL.";
 }
 
 function example(r) {
@@ -126,7 +159,7 @@ export const parseRepo = text => repository(text)?.repo || null;
 
 function say(...content) {
   const box = document.getElementById("message");
-  box.replaceChildren(content.length ? h("p", { class: "form-message", role: "status" }, ...content) : "");
+  box.replaceChildren(content.length ? h("p", { class: "form-message" }, ...content) : "");
 }
 
 function setBusy(busy) {
@@ -136,37 +169,32 @@ function setBusy(busy) {
   hero.classList.toggle("is-analyzing", busy);
   form.setAttribute("aria-busy", String(busy));
   button.disabled = busy;
-  button.replaceChildren(...(busy ? [h("span", { text: "Reading…" }), h("i", { class: "spinner", "aria-hidden": "true" })] : [h("span", { text: "Analyze latest" }), arrowIcon()]));
-}
-
-// The steps panel under the box. `step` is the one under way; `note` its status.
-function showProgress(step, note = "Working…") {
-  const box = document.getElementById("progress");
-  if (step === null) return box.replaceChildren();
-  const share = `${(Math.min(step, STEPS.length - 1) / (STEPS.length - 1)) * 100}%`;
-  let panel = box.querySelector(".analysis-progress");
-  if (!panel) {
-    panel = h(
-      "div",
-      { class: "analysis-progress", "aria-live": "polite" },
-      h("div", { class: "progress-line", "aria-hidden": "true" }, h("span"), h("i")),
-      h("ol", {}, STEPS.map((s) => h("li", {}, h("span", { text: s }), h("small")))),
-    );
-    box.replaceChildren(panel);
-  }
-  panel.querySelector(".progress-line > span").style.height = share;
-  panel.querySelector(".progress-line > i").style.top = share;
-  [...panel.querySelectorAll("li")].forEach((li, i) => {
-    li.className = i < step ? "complete" : i === step ? "current" : "";
-    li.querySelector("small").textContent = i < step ? "Complete" : i === step ? note : "Waiting";
-  });
+  form.elements.repo.readOnly = busy;
+  button.replaceChildren(h("span", { text: busy ? "Connecting…" : "Analyze latest" }),
+    busy ? h("i", { class: "spinner", "aria-hidden": "true" }) : arrowIcon());
+  if (!busy) updateAction(form.elements.repo);
 }
 
 async function submit(text) {
   const form = document.querySelector("#hero form");
   if (form.getAttribute("aria-busy") === "true") return;
   const parsed = repository(text);
-  if (!parsed) return say("Enter owner/name, a GitHub repository URL or a commit URL. Branch and file links are not supported.");
+  if (!parsed) {
+    const input = form.elements.repo;
+    input.setAttribute("aria-invalid", "true");
+    const root = repository(text.trim().split(/\/(?:tree|blob|pull|issues|releases)\//i)[0]);
+    if (root) {
+      say("This link points inside a repository. Paste a commit URL or ",
+        h("button", { type: "button", class: "use-root", text: "use " + root.repo + " instead",
+          onclick: () => {
+            input.value = root.repo;
+            input.dispatchEvent(new Event("input"));
+            input.focus();
+          } }));
+    } else say("Enter a public GitHub repository such as pallets/click or paste a full GitHub commit URL.");
+    input.focus();
+    return;
+  }
   const {repo,commit} = parsed;
   say();
   if (!API) {
@@ -177,7 +205,7 @@ async function submit(text) {
     );
   }
   setBusy(true);
-  showProgress(0);
+  say("Connecting to Plumb…");
   // A sleeping server holds the first request while it starts.
   const slow = setTimeout(() => say("Waking Plumb's server. It sleeps when nobody has used it for a while and takes about a minute to start; your repo goes in as soon as it is up."), 2500);
   const started = Date.now();
@@ -200,7 +228,6 @@ async function submit(text) {
   } catch (error) {
     clearTimeout(slow);
     setBusy(false);
-    showProgress(null);
     say(error.message || "Something went wrong while reading the repo.");
   }
 }
@@ -216,9 +243,9 @@ function preview() {
     h(
       "div",
       { class: "section-intro reveal-child" },
-      h("p", { class: "eyebrow", text: "A map, not another wall of code" }),
+      h("p", { class: "eyebrow", text: "Interactive preview" }),
       h("h2", { text: "Start with the shape of the system." }),
-      h("p", { text: "Plumb gives you the mental model first, then lets you move from explanation to evidence without losing context." }),
+      h("p", { text: "Try the map, follow a request, or open the full report to explore the source." }),
     ),
     featured ? reportWindow(featured.slug, featured.report) : null,
   );
@@ -242,7 +269,7 @@ function reportWindow(slug, report) {
       { class: "window-bar" },
       h("div", { class: "window-dots", "aria-hidden": "true" }, h("i"), h("i"), h("i")),
       h("span", { text: `${name} · ${repo.commit.slice(0, 7)}` }),
-      h("span", { class: "report-status", text: "Sources included" }),
+      h("a", { class: "report-status", href: link(""), text: "Open full report →" }),
     ),
     h(
       "div",
@@ -255,7 +282,7 @@ function reportWindow(slug, report) {
         h("a", { href: link("#system"), text: "How it connects" }),
         h("a", { href: link("#flow"), text: "Request flow" }),
         h("a", { href: link("#structure"), text: "Code map" }),
-        h("a", { href: link("#contribute"), text: "Start here" }),
+        h("a", { href: link("#explore"), text: "Start here" }),
       ),
       h(
         "div",
@@ -300,6 +327,13 @@ function sources(report, claim) {
       );
     }),
   );
+  wrap.addEventListener("keydown", event => {
+    if (event.key === "Escape" && pop.isConnected) {
+      pop.remove();
+      chip.setAttribute("aria-expanded", "false");
+      chip.focus();
+    }
+  });
   chip.addEventListener("click", () => {
     const open = chip.getAttribute("aria-expanded") !== "true";
     chip.setAttribute("aria-expanded", String(open));
@@ -313,20 +347,36 @@ function sources(report, claim) {
 function systemCard(report, link) {
   const v = report.views;
   const titles = { map: "How the parts connect", flow: "How a request moves", code: "Where the important code lives" };
-  const body = h("div");
+  const body = h("div", { id: "preview-panel", role: "tabpanel", tabindex: "0" });
   const strong = h("strong");
-  const tabs = ["map", "flow", "code"].map((key) =>
+  const keys = ["map", "flow", "code"];
+  const tabs = keys.map((key, i) =>
     h("button", {
       type: "button",
       role: "tab",
+      id: "preview-" + key,
+      "aria-controls": "preview-panel",
+      onkeydown: event => {
+        const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: keys.length - 1 }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        const index = (next + keys.length) % keys.length;
+        choose(keys[index]);
+        tabs[index].focus();
+      },
       text: { map: "Map", flow: "Flow", code: "Code" }[key],
       onclick: () => choose(key),
     }),
   );
   const choose = (key) => {
     strong.textContent = titles[key];
-    tabs.forEach((t) => t.classList.toggle("active", t.textContent.toLowerCase() === key));
-    tabs.forEach((t) => t.setAttribute("aria-selected", String(t.textContent.toLowerCase() === key)));
+    body.setAttribute("aria-labelledby", "preview-" + key);
+    tabs.forEach((tab, i) => {
+      const selected = keys[i] === key;
+      tab.classList.toggle("active", selected);
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    });
     body.replaceChildren(key === "map" ? systemMap(v.system) : key === "flow" ? requestTrace(v.flows[0], report) : codeMap(v.code_map));
   };
   choose("map");
@@ -402,7 +452,9 @@ function codeMap(map) {
 }
 
 function startHere(report, link) {
-  const flow = (report.views.flows || [])[0];
+  const intro = report.sections.find(s => s.id === "overview")?.claims[0]?.text || "";
+  const route = report.views.routes?.find(r => intro.includes(r.name + " in "));
+  const flow = route ? { route: route.name, place: route.place } : report.views.flows?.[0];
   if (!flow) return null;
   return h(
     "div",
@@ -451,9 +503,11 @@ function recent() {
       ? h("button", {
           type: "button",
           text: "View all reports",
+          "aria-expanded": "false",
           onclick: (event) => {
             const all = event.currentTarget.dataset.all !== "true";
             event.currentTarget.dataset.all = String(all);
+            event.currentTarget.setAttribute("aria-expanded", String(all));
             event.currentTarget.textContent = all ? "Show fewer" : "View all reports";
             draw(all);
           },

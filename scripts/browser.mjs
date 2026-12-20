@@ -46,6 +46,7 @@ try {
       if (req.method() === "OPTIONS") return route.fulfill({ headers, status: 204 });
       if (req.method() === "GET") return route.fulfill({ headers, json: { data: [] } });
       const { model, messages } = req.postDataJSON();
+      assert(model.endsWith(":free"));
       if (first && messages[1].content === "second") {
         first = false;
         return route.fulfill({ headers, status: 429, json: {} });
@@ -55,6 +56,8 @@ try {
     }
     if (u.hostname !== "localhost") return route.abort();
     if (u.port === "8000") {
+      if (u.pathname === "/api/jobs/gone")
+        return route.fulfill({ headers, status: 404, json: { detail: "no such job" } });
       if (req.method() === "POST") requests.push(req.postDataJSON());
       if (u.pathname.endsWith("/tasks")) {
         const tasks = ["first", "second"].map((section) => ({
@@ -103,6 +106,38 @@ try {
   }
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.goto("http://localhost:8080/");
+  await page.setViewportSize({ width: 360, height: 740 });
+  const repo = page.locator("#repo");
+  await repo.fill("https://github.com/pallets/click/tree/main");
+  await repo.press("Enter");
+  assert.equal(await repo.getAttribute("aria-invalid"), "true");
+  await page.locator(".use-root").click();
+  assert.equal(await repo.inputValue(), "pallets/click");
+  assert.equal(await repo.getAttribute("aria-invalid"), null);
+  assert.equal(await page.locator("#message").innerText(), "");
+  await repo.fill("https://github.com/pallets/click/commit/abcdef123");
+  await page.getByRole("button", {name: "Analyze commit"}).waitFor();
+  await repo.fill("");
+  await page.getByRole("button", {name: "Analyze latest"}).waitFor();
+  await page.getByRole("tab", { name: "Map" }).press("ArrowRight");
+  await page.getByRole("tabpanel", {name: "Flow"}).waitFor();
+  await page.getByRole("tab", { name: "Flow" }).press("End");
+  await page.getByRole("tabpanel", {name: "Code"}).waitFor();
+  await page.locator(".source-chip").first().click();
+  await page.locator(".source-popover").waitFor();
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator(".source-popover").count(), 0);
+  await page.getByRole("link", {name:"Saved", exact:true}).click();
+  await page.getByText(/No saved reports/).waitFor();
+  await page.locator(".nav-links").getByText("Examples").click();
+  await page.getByRole("button", { name: "View all reports" }).click();
+  assert.equal(await page.locator(".recent-list > a").count(), 7);
+  await page.goto("http://localhost:8080/report.html?job=gone&repo=pallets%2Fclick&commit=abcdef123");
+  await page.getByRole("button", {name: "Try again"}).waitFor();
+  assert.equal(await page.locator(".line-wrap").count(), 0);
+  await page.getByRole("link", {name: "Saved reports", exact:true}).click();
+  await page.getByText(/No saved reports/).waitFor();
+  await page.setViewportSize({ width: 1280, height: 850 });
   await page.locator(".example-row button").first().click();
   await page.locator(".explorer").waitFor();
   assert.equal(requests.length, 0);
@@ -150,7 +185,17 @@ try {
     await page.locator(".explorer").waitFor();
     if (process.env.PLUMB_SCREENSHOT && entry.slug === "shivemn__Plumb")
       await page.screenshot({ path: ".plumb/mobile.png" });
-    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), entry.slug);
+    for (const width of [320, 375, 768]) {
+      await page.setViewportSize({ width, height: 800 });
+      const clipped = await page.locator(".export-row .pill, .explore-tabs .pill").evaluateAll(nodes =>
+        nodes.filter(n => n.clientWidth && n.scrollWidth > n.clientWidth + 1).map(n => n.textContent));
+      assert.deepEqual(clipped, [], entry.slug + " at " + width + "px: " + clipped.join(", "));
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), entry.slug);
+    }
+    await page.getByRole("combobox", {name:"Jump to section"}).selectOption("explore");
+    assert.equal(new URL(page.url()).hash, "#explore");
+    assert(await page.locator("#explore").evaluate(node => node === document.activeElement));
+    await page.setViewportSize({width:375, height:800});
   }
   await page.goto("http://localhost:8080/");
   await page.fill("#repo", "shivemn/Plumb");
@@ -160,7 +205,11 @@ try {
   await page.locator(".enhance button").click();
   await page.fill("#key", "mock-provider-token");
   await page.check("#remember");
-  await page.fill("#model", "first-model");
+  await page.fill("#model", "demo/billable");
+  await page.locator(".write-form button[type=submit]").click();
+  await page.getByText(/No requests were sent/).waitFor();
+  assert.equal(answers.length, 0);
+  await page.fill("#model", "demo/first-model:free");
   await page.locator(".write-form button[type=submit]").click();
   await page.getByText("Carry on writing", { exact: true }).waitFor();
   assert.equal(await page.evaluate(() => localStorage.getItem("plumb:key:openrouter")), "mock-provider-token");
@@ -169,11 +218,11 @@ try {
   assert.equal(await page.locator("#key").inputValue(), "");
   assert.equal(await page.evaluate(() => localStorage.getItem("plumb:key:openrouter")), null);
   await page.fill("#key", "mock-provider-token");
-  await page.fill("#model", "second-model");
+  await page.fill("#model", "demo/second-model:free");
   await page.getByText("Carry on writing", { exact: true }).click();
   await page.locator(".enhance").waitFor({ state: "detached" });
   assert.equal(answers.length, 1);
-  assert(answers[0].answers.every((a) => JSON.parse(a.text).claims[0].text === "second-model"));
+  assert(answers[0].answers.every((a) => JSON.parse(a.text).claims[0].text === "demo/second-model:free"));
   assert(!JSON.stringify(requests).includes("mock-provider-token"));
   assert.deepEqual(errors, []);
   console.log("All gallery reports, fresh analysis, commit comparison, impact, search and mobile width passed.");

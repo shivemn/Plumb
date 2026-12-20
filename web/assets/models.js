@@ -1,6 +1,8 @@
 // A visitor's own model, called straight from their browser. The key goes to
 // the provider and nowhere else: Plumb's server only ever sees the answers.
 
+import { FREE_MODELS_ONLY } from "./config.js";
+
 export const PROVIDERS = {
   openrouter: {
     label: "OpenRouter",
@@ -30,7 +32,7 @@ export async function openRouterModels() {
     const { data } = await response.json();
     const free = (m) => m.id.endsWith(":free");
     return data
-      .filter((m) => typeof m.id === "string")
+      .filter((m) => typeof m.id === "string" && (!FREE_MODELS_ONLY || free(m)))
       .sort((a, b) => free(b) - free(a) || (b.context_length || 0) - (a.context_length || 0))
       .map((m) => ({ id: m.id, name: m.name || m.id, free: free(m) }));
   } catch {
@@ -38,7 +40,7 @@ export async function openRouterModels() {
   }
 }
 
-export const isFree = (provider, model) => provider === "openrouter" && model.endsWith(":free");
+export const isFree = (provider, model) => provider === "openrouter" && /^[\w.-]+\/[\w.-]+:free$/.test(model);
 
 async function send(url, headers, body) {
   let response;
@@ -60,6 +62,7 @@ async function send(url, headers, body) {
 }
 
 export async function complete(provider, model, key, system, prompt, maxTokens = 2000) {
+  if (FREE_MODELS_ONLY && !isFree(provider, model)) throw new ModelError("Choose a free OpenRouter model ending in :free.");
   if (provider === "anthropic") {
     const data = await send(
       "https://api.anthropic.com/v1/messages",

@@ -130,7 +130,8 @@ export function header() {
       { class: "nav-links", "aria-label": "Main navigation" },
       h("a", { href: `${home}#preview`, text: "See a report" }),
       h("a", { href: `${home}#how`, text: "How it works" }),
-      h("a", { href: `${home}#recent`, text: "Examples" }),
+      h("a", { class: "quick-link", href: `${home}#recent`, text: "Examples" }),
+      h("a", { class: "quick-link", href: `${home}#saved`, text: "Saved" }),
       themeSwitch(),
     ),
   );
@@ -206,7 +207,10 @@ export function footer() {
 
 // The page frame: header, the page's own content, and the footer.
 export function shell(...content) {
-  return h("div", { class: "site-shell" }, header(), ...content, footer());
+  const target = content[0]?.id === "top" ? "#repo" : "#main";
+  return h("div", { class: "site-shell" },
+    h("a", { class: "skip", href: target, text: target === "#repo" ? "Skip to repository input" : "Skip to content" }),
+    header(), ...content, footer());
 }
 
 // Run `onEnter` once when the node scrolls into view (at once if motion is reduced).

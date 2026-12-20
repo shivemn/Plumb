@@ -53,7 +53,7 @@ async function start() {
   if (params.has("saved")) {
     const copy = await stored(params.get("saved"));
     if (!copy) {
-      root.replaceChildren(shell(h("p", { class: "wrap" }, "This copy is unavailable on this device. ", h("a", { href: "./", text: "Return home" }))));
+      root.replaceChildren(shell(h("p", { class: "wrap" }, "This report is saved in another browser or has been removed. ", h("a", { href: "./", text: "Return home" }))));
       return;
     }
     return show(root, render(copy.report, { saved: copy.url }));
@@ -76,13 +76,17 @@ async function start() {
 export function show(into, node) {
   into.replaceChildren(node);
   wireSpine();
-  wireSources();
+  if (!sourcesWired) {
+    wireSources();
+    sourcesWired = true;
+  }
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
 
 // `options.download`: a link for the spine; `options.lead`: a node shown first,
 // above the summary (the panel that writes a report not yet written).
 export function render(report, options = {}) {
+  document.title = report.repo.owner + "/" + report.repo.name + (options.saved ? " · Saved" : "") + " · Plumb";
   const ctx = { repo: report.repo, facts: new Map(report.facts.map((f) => [f.id, f])), views: report.views || { stats: [] }, kind: report.kind };
   const claimsBy = new Map(report.sections.map((s) => [s.id, s.claims]));
   const sections = [];
@@ -106,11 +110,11 @@ export function render(report, options = {}) {
       h(
         "p",
         { class: "commit" },
-        "At commit ",
+        "Commit ",
         h("a", { href: githubCommit(report.repo, report.repo.commit), class: "mono", text: report.repo.commit.slice(0, 7) }),
         options.saved ? " · Saved on this device" : options.snapshot ? " · Example snapshot" : " · Public analysis",
         report.written_at ? " · "+niceDate(report.written_at) : "",
-        report.mode === "analysis" ? " · Extracted from code" : " · AI interpretation by "+modelName(report.model),
+        report.mode === "analysis" ? " · Code analysis" : " · AI interpretation by "+modelName(report.model),
         options.snapshot ? h("a",{class:"refresh",href:"./?repo="+encodeURIComponent(report.repo.owner+"/"+report.repo.name),text:"Analyze latest →"}) : null,
       ),
       exportsFor(report, options.saved),
@@ -158,18 +162,39 @@ function titleFor(id, kind) {
   return TITLES[id];
 }
 
+let spineController;
+let sourcesWired = false;
+
 // The bob slides along the contents to the section in view.
 function wireSpine() {
   const spine = document.querySelector(".spine");
   const bob = spine?.querySelector(".bob");
   const links = [...(spine?.querySelectorAll("a[href^='#']") || [])];
   const targets = links.map((a) => document.getElementById(a.getAttribute("href").slice(1))).filter(Boolean);
+  spineController?.abort();
+  spineController = new AbortController();
+  const { signal } = spineController;
+  const select = h("select", { "aria-label": "Jump to section" },
+    links.map(a => h("option", { value: a.hash.slice(1), text: a.textContent })));
+  select.addEventListener("change", () => {
+    const section = document.getElementById(select.value);
+    if (!section) return;
+    history.replaceState(null, "", "#" + section.id);
+    section.tabIndex = -1;
+    section.focus({ preventScroll: true });
+    section.scrollIntoView({block: "start"});
+  });
+  const github = spine.querySelector(".tools a:last-child");
+  spine.append(h("div", { class: "section-picker" },
+    h("label", {}, "Jump to", select),
+    h("a", { href: github.href, text: "GitHub ↗", "aria-label": "Open repository on GitHub" })));
   const mark = (id) => {
+    if (select !== document.activeElement) select.value = id;
     for (const a of links) {
       const on = a.getAttribute("href") === `#${id}`;
       a.setAttribute("aria-current", on ? "true" : "false");
       if (on && bob) bob.style.transform = `translateY(${a.offsetTop + a.offsetHeight / 2 - 8}px)`;
-      if (on && getComputedStyle(spine).display === "flex") spine.scrollLeft = a.offsetLeft - (spine.clientWidth - a.offsetWidth) / 2;
+
     }
   };
   // The current section is the last one whose top has passed a third of the
@@ -196,8 +221,9 @@ function wireSpine() {
       requestAnimationFrame(update);
     }
   };
-  addEventListener("scroll", later, { passive: true });
-  addEventListener("resize", later);
+  addEventListener("scroll", later, { passive: true, signal });
+  addEventListener("resize", later, { signal });
+  select.addEventListener("blur", () => { if (current) select.value = current; });
   update();
 }
 

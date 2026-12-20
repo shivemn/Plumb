@@ -24,6 +24,10 @@ To look at the site locally:
 
 Or run `docker compose up --build`. Use http://localhost:8080.
 
+The public model picker is restricted to free OpenRouter models. An operator
+hosting their own copy can change `FREE_MODELS_ONLY` in `assets/config.js`
+to allow paid providers and update the privacy notice accordingly.
+
 Run the browser suite from the repository root with Chrome installed.
 
     npm install --prefix .plumb --ignore-scripts playwright-core@1.66.1

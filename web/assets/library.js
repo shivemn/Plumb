@@ -56,23 +56,29 @@ export function saveButton(report) {
 }
 
 export async function library() {
-  const area = h("section", { class: "page-wrap library", id: "saved", hidden: true });
+  const area = h("section", { class: "page-wrap library", id: "saved", tabindex: "-1" },
+    h("h2", { text: "Saved on this device" }));
+  const empty = (text) => {
+    area.append(h("p", { class: "note", role: "status" }, text, " ",
+      h("a", { href: "#recent", text: "Browse examples" })));
+    return area;
+  };
   let list;
   try {
     list = await transaction("readonly", (_, index) => index.getAll());
   } catch {
-    return area;
+    return empty("Browser storage is unavailable. You can still download Markdown and JSON from a report.");
   }
-  if (!list.length) return area;
-  area.hidden = false;
-  area.append(h("h2", { text: "Saved on this device" }),
+  if (!list.length)
+    return empty("No saved reports. Open a report and choose Save on device to keep it in this browser.");
+  area.append(
     h("p", { class: "note", text: "Clearing site data removes these copies. Download a backup for long-term storage." }));
   for (const entry of list.sort((a, b) => b.time - a.time)) {
     const label = entry.repo + " · " + entry.commit.slice(0, 7);
     const remove = h("button", { class: "pill", type: "button", text: "Remove", "aria-label": "Remove " + label });
     const row = h("div", { class: "saved-row" },
       h("a", { href: "report.html?saved=" + encodeURIComponent(entry.id), text: label }),
-      h("span", { class: "note", text: entry.model + " · " + new Date(entry.time).toLocaleString() }), remove);
+      h("span", { class: "note", text: (entry.model === "plumb:analysis" ? "Code analysis" : "AI · " + entry.model) + " · " + new Date(entry.time).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }), remove);
     remove.onclick = async () => {
       if (!confirm("Remove the saved copy of " + label + " from this device?")) return;
       try {
@@ -80,8 +86,13 @@ export async function library() {
           reports.delete(entry.id);
           return index.delete(entry.id);
         });
+        const next = row.nextElementSibling || row.previousElementSibling;
         row.remove();
-        if (!area.querySelector(".saved-row")) area.replaceChildren(h("p", { role: "status", text: "No saved reports." }));
+        if (!area.querySelector(".saved-row")) {
+          area.querySelector(".note")?.remove();
+          empty("No saved reports.");
+          area.focus({preventScroll:true});
+        } else next?.querySelector("a")?.focus();
       } catch {
         remove.textContent = "Removal failed. Retry";
       }
