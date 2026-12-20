@@ -17,7 +17,9 @@ LEGACY_MODEL = "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free"
 
 
 def write_overview(facts: FactSet, client: ChatClient, cache: ResponseCache | None) -> Report:
-    """Use one request on success. Retry once with a different free route on failure."""
+    """Use one request on success. Retry once with a simpler task on failure."""
+    if client.name != FREE_ROUTER or client.model != "openrouter/free":
+        raise ModelError("expected the free model router")
     task = plan_overview(facts)
     if not task.facts:
         raise ModelError("no overview facts")
@@ -37,30 +39,36 @@ def write_overview(facts: FactSet, client: ChatClient, cache: ResponseCache | No
         except ValueError:
             pass
 
-    # The router selects only free models. Never fall back to an unpriced model.
-    for spec in (FREE_ROUTER, LEGACY_MODEL):
-        route = replace(
-            client,
-            name=spec,
-            model=spec.partition(":")[2],
-            timeout=25,
-            retries=0,
-            json_mode=spec == FREE_ROUTER,
-        )
+    # Let the free router select a currently available model on both attempts.
+    # Dropping JSON mode on retry also admits models that support JSON by prompt only.
+    for attempt in range(2):
+        route = replace(client, timeout=25, retries=0, json_mode=attempt == 0)
+        prompt = task.prompt
+        if attempt:
+            prompt += (
+                "\nReturn just one useful sentence about a public function or a route. "
+                "If neither appears, explain one project component. Use only one fact. "
+                'Return JSON like {"claims":[{"text":"One sentence.","fact_ids":["f3"]}]}. '
+                "Replace f3 with the exact fact ID from the data."
+            )
         try:
-            text = route.complete(task.system, task.prompt, max_tokens=1200)
-            report = checked(text, spec)
+            text = route.complete(task.system, prompt, max_tokens=1800)
+            report = checked(text, client.name)
         except ModelError as error:
             # Log status only. Upstream error text can include credentials or repo data.
-            log.warning("overview %s: provider status %s", spec, error.status or "unavailable")
+            log.warning(
+                "overview attempt %s: provider status %s",
+                attempt + 1,
+                error.status or "unavailable",
+            )
             if error.status in (401, 402, 403):
                 break
             if error.status == 429:
                 raise ModelError("rate limited") from None
         except (ValueError, TypeError, AttributeError, IndexError, KeyError):
-            log.warning("overview %s: unusable response", spec)
+            log.warning("overview attempt %s: unusable response", attempt + 1)
         else:
-            if cache and spec == client.name:
-                cache.put(key, spec, text)
+            if cache:
+                cache.put(key, client.name, text)
             return report
     raise ModelError("no supported overview")

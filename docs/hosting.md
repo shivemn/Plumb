@@ -98,7 +98,8 @@ Render rebuilds the API only when the server's code changes
 - The hosted writer uses `openrouter:openrouter/free`. The original
   `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free` setting also selects
   this route for existing hosts. One short request covers the overview.
-  An unusable answer or transient error can trigger one free fallback.
+  An unusable answer or transient error can trigger one simpler request
+  through the same free router, without depending on a specific model.
   Authentication failures and rate limits stop the attempt immediately.
   The browser shows a local TextRank summary even without a host key.
   Exports and device saves include the summary visible at that time.

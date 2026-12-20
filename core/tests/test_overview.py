@@ -58,11 +58,13 @@ def test_empty_answer_uses_only_free_fallback(
         calls.append(client.model)
         if len(calls) == 1:
             return '{"claims":[]}'
-        assert client.model.endswith(":free")
+        assert client.model == "openrouter/free" and not client.json_mode
+        assert "one useful sentence" in prompt
         return FakeClient().complete(system, prompt, max_tokens)
 
     monkeypatch.setattr(ChatClient, "complete", answer)
-    assert writer.write(analysis).model == LEGACY_MODEL
+    assert writer.write(analysis).model == FREE_ROUTER
+    assert writer.write(analysis).model == FREE_ROUTER  # accepted retries are cached
     assert len(calls) == 2
 
 
