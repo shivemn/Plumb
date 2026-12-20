@@ -61,6 +61,11 @@ def test_language_inventory(path: str, language: str) -> None:
             RepoKind.DOCS,
             "Usage",
         ),
+        (
+            {"Cargo.toml": '[package]\nname="demo"', "src/lib.rs": "pub fn hello() {}"},
+            RepoKind.LIBRARY,
+            "src/lib.rs",
+        ),
         ({"README.md": "# Code", "app.weird": "main()"}, RepoKind.UNKNOWN, "README"),
         ({"index.html": "<h1>Title</h1>", "style.css": "h1 {}"}, RepoKind.WEBSITE, "index.html"),
         (

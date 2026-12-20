@@ -106,6 +106,21 @@ def decide_kind(
             tuple(_clue(e) for e in commands[:3]),
         )
 
+    # Cargo also describes workspaces and applications. Only infer a library
+    # from the conventional root library target without a binary target.
+    rust = {f.path for f in source if f.language == "rust"}
+    if (
+        "src/lib.rs" in rust
+        and "src/main.rs" not in rust
+        and not any(path.startswith("src/bin/") for path in rust)
+        and any(f.path == "Cargo.toml" for f in files)
+    ):
+        return KindDecision(
+            RepoKind.LIBRARY,
+            "a Cargo manifest and a conventional Rust library root",
+            (Clue("Cargo.toml", 1, "Cargo manifest"), Clue("src/lib.rs", 1, "Rust library root")),
+        )
+
     notebooks = [f for f in source if f.language == "notebook"]
     if notebooks and sum(f.lines for f in notebooks) * 2 >= source_lines:
         return KindDecision(

@@ -70,3 +70,14 @@ def test_optional_command_keeps_a_library_a_library() -> None:
     decision = decide_kind(files, [command, click], System(), [])
     assert decision.kind is RepoKind.LIBRARY
     assert "optional extra" in decision.reason
+
+
+def test_cargo_binary_or_workspace_is_not_assumed_to_be_a_library() -> None:
+    manifest = config("Cargo.toml")
+    lib = source("src/lib.rs", language="rust")
+    for target in ("src/main.rs", "src/bin/client.rs", "src/bin/server/main.rs"):
+        binary = source(target, language="rust")
+        for files in ([manifest, binary], [manifest, lib, binary]):
+            assert decide_kind(files, [], System(), []).kind is not RepoKind.LIBRARY
+    nested = source("member/src/lib.rs", language="rust")
+    assert decide_kind([manifest, nested], [], System(), []).kind is not RepoKind.LIBRARY
