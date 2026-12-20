@@ -105,13 +105,8 @@ export function bobShape() {
   return svg('<path d="M6.5 0 L13 7 L6.5 17 L0 7 Z"/>', { width: "13", height: "17", viewBox: "0 0 13 17", "aria-hidden": "true" });
 }
 
-// The mark: a plumb line with its bob. `hero` is the large one that swings.
-export function plumbMark(hero = false) {
-  return svg(
-    `<g class="${hero ? "plumb-swing" : ""}"><line class="plumb-string" x1="20" y1="0" x2="20" y2="103"/>` +
-      '<path class="plumb-bob" d="M20 99 29 111 20 129 11 111Z"/></g>',
-    { class: hero ? "plumb-mark" : "plumb-mark-small", viewBox: "0 0 40 132", "aria-hidden": "true" },
-  );
+function plumbMark() {
+  return svg('<path d="m16 1 15 8-15 8L1 9Z" fill="#557aff"/><path d="M1 14l15 8 15-8v5l-15 8L1 19Z" fill="#3558ef"/><path d="M1 22l15 8 15-8v4l-15 8L1 26Z" fill="#759dff"/>', {class:"logo",viewBox:"0 0 32 35","aria-hidden":"true"});
 }
 
 export function brand() {
@@ -128,10 +123,11 @@ export function header() {
     h(
       "nav",
       { class: "nav-links", "aria-label": "Main navigation" },
-      h("a", { href: `${home}#preview`, text: "See a report" }),
-      h("a", { href: `${home}#how`, text: "How it works" }),
-      h("a", { class: "quick-link", href: `${home}#recent`, text: "Examples" }),
-      h("a", { class: "quick-link", href: `${home}#saved`, text: "Saved" }),
+      h("a", { class:"analyze-link", href: home || "#repo", text: "Analyze" }),
+      h("a", { class:"quick-link", href: home + "#recent", text:"Examples" }),
+      h("a", { href: home + "#how", text:"How it works" }),
+      h("a", { class:"quick-link saved-link", href: home + "#saved" },
+        svg('<path d="M6 4h12v17l-6-4-6 4Z"/>',{viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":"1.8","aria-hidden":"true"}), "Saved"),
       themeSwitch(),
     ),
   );
@@ -193,7 +189,7 @@ export function footer() {
       "div",
       { class: "page-wrap footer-inner" },
       h("div", { class: "brand" }, plumbMark(), h("span", { text: "Plumb" })),
-      h("p", { text: "Know where to look before you start reading." }),
+      h("p", { text: "Open-source repository analysis" }),
       h(
         "div",
         {},

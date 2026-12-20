@@ -16,6 +16,7 @@ from plumb.history import History
 from plumb.imports import Edge
 from plumb.inventory import Category, FileInfo
 from plumb.kind import KindDecision
+from plumb.landmarks import landmarks
 from plumb.model import (
     CommitEvidence,
     Evidence,
@@ -37,12 +38,13 @@ _BUILD_FILES = (
     "Dockerfile", "docker-compose.yml", "docker-compose.yaml", "compose.yml", "compose.yaml",
     "pyproject.toml", "setup.py", "requirements.txt", "package.json", "pom.xml",
     "build.gradle", "build.gradle.kts", "go.mod", "Cargo.toml", "Makefile", "Procfile",
-    "render.yaml", "fly.toml", "vercel.json", "netlify.toml",
+    "render.yaml", "fly.toml", "vercel.json", "netlify.toml", "composer.json", "Gemfile",
+    "Package.swift", "pubspec.yaml", "CMakeLists.txt", "mix.exs", "build.zig", "build.sbt",
 )  # fmt: skip
 
 
 # Increment when detection semantics change. Old saved analyses have no revision.
-ANALYZER_REVISION = 2
+ANALYZER_REVISION = 3
 
 
 class FactBuilder:
@@ -108,6 +110,10 @@ def build_facts(
         add_graph_facts(builder, edges)
     if history is not None:
         add_history_facts(builder, history)
+    # Append landmarks after extractor facts to keep existing citation IDs stable.
+    builder.topic = Topic.GENERAL
+    for statement, evidence in landmarks(checkout.path, files):
+        builder.add(statement, evidence)
     return FactSet(
         analyzer_revision=ANALYZER_REVISION,
         repo=RepoRef(
@@ -156,7 +162,12 @@ def add_skipped_facts(builder: FactBuilder, files: list[FileInfo]) -> None:
 def add_build_file_facts(builder: FactBuilder, files: list[FileInfo]) -> None:
     builder.topic = Topic.BUILD
     for info in files:
-        if info.category in (Category.VENDORED, Category.GENERATED):
+        if info.category in (
+            Category.VENDORED,
+            Category.GENERATED,
+            Category.EXAMPLE,
+            Category.BINARY,
+        ):
             continue
         pure = PurePosixPath(info.path)
         if pure.name in _BUILD_FILES:

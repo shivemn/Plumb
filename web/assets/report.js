@@ -21,6 +21,7 @@ import {
   whenSeen,
 } from "./common.js";
 
+import {icon} from "./art.js";
 import {localSummary} from "./summary.js";
 import {stored} from "./library.js";
 import {explorer, exportsFor} from "./explore.js";
@@ -84,6 +85,52 @@ export function show(into, node) {
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
 
+// New analyses include a source-linked tour. Older snapshots can still use
+// their manifest, API and workflow evidence without requesting another job.
+function readingPath(ctx, claims) {
+  const roles = {
+    "Dockerfile":"Inspect the container image and launch instructions.",
+    "compose.yaml":"Check the services that run together.",
+    "docker-compose.yml":"Check the services that run together.",
+    "package.json":"Review package metadata, scripts and dependencies.",
+    "pyproject.toml":"Review Python packaging and tool configuration.",
+    "pom.xml":"Inspect Maven modules and dependencies.",
+    "render.yaml":"Review hosting and service settings.",
+    "go.mod":"Check Go module requirements.",
+    "Cargo.toml":"Inspect Rust package and workspace settings.",
+  };
+  const rows = claims?.length ? claims : [...ctx.facts.values()]
+    .filter(f => f.topic === "build" && f.evidence.some(e => e.path))
+    .sort((a,b) => Number(a.statement.startsWith("GitHub Actions")) - Number(b.statement.startsWith("GitHub Actions"))).slice(0, 8)
+    .map(f => {
+      const name = f.evidence.find(e=>e.path).path.split("/").pop();
+      const workflow = "Inspect the " + name.split(".")[0] + " workflow and its triggers.";
+      const text = f.statement.startsWith("GitHub Actions") ? workflow
+        : Object.hasOwn(roles,name) ? roles[name] : "Inspect the build or deployment settings.";
+      return {text, fact_ids:[f.id]};
+    });
+  const entries = [];
+  for (const claim of rows) {
+    const files = claim.fact_ids.flatMap(id => ctx.facts.get(id)?.evidence || []).filter(e => e.path);
+    if (!files.length) continue;
+    entries.push(h("li", {}, h("span", {text:claim.text}), h("div", {}, files.map(e =>
+      h("a", {href:githubFile(ctx.repo,e.path,e.start_line,e.end_line)},pathText(e.path),
+        e.start_line ? h("small",{text:"L"+e.start_line}) : null)))));
+  }
+  if (!entries.length) return null;
+  const list = h("ol", {class:"tour-list"}, entries);
+  const status = h("span",{class:"note",role:"status"});
+  const filter = h("input",{class:"filter",type:"search","aria-label":"Filter the file guide",
+    placeholder:"Filter by path or topic",oninput:()=>{
+      const q = filter.value.trim().toLowerCase();
+      for (const row of entries) row.hidden = !row.textContent.toLowerCase().includes(q);
+      const count = entries.filter(row=>!row.hidden).length;
+      status.textContent = !q ? "" : count ? plural(count,"match","matches") : "No matches. Try another path.";
+    }});
+  return h("div",{},h("p",{class:"note",text:"Each link opens the analyzed revision on GitHub. Suggested starting files follow common naming conventions."}),
+    entries.length > 4 ? h("div",{class:"tour-search"},filter,status) : null,list);
+}
+
 // `options.download`: a link for the spine; `options.lead`: a node shown first,
 // above the summary (the panel that writes a report not yet written).
 function summaryNode(ctx, summary) {
@@ -109,6 +156,8 @@ export function render(report, options = {}) {
   });
   const claimsBy = new Map(report.sections.map((s) => [s.id, s.claims]));
   const sections = [];
+  const tour = readingPath(ctx, claimsBy.get("tour"));
+  if (tour) sections.push({id:"tour", title:"File guide", node:tour});
   for (const id of ORDER[report.kind] || DEFAULT_ORDER) {
     const node = SECTION[id]?.(ctx, claimsBy.get(id) || [], report);
     if (node) sections.push({ id, title: titleFor(id, report.kind), node });
@@ -118,6 +167,7 @@ export function render(report, options = {}) {
   const statsWanted = ["Language", "Lines of code", "Source files"];
   const stats = ctx.views.stats.filter((s) => statsWanted.includes(s.label) || s.label.startsWith("Authors in "));
   const overview = claimsBy.get("overview") || [];
+  const purpose = claimsBy.get("tour")?.find(c=>c.text.startsWith("The README says"));
 
   return shell(h(
     "div",
@@ -125,7 +175,7 @@ export function render(report, options = {}) {
     h(
       "section",
       { class: "report-top" },
-      h("h1", { text: `${report.repo.owner}/${report.repo.name}` }),
+      h("h1", {class:"repo-title"}, icon("repo"), h("span",{},h("span",{class:"owner",text:report.repo.owner+" / "}),report.repo.name)),
       h(
         "p",
         { class: "commit" },
@@ -145,7 +195,7 @@ export function render(report, options = {}) {
         "nav",
         { class: "spine", "aria-label": "Contents" },
         h("span", { class: "bob", "aria-hidden": "true" }, bobShape()),
-        h("a", { href: "#top-summary", text: "In short" }), h("a",{href:"#explore",text:"Explore"}),
+        h("a", { href: "#top-summary", text: "Overview" }), h("a",{href:"#explore",text:"Explore"}),
         sections.map((s) => h("a", { href: `#${s.id}`, text: s.title })),
         h(
           "div",
@@ -159,7 +209,9 @@ export function render(report, options = {}) {
         { class: "report", id: "main" },
         h(
           "section",
-          { id: "top-summary", "aria-label": "In short" },
+          { id: "top-summary", "aria-label": "Overview" },
+          h("h2",{class:"overview-title"},icon("stack"),"Overview"),
+          purpose ? h("p", {class:"purpose"}, prose(ctx,[purpose])) : null,
           summaryBox,
           overview.length ? h("p", { class: summaryBox ? "summary-start" : "in-short" }, prose(ctx, overview)) : null,
           h(

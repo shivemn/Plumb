@@ -57,10 +57,27 @@ def decide_kind(
     docs = [f for f in files if f.category is Category.DOCS]
 
     if not source:
+        datasets = [
+            f
+            for f in files
+            if f.category == Category.DATA
+            and f.path.lower().endswith((".csv", ".tsv", ".parquet", ".jsonl", ".ndjson", ".arrow"))
+        ]
+        if datasets:
+            return KindDecision(
+                RepoKind.DATA,
+                "tabular or record data and no recognized application source",
+                tuple(Clue(f.path, 1, "dataset") for f in datasets[:3]),
+            )
+        unknown = [f for f in files if f.category == Category.DATA and not f.path.startswith(".")]
+        if unknown:
+            return KindDecision(RepoKind.UNKNOWN, "unclassified files", ())
         clues = tuple(Clue(f.path, 1, "documentation") for f in docs[:3])
         if clues:
-            return KindDecision(RepoKind.DOCS, "no source code, only documents", clues)
-        return KindDecision(RepoKind.UNKNOWN, "no source code or documents", ())
+            return KindDecision(
+                RepoKind.DOCS, "documentation with no recognized application source", clues
+            )
+        return KindDecision(RepoKind.UNKNOWN, "no recognized source code or documents", ())
 
     services = system.of(Role.SERVICE)
     running = [e for e in entry_points if e.kind in _RUNNING]
@@ -97,6 +114,15 @@ def decide_kind(
             RepoKind.WEBSITE,
             "a front-end build tool and no back-end service",
             tuple(Clue(d.path, d.line, f"dependency {d.name}") for d in website[:3]),
+        )
+
+    if any(f.path == "index.html" for f in source) and all(
+        f.language in {"html", "css", "javascript", "typescript"} for f in source
+    ):
+        return KindDecision(
+            RepoKind.WEBSITE,
+            "a static HTML entry page",
+            (Clue("index.html", 1, "HTML entry page"),),
         )
 
     if source_lines < SMALL_SOURCE_LINES:

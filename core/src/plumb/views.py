@@ -62,6 +62,38 @@ CODE_LANGUAGES = {
     "astro": "Astro",
     "vue": "Vue",
     "svelte": "Svelte",
+    "r": "R",
+    "julia": "Julia",
+    "lua": "Lua",
+    "dart": "Dart",
+    "cuda": "CUDA",
+    "elixir": "Elixir",
+    "erlang": "Erlang",
+    "clojure": "Clojure",
+    "fsharp": "F#",
+    "haskell": "Haskell",
+    "visualbasic": "Visual Basic",
+    "ocaml": "OCaml",
+    "zig": "Zig",
+    "nim": "Nim",
+    "crystal": "Crystal",
+    "solidity": "Solidity",
+    "groovy": "Groovy",
+    "perl": "Perl",
+    "fortran": "Fortran",
+    "terraform": "Terraform",
+    "hcl": "HCL",
+    "protobuf": "Protobuf",
+    "graphql": "GraphQL",
+    "fish": "Fish",
+    "elm": "Elm",
+    "gdscript": "GDScript",
+    "vhdl": "VHDL",
+    "systemverilog": "SystemVerilog",
+    "nix": "Nix",
+    "notebook": "Jupyter",
+    "powershell": "PowerShell",
+    "shell": "Shell",
 }
 _ROLES = {
     Role.SERVICE: "service",
@@ -119,6 +151,10 @@ def _stats(analysis: Analysis) -> list[Stat]:
     for info in source:
         if info.language in CODE_LANGUAGES:
             by_language[CODE_LANGUAGES[info.language]] += info.lines
+    if not by_language:
+        for info in source:
+            if info.language:
+                by_language[info.language.upper()] += info.lines
     stats = [Stat(label="Commit", value=analysis.checkout.commit[:7])]
     if by_language:
         stats.append(Stat(label="Language", value=by_language.most_common(1)[0][0]))
@@ -406,6 +442,27 @@ def _gaps(analysis: Analysis) -> list[Gap]:
         )
     files = analysis.files
     kind = analysis.decision.kind
+    if kind == RepoKind.UNKNOWN:
+        gaps.append(
+            Gap(
+                title="Project type",
+                detail="The available evidence does not establish the project type. "
+                "Use the file guide to inspect declarations and examples.",
+            )
+        )
+    if (
+        not analysis.edges
+        and not analysis.flows
+        and not analysis.api
+        and any(f.category == Category.SOURCE for f in files)
+    ):
+        gaps.append(
+            Gap(
+                title="Runtime relationships",
+                detail="The file guide shows observed paths and declarations. "
+                "Plumb could not establish a call graph or public API for this revision.",
+            )
+        )
     if not any(f.category is Category.TEST for f in files):
         gaps.append(Gap(title="How it is tested", detail="No test files were found."))
     if not any(f.path.startswith(".github/workflows/") for f in files):

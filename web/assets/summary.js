@@ -61,6 +61,13 @@ export function localSummary(report) {
     if (best) claims.push(sentence(best));
     if (claims.length === 3) break;
   }
+  if (claims.length < 2) {
+    for (const f of facts.filter(f=>f.topic === "general" && !f.statement.startsWith("The README says")).slice(0, 2)) {
+      const path = f.evidence.find(e=>e.path)?.path;
+      if (!path) continue;
+      claims.push({text:f.statement.replace(/\.$/,"") + " (" + path + ").",fact_ids:[f.id]});
+    }
+  }
   if (!claims.length && facts.length) claims.push(sentence(kind || language || facts[0]));
   return {id:"explanation", title:"Code summary · TextRank", claims};
 }

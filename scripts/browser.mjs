@@ -159,6 +159,14 @@ try {
   await page.locator(".saved-row button").click();
   await page.getByText("No saved reports.").waitFor();
   await page.goto("http://localhost:8080/report.html?r=shivemn__Plumb");
+  const guide = page.locator("#tour");
+  await guide.getByRole("heading", { name: "File guide" }).waitFor();
+  const filter = guide.getByRole("searchbox");
+  await filter.fill("no-such-file-997");
+  assert.equal(await guide.locator("li:visible").count(), 0);
+  await filter.fill("Dockerfile");
+  assert((await guide.locator("li:visible a").first().getAttribute("href")).includes(saved.repo.commit));
+  await filter.fill("");
   await page.getByRole("button", { name: "Ask Plumb" }).click();
   await page.locator(".question input").fill("database");
   await page.locator(".question input").press("Enter");

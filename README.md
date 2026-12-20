@@ -39,6 +39,10 @@ Self-hosters can keep SQLite on a named volume or configure
 
 ## Reading the report
 
+- **File guide** lets you filter source paths, README sections, build files,
+  package declarations, test locations and workflows. Starting files are
+  suggestions based on filenames. Open any link to inspect the exact revision.
+  The guide samples large projects and works even without a language parser.
 - **Beginner** follows a handler or public API into its implementation.
 - **Developer** adds test pointers and frequently changed files.
 - **Architect** connects components with evidence. Dotted links are inferred.

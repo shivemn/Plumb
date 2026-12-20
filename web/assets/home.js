@@ -1,8 +1,9 @@
 // Offer dated examples separately from the live submission form.
+import { architectureArt, github, icon } from "./art.js";
 import { library } from "./library.js";
 import { repository, jobLink } from "./repo.js";
 import { getHealth, startJob } from "./api.js";
-import { getJSON, githubFile, h, plumbMark, plural, reducedMotion, shell, svg } from "./common.js";
+import { getJSON, githubFile, h, plural, reducedMotion, shell, svg } from "./common.js";
 import { API } from "./config.js";
 
 const root = document.getElementById("app");
@@ -33,17 +34,17 @@ async function start() {
     reports = [];
   }
   const row = document.querySelector(".example-row");
-  if(row && reports.length) row.replaceChildren("Try an example", ...reports.slice(0,3).map(example));
+  if (row && reports.length) row.replaceChildren("Try", ...reports.filter((_, i) => [0,3,4].includes(i)).map(example));
   featured = await pickFeatured();
   await saved;
-  if (featured) page.append(preview());
-  page.append(how());
   if (reports.length) page.append(recent());
   else page.append(h("section", { id: "recent", class: "page-wrap notice" },
     "Examples could not be loaded. ", h("a", {href: "./#recent", text: "Reload examples", onclick: e => {
       e.preventDefault();
       location.reload();
     }})));
+  if (featured) page.append(preview());
+  page.append(how());
   revealOnScroll();
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
@@ -72,11 +73,6 @@ function hero() {
   const section = h("section", {
     class: "hero page-wrap",
     id: "hero",
-    onmousemove: (event) => {
-      const box = section.getBoundingClientRect();
-      section.style.setProperty("--pointer-x", `${((event.clientX - box.left) / box.width) * 100}%`);
-      section.style.setProperty("--pointer-y", `${((event.clientY - box.top) / box.height) * 100}%`);
-    },
   });
   const input = h("input", {
     id: "repo",
@@ -106,29 +102,21 @@ function hero() {
       },
     },
     h("label", { for: "repo", text: "GitHub repository" }),
-    h("span", { class: "prompt", "aria-hidden": "true", text: ">" }),
+    h("span", { class: "prompt", "aria-hidden": "true" }, github()),
     input,
     h("button", { type: "submit" }, h("span", { text: "Analyze latest" }), arrowIcon()),
   );
   section.append(
-    h("div", { class: "hero-glow" }),
-    plumbMark(true),
-    h("p", { class: "eyebrow", text: "Explore public GitHub repositories" }),
-    h("h1", { text: "Understand a repo before you read it." }),
-    h("p", { class: "hero-copy", text: "Find the first file to read, follow a request through the code, and open the source behind each finding." }),
-    h("div", { class: "repo-box" }, form,
-      h("p", { id: "repo-tip", class: "repo-tip", text: "Use the default branch or paste a GitHub commit URL." }),
-      h("div", { id: "message", role: "status", "aria-live": "polite" }),
-      h("div", { class: "example-row" })),
-    h(
-      "div",
-      { class: "hero-proof", "aria-label": "What Plumb offers" },
-      h("span", { text: "No sign-up" }),
-      h("i"),
-      h("span", { text: "No API key needed" }),
-      h("i"),
-      h("span", { text: "Free to use" }),
-    ),
+    h("div",{class:"hero-main"},
+      h("p", {class:"eyebrow"}, icon("network"), "Repository explorer"),
+      h("h1", {}, "Make sense of", h("br"), h("span",{text:"a GitHub repo."})),
+      h("p", { class:"hero-copy", text:"Find where to start, trace how the pieces connect, and check every explanation against the source." }),
+      h("div", {class:"repo-box"}, form,
+        h("p", {id:"repo-tip", class:"repo-tip", text:"Enter a public repository or a link to a specific commit."}),
+        h("div", {id:"message", role:"status", "aria-live":"polite"}),
+        h("div", {class:"example-row"}),
+        h("p",{class:"free-note",text:"Free for public repositories. No account or API key needed."}))),
+    architectureArt(),
   );
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) {
@@ -151,7 +139,7 @@ function updateAction(input) {
 }
 
 function example(r) {
-  return h("button", {type:"button", text:r.repo, title:"Open example from " + r.written_at,
+  return h("button", {type:"button", text:r.repo.split("/")[1], title:r.repo + " · Open example from " + r.written_at,
     onclick:()=>location.assign("report.html?r="+encodeURIComponent(r.slug))});
 }
 
@@ -244,7 +232,7 @@ function preview() {
       "div",
       { class: "section-intro reveal-child" },
       h("p", { class: "eyebrow", text: "Interactive preview" }),
-      h("h2", { text: "Start with the shape of the system." }),
+      h("h2", { text: "Inside a report" }),
       h("p", { text: "Try the map, follow a request, or open the full report to explore the source." }),
     ),
     featured ? reportWindow(featured.slug, featured.report) : null,
@@ -480,7 +468,7 @@ function how() {
     h(
       "div",
       { class: "page-wrap" },
-      h("div", { class: "section-intro compact" }, h("p", { class: "eyebrow", text: "How it works" }), h("h2", { text: "Facts first. Explanation second." })),
+      h("div", { class: "section-intro compact" }, h("p", { class: "eyebrow", text: "How it works" }), h("h2", { text: "From source code to report" })),
       h(
         "ol",
         { class: "steps-grid reveal-child" },
@@ -516,22 +504,31 @@ function recent() {
   return h(
     "section",
     { class: "recent-section page-wrap reveal", id: "recent" },
-    h("div", { class: "section-heading-row" }, h("div", {}, h("p", { class: "eyebrow", text: "From the workbench" }), h("h2", { text: "Example reports" })), more),
+    h("div", { class: "section-heading-row" }, h("div", {}, h("h2", { text: "Example reports" })), more),
     list,
   );
 }
 
-function row(r, i) {
-  const kind = [r.language, r.kind === "service" ? "service" : r.kind === "library" ? "library" : r.kind].filter(Boolean).join(" ");
-  return h(
-    "a",
-    { href: `report.html?r=${encodeURIComponent(r.slug)}` },
-    h("span", { class: "report-index", text: String(i + 1).padStart(2, "0") }),
-    h("div", { class: "recent-name" }, h("strong", { text: r.repo }), h("span", { text: kind.charAt(0).toUpperCase() + kind.slice(1) })),
-    h("p", { text: r.summary }),
-    h("time", { datetime: r.written_at || "", text: whenWritten(r.written_at) }),
-    h("span", { class: "row-arrow", text: "→" }),
-  );
+const examples = {
+  "shivemn/Plumb": ["stack", "Follow a repository from submission to a verified code report."],
+  "fastapi/full-stack-fastapi-template": ["bolt","Explore a React frontend, FastAPI routes and PostgreSQL storage."],
+  "spring-projects/spring-petclinic": ["leaf","Trace a visit through a Spring application for a veterinary clinic."],
+  "encode/httpx": ["network","See how a Python client exposes synchronous and asynchronous HTTP requests."],
+  "pallets/click": ["terminal","Explore how decorators turn Python functions into command-line tools."],
+  "shivemn/market-lab": ["chart","Follow a run through the API and into the market analysis code."],
+  "gothinkster/node-express-realworld-example-app": ["app","Trace article requests through the Express routes and handlers."],
+};
+
+function row(r) {
+  const [symbol, description] = examples[r.repo] || ["repo", r.summary];
+  const [owner, name] = r.repo.split("/");
+  return h("a", {href: "report.html?r=" + encodeURIComponent(r.slug), class:"sample " + symbol},
+    h("div", {class:"sample-head"},
+      h("span",{class:"sample-icon"}, icon(symbol)),
+      h("div", {class:"recent-name"}, h("span",{text:owner}), h("strong", {text:name})),icon("arrow")),
+    h("p", {text:description}),
+    h("div",{class:"sample-meta"}, h("span",{class:"language",text:r.language || r.kind}),
+      h("span",{class:"kind", text:r.kind}),h("time",{datetime:r.written_at || "",text:whenWritten(r.written_at)})));
 }
 
 function whenWritten(iso) {

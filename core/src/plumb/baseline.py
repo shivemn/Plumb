@@ -102,6 +102,11 @@ def baseline(facts: FactSet, views: Views | None) -> Report:
                 )
             )
             used.update(i for claim in claims for i in claim.fact_ids)
+    tour = [
+        Claim(text=f.statement, fact_ids=[f.id]) for f in facts.facts if f.topic == Topic.GENERAL
+    ]
+    if tour:
+        sections.append(Section(id="tour", title="File guide", claims=tour))
     return Report(
         analyzer_revision=facts.analyzer_revision,
         repo=facts.repo,

@@ -91,8 +91,18 @@ function guide(report, mode) {
   const add = (label, place, title) => {
     if (place) places.push(h("li", {}, h("span", { text: label }), link(report.repo, place, title)));
   };
+  const landmarks = report.sections.find(s=>s.id === "tour")?.claims || [];
+  const addLandmarks = (pattern, limit) => {
+    const map = new Map(report.facts.map(f=>[f.id,f]));
+    for (const claim of landmarks.filter(c=>pattern.test(c.text)).slice(0,limit)) {
+      const file = map.get(claim.fact_ids[0])?.evidence.find(e=>e.path);
+      if (file) add(claim.text, {path:file.path,line:file.start_line});
+    }
+  };
+  if (mode === "Beginner") addLandmarks(/README|project documentation|tracked documentation/,2);
   if (mode === "Architect") {
     for (const part of v.system?.parts || []) add(part.role, part.places[0], part.name);
+    if (!places.length) addLandmarks(/^Inspect |^Explore /,5);
     if (!places.length) for (const row of v.code_map?.rows || []) add("Module", row[0]?.blocks[0]);
   } else {
     if (api) add("Start with a public definition", api.place, api.name);
@@ -104,6 +114,8 @@ function guide(report, mode) {
         add(step.before ? "Before the handler" : "Follow the call", step.place, step.name);
       if (flow.reaches[0]) add("See the data access", flow.reaches[0].place, flow.reaches[0].call);
     } else if (route) add("Open the entry point", route.place, route.name);
+    if (!api && !flow && !route) addLandmarks(/starting file|notebook|source file|data files/,3);
+    if (mode === "Developer") addLandmarks(/^Inspect |^Review automation/,3);
     const test = v.imports?.find(
       (e) => v.tests?.includes(e.source) && e.target === (api?.place || flow?.place || route?.place)?.path,
     );
@@ -142,7 +154,8 @@ const synonyms = {
   database: "store sqlite mysql postgresql redis mongo",
   data: "store database",
   start: "entry route command main",
-  setup: "install sync make ci",
+  setup: "install sync make ci getting started readme dependencies",
+  guide: "readme documentation overview example starting file",
   test: "pytest tests ci",
   tests: "pytest test ci",
   change: "commits changed",

@@ -59,6 +59,7 @@ export async function library() {
   const area = h("section", { class: "page-wrap library", id: "saved", tabindex: "-1" },
     h("h2", { text: "Saved on this device" }));
   const empty = (text) => {
+    if (location.hash !== "#saved" && text !== "No saved reports.") area.classList.add("empty-library");
     area.append(h("p", { class: "note", role: "status" }, text, " ",
       h("a", { href: "#recent", text: "Browse examples" })));
     return area;

@@ -46,7 +46,17 @@ LANGUAGES: dict[str, str] = {
     ".swift": "swift", ".r": "r", ".jl": "julia", ".lua": "lua", ".dart": "dart",
     ".sh": "shell", ".bash": "shell", ".ps1": "powershell",
     ".sql": "sql", ".html": "html", ".css": "css", ".scss": "css", ".vue": "vue", ".astro": "astro",
-    ".svelte": "svelte", ".ipynb": "notebook",
+    ".svelte": "svelte", ".ipynb": "notebook", ".cts": "typescript", ".cxx": "cpp",
+    ".hh": "cpp", ".hxx": "cpp", ".cu": "cuda", ".cuh": "cuda", ".zig": "zig",
+    ".ex": "elixir", ".exs": "elixir", ".erl": "erlang", ".hrl": "erlang",
+    ".fs": "fsharp", ".fsx": "fsharp", ".vb": "visualbasic", ".clj": "clojure",
+    ".cljs": "clojure", ".cljc": "clojure", ".hs": "haskell", ".lhs": "haskell",
+    ".ml": "ocaml", ".mli": "ocaml", ".nim": "nim", ".cr": "crystal",
+    ".sol": "solidity", ".groovy": "groovy", ".pl": "perl", ".pm": "perl",
+    ".f90": "fortran", ".f95": "fortran", ".f03": "fortran", ".tf": "terraform",
+    ".hcl": "hcl", ".proto": "protobuf", ".graphql": "graphql", ".gql": "graphql",
+    ".zsh": "shell", ".fish": "fish", ".elm": "elm", ".gd": "gdscript",
+    ".vhd": "vhdl", ".vhdl": "vhdl", ".sv": "systemverilog", ".nix": "nix",
 }  # fmt: skip
 
 _VENDORED_DIRS = frozenset({
@@ -63,9 +73,12 @@ _CONFIG_NAMES = frozenset({
     "setup.py", "setup.cfg", "package.json", "tsconfig.json", "go.mod", "cargo.toml",
     "procfile", "render.yaml", "fly.toml", "vercel.json", "netlify.toml", ".gitignore",
     ".gitattributes", ".dockerignore", ".editorconfig", "requirements.txt",
+    "composer.json", "gemfile", "cmakelists.txt", "pubspec.yaml", "mix.exs",
+    "package.swift", "build.zig", "build.sbt", "dune-project", "meson.build",
+    "deno.json", "deno.jsonc", "justfile", "rakefile", "podfile", "vcpkg.json",
 })  # fmt: skip
 _CONFIG_SUFFIXES = frozenset({".yml", ".yaml", ".toml", ".ini", ".cfg", ".properties", ".env"})
-_DOC_SUFFIXES = frozenset({".md", ".rst", ".txt", ".adoc"})
+_DOC_SUFFIXES = frozenset({".md", ".mdx", ".rst", ".txt", ".adoc", ".markdown", ".org"})
 _BINARY_SUFFIXES = frozenset({
     ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".zip", ".gz", ".jar",
     ".woff", ".woff2", ".ttf", ".otf", ".mp4", ".mp3", ".class", ".so", ".dll", ".exe",
@@ -84,6 +97,9 @@ def classify(path: str, head: bytes) -> tuple[str | None, Category]:
 
     if any(part in _VENDORED_DIRS for part in parts):
         return language, Category.VENDORED
+    if suffix in {".parquet", ".arrow"} and not any(p in _GENERATED_DIRS for p in parts):
+        # Binary datasets are identified by path. Never parse or count them as source.
+        return None, Category.DATA
     if suffix in _BINARY_SUFFIXES or b"\0" in head:
         return None, Category.BINARY
     if (
@@ -126,6 +142,8 @@ def _is_test(pure: PurePosixPath) -> bool:
     if pure.suffix.lower() not in LANGUAGES:
         return False
     stem = pure.stem
+    if stem.endswith(("_spec", "_tests", ".tests", ".spec", ".test")):
+        return True
     return stem.startswith("test_") or stem.endswith(
         ("_test", ".test", ".spec", "Test", "Tests", "IT")
     )
@@ -144,7 +162,7 @@ def build_inventory(repo: Path) -> list[FileInfo]:
             head = stream.read(8192)
             language, category = classify(path, head)
             lines = 0
-            if category != Category.BINARY:
+            if category != Category.BINARY and full.suffix.lower() not in {".parquet", ".arrow"}:
                 lines = head.count(b"\n")
                 last = head
                 while chunk := stream.read(65536):
