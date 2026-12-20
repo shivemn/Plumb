@@ -191,6 +191,7 @@ def plan_overview(facts: FactSet) -> SectionTask:
         "In short",
         topics,
         "Explain the project to a newcomer in two or three short sentences. "
+        "Each sentence must stand alone even if other sentences are removed. "
         "Show one concrete example of how to use it or how data moves. "
         "Use the public functions or routes when available. Cite each sentence.",
         max_claims=3,

@@ -14,10 +14,27 @@ try {
   page.setDefaultTimeout(30000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  const health = await (await page.request.get(api + "/api/health", { timeout: 100000 })).json();
-  assert(health.ready && health.worker_running, JSON.stringify(health));
-  console.log("Worker ready", api);
   await page.goto(site, { waitUntil: "domcontentloaded" });
+  // Use Chrome's network stack for the public site, including its actual CORS policy.
+  // In CI, local API calls run outside the page to support isolated Compose origins.
+  async function request(url, data) {
+    if (!hosted) {
+      const response = data ? await page.request.post(url, { data }) : await page.request.get(url);
+      assert(response.ok(), String(response.status()));
+      return response.json();
+    }
+    return page.evaluate(async ({ url, data }) => {
+      const response = await fetch(url, {
+        signal: AbortSignal.timeout(100000),
+        ...(data ? {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(data)} : {}),
+      });
+      if (!response.ok) throw new Error(url + " returned " + response.status);
+      return response.json();
+    }, { url, data });
+  }
+  const health = await request(api + "/api/health");
+  assert(health.ready && health.worker_running, JSON.stringify(health));
+  console.log("Worker ready", api, health.server_model, health.server_reports_left_today);
   await page.fill("#repo", "https://github.com/pallets/markupsafe/commit/" + commit);
   const submitted = page.waitForResponse(r => r.url() === api + "/api/jobs" && r.request().method() === "POST");
   await page.locator("#repo").press("Enter");
@@ -57,20 +74,19 @@ try {
     assert(report.views.api.some(a => a.name === name && a.place.path === "src/markupsafe/__init__.py"), name);
   const md = await download("Markdown");
   assert(md.includes(commit + "/src/markupsafe/") && md.includes("## Sources"));
-  const tasks = await (await page.request.get(jobUrl + "/tasks")).json();
-  const checked = await page.request.post(jobUrl + "/verify", {
-    data: { nonce: tasks.nonce, model: "openrouter:integration", answers: [
+  const tasks = await request(jobUrl + "/tasks");
+  const checked = await request(jobUrl + "/verify", {
+    nonce: tasks.nonce, model: "openrouter:integration", answers: [
       { section: tasks.tasks[0].section, text: JSON.stringify({claims:[{text:"There are 999 databases.",fact_ids:["f999999"]}]}) }
-    ] },
+    ],
   });
-  assert.equal(checked.status(), 200);
-  assert((await checked.json()).removed.length > 0);
+  assert(checked.removed.length > 0);
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.locator(".explorer").waitFor();
-  const job = await (await page.request.get(jobUrl)).json();
+  const job = await request(jobUrl);
   console.log("Pinned source, JSON, Markdown, verification and reload passed.", job.status, job.note);
   await page.locator('.enhance[data-ready="true"]').waitFor({ timeout: 115000 });
-  const final = await (await page.request.get(jobUrl)).json();
+  const final = await request(jobUrl);
   const written = JSON.parse(await download("JSON"));
   const summary = written.sections.find(s => s.id === "explanation");
   assert(summary?.claims.length && summary.claims.every(c => c.fact_ids.length &&

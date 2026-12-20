@@ -91,7 +91,9 @@ Render rebuilds the API only when the server's code changes
   offers to rerun the revision. Save on device keeps the exact copy in
   that browser. Gallery snapshots are served independently.
 - The server writes at most `PLUMB_DAILY_REPORTS` reports a day with a
-  free model. Replacing temporary job storage resets that count.
+  free model. The public deployment allows 24 completed overviews per
+  rolling day. The provider separately limits requests, including failed
+  attempts. Replacing temporary job storage resets only Plumb's count.
   OpenRouter's own daily limit on free models still applies.
 - The hosted writer uses `openrouter:openrouter/free`. The original
   `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free` setting also selects

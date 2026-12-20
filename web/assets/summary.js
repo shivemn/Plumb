@@ -27,8 +27,8 @@ function rank(facts) {
 function sentence(fact) {
   const text = fact.statement.trim()
     .replace(/^Public (function|class) (\w+)(?:\(.*?\))? in (\S+?): (.+)$/i,
-      (_, kind, name, file, description) => "The " + kind + " " + name + " in " + file + " " +
-        description[0].toLowerCase() + description.slice(1))
+      (_, kind, name, file, description) => "For the " + kind + " " + name +
+        ", see " + file + ". Its documentation says “" + description + "”")
     .replace(/^Code in (.+) uses code in (.+) \(\d+ references?\)$/, "Code in $1 uses code in $2")
     .replace(/^HTTP route (.+) \(([^)]+)\) in (.+)$/, "The $2 route $1 is defined in $3")
     .replace(/^GitHub Actions workflow (.+)$/, "You can inspect the GitHub Actions workflow in $1")
@@ -36,7 +36,7 @@ function sentence(fact) {
     .replace(/^(.+?) is used by (\d+) other files$/, "$2 other files use $1");
   const readable = text.replace(/^The (fastapi|spring|express|flask) route /i,
     (_, framework) => "The " + ({fastapi:"FastAPI", spring:"Spring", express:"Express", flask:"Flask"})[framework.toLowerCase()] + " route ");
-  return {text: readable + (/[.!?]$/.test(text) ? "" : "."), fact_ids: [fact.id]};
+  return {text: readable + (/[.!?”]$/.test(text) ? "" : "."), fact_ids: [fact.id]};
 }
 
 export function localSummary(report) {
@@ -55,7 +55,9 @@ export function localSummary(report) {
       fact_ids: uses ? [kind.id, language.id] : [kind.id]});
   }
   for (const group of [["public_api", "flow", "entry_points"], ["structure", "system"], ["build", "history"]]) {
-    const best = ranked.find(f => group.includes(f.topic));
+    const best = ranked.find(f => group.includes(f.topic) && f.topic === "public_api" &&
+      /^Public (function|class) .* in \S+?: .+/.test(f.statement)) ||
+      ranked.find(f => group.includes(f.topic));
     if (best) claims.push(sentence(best));
     if (claims.length === 3) break;
   }

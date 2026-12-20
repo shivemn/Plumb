@@ -133,7 +133,7 @@ open http://localhost:8080. The included Render blueprint targets the free plan.
 Visitors need no model key. The browser uses TextRank to select related,
 source-linked observations for an immediate summary. The public worker
 requests a short overview from OpenRouter's free router while its shared
-quota lasts (`PLUMB_DAILY_REPORTS`, 6 by default). If verified sentences
+quota lasts (`PLUMB_DAILY_REPORTS`, 24 on the public host, 6 by default). If verified sentences
 come back, they replace the local summary automatically. The rest of the
 report stays available throughout. Advanced writing options let readers
 request longer reports with an optional personal key.

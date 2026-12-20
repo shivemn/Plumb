@@ -23,13 +23,15 @@ services:
         - core/src/**
     envVars:
       - key: PLUMB_MODEL
-        value: openrouter:nvidia/nemotron-3-ultra-550b-a55b:free
+        value: openrouter:openrouter/free
       - key: OPENROUTER_API_KEY
         sync: false
       - key: GITHUB_TOKEN
         sync: false
+      # One request per overview, at most one free retry. The provider's
+      # separate account limit still applies to unsuccessful requests.
       - key: PLUMB_DAILY_REPORTS
-        value: "6"
+        value: "24"
       - key: PLUMB_ALLOWED_ORIGINS
         value: https://shivemn.github.io
       # Render sits behind Cloudflare, which sets this header to the visitor's
