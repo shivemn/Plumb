@@ -1,5 +1,6 @@
 """Exercise the free hosted route without real provider traffic."""
 
+import asyncio
 from collections.abc import Callable
 from pathlib import Path
 
@@ -79,12 +80,32 @@ def test_provider_errors_are_bounded(
 ) -> None:
     calls: list[str] = []
 
-    def post(url: str, **kwargs: object) -> httpx.Response:
+    async def post(client: httpx.AsyncClient, url: str, **kwargs: object) -> httpx.Response:
         calls.append(url)
         return httpx.Response(status, text="do-not-log-provider-details")
 
-    monkeypatch.setattr(httpx, "post", post)
+    monkeypatch.setattr(httpx.AsyncClient, "post", post)
     with pytest.raises(ModelError):
         writer.write(analysis)
     assert len(calls) == expected
     assert "do-not-log-provider-details" not in caplog.text
+
+
+def test_wall_deadline_cancels_an_open_response(monkeypatch: pytest.MonkeyPatch) -> None:
+    cancelled: list[bool] = []
+
+    async def wait(client: httpx.AsyncClient, url: str, **kwargs: object) -> httpx.Response:
+        try:
+            await asyncio.sleep(10)
+        except asyncio.CancelledError:
+            cancelled.append(True)
+            raise
+        raise AssertionError("request outlived the worker deadline")
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", wait)
+    client = ChatClient(
+        name=FREE_ROUTER, model="openrouter/free", key="mock", retries=0, timeout=0.1
+    )
+    with pytest.raises(ModelError, match="deadline"):
+        client.complete("test", "test")
+    assert cancelled

@@ -44,7 +44,7 @@ def write_overview(facts: FactSet, client: ChatClient, cache: ResponseCache | No
     for attempt in range(2):
         route = replace(client, timeout=25, retries=0, json_mode=attempt == 0)
         prompt = task.prompt
-        if attempt:
+        if attempt:  # use the same references, with a shorter generation goal
             prompt += (
                 "\nReturn just one useful sentence about a public function or a route. "
                 "If neither appears, explain one project component. Use only one fact. "
@@ -52,7 +52,10 @@ def write_overview(facts: FactSet, client: ChatClient, cache: ResponseCache | No
                 "Replace f3 with the exact fact ID from the data."
             )
         try:
-            text = route.complete(task.system, prompt, max_tokens=1800)
+            text = route.complete(task.system, prompt, max_tokens=1400)
+            if not text.strip():
+                log.warning("overview attempt %s: empty completion", attempt + 1)
+                continue
             report = checked(text, client.name)
         except ModelError as error:
             # Log status only. Upstream error text can include credentials or repo data.

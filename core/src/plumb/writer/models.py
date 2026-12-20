@@ -18,6 +18,7 @@ sent as the anthropic-workspace-id header.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import os
 import sqlite3
@@ -54,11 +55,27 @@ class _HttpClient:
     timeout: float = 120
     retries: int = 2
 
+    async def _bounded_post(
+        self, url: str, headers: dict[str, str], body: dict[str, object]
+    ) -> httpx.Response:
+        # OpenRouter can send keep-alive whitespace indefinitely. A read timeout
+        # alone resets on every chunk. Cancel the connection at a wall deadline.
+        try:
+            async with asyncio.timeout(self.timeout), httpx.AsyncClient() as client:
+                return await client.post(url, headers=headers, json=body, timeout=self.timeout)
+        except TimeoutError:
+            raise ModelError("provider deadline reached", 504) from None
+
     def _post(self, url: str, headers: dict[str, str], body: dict[str, object]) -> object:
         delay = 2.0
         for attempt in range(self.retries + 1):
             try:
-                response = httpx.post(url, headers=headers, json=body, timeout=self.timeout)
+                if self.name == "openrouter:openrouter/free" and self.retries == 0:
+                    body["reasoning"] = {"effort": "minimal"}
+                    body["provider"] = {"sort": "latency"}
+                    response = asyncio.run(self._bounded_post(url, headers, body))
+                else:
+                    response = httpx.post(url, headers=headers, json=body, timeout=self.timeout)
             except httpx.HTTPError as error:
                 if attempt == self.retries:
                     raise ModelError(
