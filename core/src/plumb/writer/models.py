@@ -71,7 +71,9 @@ class _HttpClient:
         for attempt in range(self.retries + 1):
             try:
                 if self.name == "openrouter:openrouter/free" and self.retries == 0:
-                    body["reasoning"] = {"effort": "minimal"}
+                    body["reasoning"] = {
+                        "effort": "none" if "response_format" in body else "minimal"
+                    }
                     body["provider"] = {"sort": "latency"}
                     response = asyncio.run(self._bounded_post(url, headers, body))
                 else:

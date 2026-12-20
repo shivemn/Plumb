@@ -1,6 +1,7 @@
 """Exercise the free hosted route without real provider traffic."""
 
 import asyncio
+import json
 from collections.abc import Callable
 from pathlib import Path
 
@@ -60,8 +61,9 @@ def test_empty_answer_uses_only_free_fallback(
         if len(calls) == 1:
             return '{"claims":[]}'
         assert client.model == "openrouter/free" and not client.json_mode
-        assert "one useful sentence" in prompt
-        return FakeClient().complete(system, prompt, max_tokens)
+        assert "one code observation" in system
+        statement: str = json.loads(prompt)
+        return statement.rstrip(".") + "."
 
     monkeypatch.setattr(ChatClient, "complete", answer)
     assert writer.write(analysis).model == FREE_ROUTER
@@ -89,6 +91,22 @@ def test_provider_errors_are_bounded(
         writer.write(analysis)
     assert len(calls) == expected
     assert "do-not-log-provider-details" not in caplog.text
+
+
+def test_retry_cannot_invent_a_source(
+    monkeypatch: pytest.MonkeyPatch,
+    analysis: Analysis,
+    writer: ServerWriter,
+) -> None:
+    def answer(client: ChatClient, system: str, prompt: str, max_tokens: int) -> str:
+        if client.json_mode:
+            return ""
+        statement: str = json.loads(prompt)
+        return statement + " in made/up.py."
+
+    monkeypatch.setattr(ChatClient, "complete", answer)
+    with pytest.raises(ModelError):
+        writer.write(analysis)
 
 
 def test_wall_deadline_cancels_an_open_response(monkeypatch: pytest.MonkeyPatch) -> None:
