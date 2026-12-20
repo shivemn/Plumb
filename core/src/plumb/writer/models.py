@@ -71,10 +71,17 @@ class _HttpClient:
         for attempt in range(self.retries + 1):
             try:
                 if self.name == "openrouter:openrouter/free" and self.retries == 0:
-                    body["reasoning"] = {
-                        "effort": "none" if "response_format" in body else "minimal"
-                    }
+                    body["reasoning"] = {"effort": "none"}
                     body["provider"] = {"sort": "latency"}
+                    if "response_format" not in body:
+                        # Short single-fact rewrite. Avoid sending a second long
+                        # reasoning request to the same overloaded provider.
+                        body.pop("model")
+                        body["models"] = [
+                            "liquid/lfm-3-1.7b:free",
+                            "google/gemma-4-26b-a4b-it:free",
+                            "openrouter/free",
+                        ]
                     response = asyncio.run(self._bounded_post(url, headers, body))
                 else:
                     response = httpx.post(url, headers=headers, json=body, timeout=self.timeout)

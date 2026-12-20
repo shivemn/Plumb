@@ -84,6 +84,12 @@ def test_provider_errors_are_bounded(
 
     async def post(client: httpx.AsyncClient, url: str, **kwargs: object) -> httpx.Response:
         calls.append(url)
+        body = json.loads(json.dumps(kwargs["json"]))
+        if len(calls) == 1:
+            assert body["model"] == "openrouter/free"
+        else:
+            assert "model" not in body and body["models"][-1] == "openrouter/free"
+            assert all(m.endswith(":free") for m in body["models"][:-1])
         return httpx.Response(status, text="do-not-log-provider-details")
 
     monkeypatch.setattr(httpx.AsyncClient, "post", post)

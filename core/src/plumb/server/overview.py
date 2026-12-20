@@ -76,8 +76,7 @@ def write_overview(facts: FactSet, client: ChatClient, cache: ResponseCache | No
         except ValueError:
             pass
 
-    # Let the free router select a currently available model on both attempts.
-    # Dropping JSON mode on retry also admits models that support JSON by prompt only.
+    # The retry asks for plain text so a small free model can answer it.
     for attempt in range(2):
         route = replace(client, timeout=25, retries=0, json_mode=attempt == 0)
         example = _example(task.facts)
