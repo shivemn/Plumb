@@ -737,6 +737,9 @@ main.job { max-width: 620px; padding-top: 28px; }
   .src .pop {display:none!important}
 }
 
+.auto-summary .note { display: block; margin-bottom: .5rem; overflow-wrap: anywhere; }
+.auto-summary .in-short, .summary-start { overflow-wrap: anywhere; }
+.summary-start { color: var(--muted); margin-top: .75rem; line-height: 1.6; }
 .library { padding-block: 2rem; scroll-margin-top: 5rem; }
 .saved-row, .save-report { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
 .saved-row { padding: 1rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }

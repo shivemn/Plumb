@@ -1,8 +1,8 @@
 """Run queued jobs, one at a time: analyse the repo, then write its report.
 
 The report is written by the server's own model only while it is under its
-daily cap. Past the cap, the job finishes with facts alone, and the site
-offers to write the report in the visitor's browser with their own key.
+daily cap. The browser can always summarize the analysis locally, including
+when the quota is exhausted or the provider returns no supported claims.
 Each job has a time limit, and its clone is deleted when it finishes, so
 the server's disk does not fill up.
 """
@@ -18,15 +18,17 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from plumb.baseline import baseline
 from plumb.github import GitHubClient
 from plumb.gitutil import GitError
 from plumb.model import Report
 from plumb.pipeline import Analysis, analyse_repo
 from plumb.server.jobs import Job, JobStore
+from plumb.server.overview import FREE_ROUTER, write_overview
 from plumb.site import write_full_report
 from plumb.source import Limits, SourceError
 from plumb.views import build_views
-from plumb.writer.models import ModelClient, ModelError, ResponseCache
+from plumb.writer.models import ChatClient, ModelClient, ModelError, ResponseCache
 
 log = logging.getLogger("plumb.worker")
 
@@ -50,6 +52,18 @@ class ServerWriter:
         return store.reports_written_since(since) < self.daily_reports
 
     def write(self, analysis: Analysis) -> Report:
+        if isinstance(self.client, ChatClient) and self.client.name == FREE_ROUTER:
+            summary = write_overview(analysis.facts, self.client, self.cache)
+            direct = baseline(analysis.facts, build_views(analysis))
+            return summary.model_copy(
+                update={
+                    "sections": summary.sections
+                    + [s for s in direct.sections if s.id != "overview"],
+                    "views": direct.views,
+                    "facts": direct.facts,
+                    "written_at": direct.written_at,
+                }
+            )
         return write_full_report(analysis, self.client, self.cache)
 
 

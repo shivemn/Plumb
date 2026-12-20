@@ -1,8 +1,6 @@
 // A repo being explained on Plumb's server: report.html?job=<id>.
-// The page follows the job down a plumb line, one step at a time. When it is
-// done it shows the report, or, if the server did not write one, the
-// diagrams and tables with a panel to write the explanation with the
-// visitor's own key.
+// Summarize immediately on device, then enrich in place if the server succeeded.
+import { hostedSummary } from "./summary.js";
 import { FREE_MODELS_ONLY } from "./config.js";
 import {jobLink, repository} from "./repo.js";
 import { ApiError, checkAnswers, getHealth, getJob, getJobPart, startJob } from "./api.js";
@@ -97,46 +95,39 @@ export async function showJob(id) {
       ? "This analysis is no longer available. Retry the pinned commit."
       : error.message, job.repo, job.commit);
   }
-  save("plumb:analysis:"+id,analysis);
-  const lead = h("div",{class:"enhance", "aria-live": "polite"});
-  show(root,render(analysis,{lead}));
-  const offer = () => {
-    const button = h("button",{class:"pill",type:"button",text:"Add AI explanation",
-      onclick:()=>lead.replaceChildren(writer(id,job.note))});
-    const note = job.note
-      ? notice("Your report is complete. Plumb couldn’t add an automatic explanation.")
-      : null;
-    lead.replaceChildren(...(note ? [note] : []), button,
-      h("p", {class:"hint", text: FREE_MODELS_ONLY
-        ? "Optional. Requires your own OpenRouter key and a free model."
-        : "Optional. Requires your own provider key."}));
-  };
-  if (job.status !== "done") {
-    lead.textContent="Your report is ready. An optional explanation is being written…";
-    try {
-      while(job.status==="running") {await wait(1800);job=await getJob(id);}
-    } catch { lead.textContent="The explanation could not be retrieved. Your report is available below.";return; }
-  }
-  if (!job.report_url) return offer();
-  const showAnalysis = () => show(root, render(analysis, { lead }));
-  lead.replaceChildren(h("button",{class:"pill",type:"button",text:"Read AI explanation",onclick:async event=>{
-    const button = event.currentTarget;
-    button.disabled = true;
-    try {
-      const report=await getJobPart(id,"report");
-      const back = h("button", { class: "pill", type: "button", text: "Back to code analysis", onclick: () => {
-        showAnalysis();
-        button.focus();
-      } });
-      show(root, render({ ...report, facts: analysis.facts }, { lead: back }));
-      back.focus({preventScroll:true});
-      document.getElementById("top-summary").scrollIntoView();
-    } catch {
-      lead.replaceChildren(notice("The explanation could not be loaded. Your analysis is still available."), button);
-    } finally {
-      button.disabled = false;
+  const lead = h("div", {class:"enhance"});
+  let update;
+  show(root, render(analysis, {lead, onSummary: fn => { update = fn; }}));
+  save("plumb:analysis:" + id, analysis);
+  const status = h("span", {class:"note", role:"status"});
+  const advanced = h("details", {class:"drawer"},
+    h("summary", {text:"Advanced writing options"}),
+    h("p", {class:"hint", text:"Your summary is automatic. You can also write a longer report with your own key."}),
+    h("button", {class:"pill", type:"button", text:"Write a longer report",
+      onclick: () => advanced.replaceChildren(h("summary",{text:"Advanced writing options"}), writer(id,job.note))}));
+  lead.append(status, advanced);
+  try {
+    if (job.status === "running") {
+      status.textContent = "Your code summary is ready. Checking for a free AI explanation…";
+      const until = Date.now() + 90000;
+      while (job.status === "running" && Date.now() < until) {
+        await wait(1800);
+        job = await getJob(id);
+      }
     }
-  }}));
+    if (job.report_url && update) {
+      const next = hostedSummary(analysis, await getJobPart(id, "report"));
+      if (next) {
+        update(next);
+        save("plumb:analysis:" + id, analysis);
+      }
+    }
+  } catch {
+    // The source-linked local version stays available for reading and export.
+  } finally {
+    status.remove();
+    lead.dataset.ready = "true";
+  }
 }
 
 function stageIndex(line, stage) {

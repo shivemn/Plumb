@@ -472,7 +472,7 @@ function how() {
   const steps = [
     ["01", "Read the structure", "Plumb traces routes, imports, calls, dependencies, and the history of important files."],
     ["02", "Build the explanation", "The raw facts become a concise map of what runs, how data moves, and where to begin."],
-    ["03", "Check the evidence", "Open source links for each observation. Optional AI explanations are checked for references and common contradictions."],
+    ["03", "Check the evidence", "Open source links for each observation. A summary appears automatically. Plumb checks AI explanations against the source facts before displaying them."],
   ];
   return h(
     "section",

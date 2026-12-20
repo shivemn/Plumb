@@ -39,6 +39,7 @@ try {
   });
 
   const job = { id: "one", repo: "shivemn/Plumb", commit: saved.repo.commit, status: "done", facts_url: "/facts" };
+  let hosted = null;
   await page.route("**/*", async (route) => {
     const req = route.request(),
       u = new URL(req.url());
@@ -59,6 +60,7 @@ try {
       if (u.pathname === "/api/jobs/gone")
         return route.fulfill({ headers, status: 404, json: { detail: "no such job" } });
       if (req.method() === "POST") requests.push(req.postDataJSON());
+      if (u.pathname.endsWith("/report")) return route.fulfill({ headers, json: hosted });
       if (u.pathname.endsWith("/tasks")) {
         const tasks = ["first", "second"].map((section) => ({
           section,
@@ -200,7 +202,26 @@ try {
   await page.goto("http://localhost:8080/");
   await page.fill("#repo", "shivemn/Plumb");
   await page.locator("#repo").press("Enter");
-  await page.locator(".enhance button").waitFor();
+  await page.locator('.enhance[data-ready="true"]').waitFor();
+  await page.getByText("Code summary · TextRank").waitFor();
+  assert.equal(await page.locator("#key").count(), 0);
+  const liveURL = page.url();
+  job.report_url = "/report";
+  hosted = { ...saved, mode: "model", model: "openrouter:openrouter/free",
+    sections: [{id:"overview", claims:[{text:"A checked explanation.", fact_ids:[saved.facts[0].id]}]}] };
+  await page.reload();
+  await page.locator(".auto-summary").getByText(/A checked explanation/).waitFor();
+  assert.equal(await page.locator("#key").count(), 0);
+  const exported = page.waitForEvent("download");
+  await page.getByRole("button", {name:"JSON", exact:true}).click();
+  const copy = JSON.parse(readFileSync(await (await exported).path(), "utf8"));
+  assert.equal(copy.sections[0].claims[0].text, "A checked explanation.");
+  hosted.sections[0].claims[0].fact_ids = ["missing"];
+  await page.goto(liveURL);
+  await page.locator('.enhance[data-ready="true"]').waitFor();
+  await page.getByText("Code summary · TextRank").waitFor();
+  delete job.report_url;
+  await page.getByText("Advanced writing options").click();
   assert(requests.at(-1).refresh);
   await page.locator(".enhance button").click();
   await page.fill("#key", "mock-provider-token");

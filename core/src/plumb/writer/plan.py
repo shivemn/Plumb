@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import secrets
 from dataclasses import dataclass
+from itertools import islice
 
 from plumb.model import Fact, FactSet, RepoKind, Topic
 
@@ -171,6 +172,35 @@ class SectionTask:
     def estimated_tokens(self) -> int:
         """Rough input size: about four characters a token, plus the instructions."""
         return (len(self.system) + len(self.prompt)) // 4
+
+
+def plan_overview(facts: FactSet) -> SectionTask:
+    """Keep the hosted prompt small, with room for behavior even in large repos."""
+    topics = (
+        Topic.KIND,
+        Topic.LANGUAGES,
+        Topic.PUBLIC_API,
+        Topic.ENTRY_POINTS,
+        Topic.FLOW,
+        Topic.SYSTEM,
+        Topic.STRUCTURE,
+        Topic.BUILD,
+    )
+    spec = SectionSpec(
+        "overview",
+        "In short",
+        topics,
+        "Explain the project to a newcomer in two or three short sentences. "
+        "Show one concrete example of how to use it or how data moves. "
+        "Use the public functions or routes when available. Cite each sentence.",
+        max_claims=3,
+    )
+    chosen: list[Fact] = []
+    for topic, limit in zip(topics, (1, 2, 5, 4, 2, 3, 2, 2), strict=True):
+        candidates = (f for f in facts.facts if f.topic == topic and len(f.statement) <= 420)
+        chosen.extend(islice(candidates, limit))
+    marker = secrets.token_hex(8)
+    return SectionTask(spec, tuple(chosen), _prompt(facts, spec, chosen, marker), marker)
 
 
 def plan_report(facts: FactSet, nonce: str | None = None) -> list[SectionTask]:

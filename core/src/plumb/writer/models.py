@@ -35,6 +35,10 @@ _RETRY_STATUS = {429, 500, 502, 503, 504, 529}
 class ModelError(RuntimeError):
     """The provider could not be reached or refused the request."""
 
+    def __init__(self, message: str, status: int | None = None):
+        super().__init__(message)
+        self.status = status
+
 
 class ModelClient(Protocol):
     name: str  # provider:model, shown on the report
@@ -62,7 +66,10 @@ class _HttpClient:
                     ) from None
             else:
                 if response.status_code == 200:
-                    return cast("object", response.json())
+                    try:
+                        return cast("object", response.json())
+                    except ValueError:
+                        raise ModelError(f"{self.name}: invalid provider response") from None
                 if response.status_code not in _RETRY_STATUS or attempt == self.retries:
                     hint = ""
                     if "anthropic-workspace-id" in response.text:
@@ -71,7 +78,8 @@ class _HttpClient:
                         )
                     raise ModelError(
                         f"{self.name}: provider answered {response.status_code}: "
-                        f"{response.text[:300]}{hint}"
+                        f"{response.text[:300]}{hint}",
+                        response.status_code,
                     )
             time.sleep(delay)
             delay *= 2
@@ -111,6 +119,7 @@ class ChatClient(_HttpClient):
     url: str = ""
     # OpenAI's newer models only accept max_completion_tokens; others take max_tokens.
     token_field: str = "max_tokens"
+    json_mode: bool = False
 
     def complete(self, system: str, prompt: str, max_tokens: int = 2000) -> str:
         headers = {"content-type": "application/json"}
@@ -122,6 +131,7 @@ class ChatClient(_HttpClient):
             {
                 "model": self.model,
                 self.token_field: max_tokens,
+                **({"response_format": {"type": "json_object"}} if self.json_mode else {}),
                 "messages": [
                     {"role": "system", "content": system},
                     {"role": "user", "content": prompt},

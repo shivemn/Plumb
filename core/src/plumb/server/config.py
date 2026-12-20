@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from plumb.server.app import Settings
+from plumb.server.overview import FREE_ROUTER, LEGACY_MODEL
 from plumb.server.worker import ServerWriter
 from plumb.writer.models import ModelError, ResponseCache, make_client
 
@@ -17,9 +18,15 @@ def _int(env: Mapping[str, str], name: str, default: int) -> int:
         return default
 
 
+def _model(env: Mapping[str, str]) -> str | None:
+    spec = env.get("PLUMB_MODEL") or None
+    # Existing Render installations still pin the original hosted free model.
+    return FREE_ROUTER if spec == LEGACY_MODEL else spec
+
+
 def server_settings(env: Mapping[str, str]) -> Settings:
     origins = env.get("PLUMB_ALLOWED_ORIGINS", "https://shivemn.github.io")
-    spec = env.get("PLUMB_MODEL") or None
+    spec = _model(env)
     if spec:
         try:
             make_client(spec, dict(env))
@@ -38,7 +45,7 @@ def server_settings(env: Mapping[str, str]) -> Settings:
 
 def server_writer(env: Mapping[str, str], cache: Path) -> ServerWriter | None:
     """The server's own model, or None when PLUMB_MODEL or its key is missing."""
-    spec = env.get("PLUMB_MODEL")
+    spec = _model(env)
     if not spec:
         return None
     try:

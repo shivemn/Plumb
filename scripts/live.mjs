@@ -69,18 +69,17 @@ try {
   await page.locator(".explorer").waitFor();
   const job = await (await page.request.get(jobUrl)).json();
   console.log("Pinned source, JSON, Markdown, verification and reload passed.", job.status, job.note);
-  if (hosted) {
-    await page.locator(".enhance button").waitFor({ timeout: 630000 });
-    const final = await (await page.request.get(jobUrl)).json();
-    console.log("Hosted writer", final.status, final.note, Boolean(final.report_url));
-    if (final.report_url) {
-      await page.getByRole("button", { name: "Read AI explanation" }).click();
-      await page.locator(".enhance").waitFor({ state: "detached" });
-      const written = JSON.parse(await download("JSON"));
-      assert(written.sections.some(s => s.claims.length));
-      console.log("Model report verified", written.model);
-    }
-  }
+  await page.locator('.enhance[data-ready="true"]').waitFor({ timeout: 115000 });
+  const final = await (await page.request.get(jobUrl)).json();
+  const written = JSON.parse(await download("JSON"));
+  const summary = written.sections.find(s => s.id === "explanation");
+  assert(summary?.claims.length && summary.claims.every(c => c.fact_ids.length &&
+    c.fact_ids.every(id => written.facts.some(f => f.id === id))));
+  assert.equal(await page.locator("#key").count(), 0);
+  assert((await page.locator(".auto-summary").innerText()).includes(summary.title));
+  assert((await download("Markdown")).includes(summary.title));
+  if (final.report_url) assert(summary.title.startsWith("AI explanation"));
+  console.log("Automatic summary", summary.title, summary.claims.map(c=>c.text), final.note);
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

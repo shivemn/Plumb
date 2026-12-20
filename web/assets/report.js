@@ -21,6 +21,7 @@ import {
   whenSeen,
 } from "./common.js";
 
+import {localSummary} from "./summary.js";
 import {stored} from "./library.js";
 import {explorer, exportsFor} from "./explore.js";
 
@@ -85,9 +86,27 @@ export function show(into, node) {
 
 // `options.download`: a link for the spine; `options.lead`: a node shown first,
 // above the summary (the panel that writes a report not yet written).
+function summaryNode(ctx, summary) {
+  return h("div", {class:"auto-summary", "aria-live":"polite"},
+    h("strong", {class:"note", text:summary.title}),
+    h("p", {class:"in-short"}, prose(ctx, summary.claims)));
+}
+
 export function render(report, options = {}) {
   document.title = report.repo.owner + "/" + report.repo.name + (options.saved ? " · Saved" : "") + " · Plumb";
   const ctx = { repo: report.repo, facts: new Map(report.facts.map((f) => [f.id, f])), views: report.views || { stats: [] }, kind: report.kind };
+  let summary = report.sections.find(s => s.id === "explanation");
+  if (!summary && report.mode === "analysis") {
+    summary = localSummary(report);
+    if (summary.claims.length) report.sections.unshift(summary);
+  }
+  const summaryBox = summary?.claims.length ? summaryNode(ctx, summary) : null;
+  // Keep focus, the current explorer tab and unsaved questions during enrichment.
+  if (options.onSummary && summaryBox) options.onSummary(next => {
+    const index = report.sections.findIndex(s => s.id === "explanation");
+    report.sections[index] = next;
+    summaryBox.replaceWith(summaryNode(ctx, next));
+  });
   const claimsBy = new Map(report.sections.map((s) => [s.id, s.claims]));
   const sections = [];
   for (const id of ORDER[report.kind] || DEFAULT_ORDER) {
@@ -141,7 +160,8 @@ export function render(report, options = {}) {
         h(
           "section",
           { id: "top-summary", "aria-label": "In short" },
-          overview.length ? h("p", { class: "in-short" }, prose(ctx, overview)) : null,
+          summaryBox,
+          overview.length ? h("p", { class: summaryBox ? "summary-start" : "in-short" }, prose(ctx, overview)) : null,
           h(
             "dl",
             { class: "stats" },

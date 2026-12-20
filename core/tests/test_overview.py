@@ -1,0 +1,88 @@
+"""Exercise the free hosted route without real provider traffic."""
+
+from collections.abc import Callable
+from pathlib import Path
+
+import httpx
+import pytest
+
+from plumb.pipeline import Analysis, analyse_repo
+from plumb.server.config import server_settings, server_writer
+from plumb.server.overview import FREE_ROUTER, LEGACY_MODEL
+from plumb.server.worker import ServerWriter
+from plumb.writer.models import ChatClient, ModelError
+from tests.conftest import RepoBuilder
+from tests.test_facts import sample_repo
+from tests.test_report import FakeClient
+
+
+@pytest.fixture
+def analysis(make_repo: Callable[[str], RepoBuilder], tmp_path: Path) -> Analysis:
+    return analyse_repo(str(sample_repo(make_repo).path), tmp_path / "w")
+
+
+@pytest.fixture
+def writer(tmp_path: Path) -> ServerWriter:
+    env = {"PLUMB_MODEL": LEGACY_MODEL, "OPENROUTER_API_KEY": "mock"}
+    assert server_settings(env).server_model == FREE_ROUTER
+    result = server_writer(env, tmp_path / "cache")
+    assert result and result.client.name == FREE_ROUTER
+    return result
+
+
+def test_one_verified_request_and_cache(
+    monkeypatch: pytest.MonkeyPatch, analysis: Analysis, writer: ServerWriter
+) -> None:
+    fake = FakeClient()
+
+    def answer(client: ChatClient, system: str, prompt: str, max_tokens: int) -> str:
+        assert client.model == "openrouter/free" and client.json_mode
+        assert client.retries == 0 and client.timeout <= 25
+        return fake.complete(system, prompt, max_tokens)
+
+    monkeypatch.setattr(ChatClient, "complete", answer)
+    report = writer.write(analysis)
+    assert report == writer.write(analysis)
+    assert fake.calls == 1 and report.model == FREE_ROUTER
+    assert len(report.sections[0].claims) == 1
+    assert report.removed and "secret.py" in report.removed[0].text
+    assert report.views and report.facts == analysis.facts.facts
+
+
+def test_empty_answer_uses_only_free_fallback(
+    monkeypatch: pytest.MonkeyPatch, analysis: Analysis, writer: ServerWriter
+) -> None:
+    calls: list[str] = []
+
+    def answer(client: ChatClient, system: str, prompt: str, max_tokens: int) -> str:
+        calls.append(client.model)
+        if len(calls) == 1:
+            return '{"claims":[]}'
+        assert client.model.endswith(":free")
+        return FakeClient().complete(system, prompt, max_tokens)
+
+    monkeypatch.setattr(ChatClient, "complete", answer)
+    assert writer.write(analysis).model == LEGACY_MODEL
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize(("status", "expected"), [(429, 1), (401, 1), (503, 2), (200, 2)])
+def test_provider_errors_are_bounded(
+    monkeypatch: pytest.MonkeyPatch,
+    analysis: Analysis,
+    writer: ServerWriter,
+    status: int,
+    expected: int,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    calls: list[str] = []
+
+    def post(url: str, **kwargs: object) -> httpx.Response:
+        calls.append(url)
+        return httpx.Response(status, text="do-not-log-provider-details")
+
+    monkeypatch.setattr(httpx, "post", post)
+    with pytest.raises(ModelError):
+        writer.write(analysis)
+    assert len(calls) == expected
+    assert "do-not-log-provider-details" not in caplog.text

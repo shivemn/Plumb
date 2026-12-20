@@ -130,12 +130,13 @@ Or the whole thing, site included, in Docker: `docker compose up`, then
 open http://localhost:8080. The included Render blueprint targets the free plan.
 [docs/hosting.md](docs/hosting.md) has the setup.
 
-With `PLUMB_MODEL` and its key set, the server writes a few reports a day
-itself (`PLUMB_DAILY_REPORTS`, 6 by default). Past that, or with no model
-set, it still produces the report. The reader can request additional prose
-with the reader's own key. That key goes from their browser straight to
-the model provider and never reaches the server. `plumb serve --help`
-lists every setting.
+Visitors need no model key. The browser uses TextRank to select related,
+source-linked observations for an immediate summary. The public worker
+requests a short overview from OpenRouter's free router while its shared
+quota lasts (`PLUMB_DAILY_REPORTS`, 6 by default). If verified sentences
+come back, they replace the local summary automatically. The rest of the
+report stays available throughout. Advanced writing options let readers
+request longer reports with an optional personal key.
 
 ## Licence
 
