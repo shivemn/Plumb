@@ -99,8 +99,7 @@ Render rebuilds the API only when the server's code changes
   `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free` setting also selects
   this route for existing hosts. One short request covers the overview.
   An unusable answer or transient error can trigger one simpler request
-  to OpenRouter. The retry prioritizes a small free model, with a free
-  Gemma variant and the free router as alternatives. Each attempt has a
+  to OpenRouter. Both attempts use the free router and have a
   25-second wall deadline. The retry receives a single observation. Plumb
   checks for shared terms, attributes the sentence to that observation and
   runs the same citation checks before accepting it.

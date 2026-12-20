@@ -85,11 +85,9 @@ def test_provider_errors_are_bounded(
     async def post(client: httpx.AsyncClient, url: str, **kwargs: object) -> httpx.Response:
         calls.append(url)
         body = json.loads(json.dumps(kwargs["json"]))
-        if len(calls) == 1:
-            assert body["model"] == "openrouter/free"
-        else:
-            assert "model" not in body and body["models"][-1] == "openrouter/free"
-            assert all(m.endswith(":free") for m in body["models"][:-1])
+        assert body["model"] == "openrouter/free" and "models" not in body
+        assert body["reasoning"]["effort"] == "none"
+        assert ("response_format" in body) == (len(calls) == 1)
         return httpx.Response(status, text="do-not-log-provider-details")
 
     monkeypatch.setattr(httpx.AsyncClient, "post", post)
@@ -99,7 +97,9 @@ def test_provider_errors_are_bounded(
     assert "do-not-log-provider-details" not in caplog.text
 
 
+@pytest.mark.parametrize("addition", [" in made/up.py.", " with --invented-name."])
 def test_retry_cannot_invent_a_source(
+    addition: str,
     monkeypatch: pytest.MonkeyPatch,
     analysis: Analysis,
     writer: ServerWriter,
@@ -108,7 +108,7 @@ def test_retry_cannot_invent_a_source(
         if client.json_mode:
             return ""
         statement: str = json.loads(prompt)
-        return statement + " in made/up.py."
+        return statement + addition
 
     monkeypatch.setattr(ChatClient, "complete", answer)
     with pytest.raises(ModelError):

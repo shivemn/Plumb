@@ -63,6 +63,15 @@ def write_overview(facts: FactSet, client: ChatClient, cache: ResponseCache | No
 
     def checked(text: str, name: str) -> Report:
         claims = [c for c in parse_answer(text).claims if 10 <= len(c.text.strip()) <= 500]
+        # Do not publish invented command-line examples, even in plain prose.
+        by_id = {fact.id: fact.statement for fact in task.facts}
+        flags = re.compile(r"(?<![\w-])--[a-zA-Z][\w-]*")
+        claims = [
+            c
+            for c in claims
+            if set(flags.findall(c.text))
+            <= set(flags.findall(" ".join(by_id.get(i, "") for i in c.fact_ids)))
+        ]
         report = verify([Draft(task, claims)], facts, name)
         if not report.sections[0].claims:
             raise ValueError("no supported sentences")
@@ -76,7 +85,8 @@ def write_overview(facts: FactSet, client: ChatClient, cache: ResponseCache | No
         except ValueError:
             pass
 
-    # The retry asks for plain text so a small free model can answer it.
+    # Retry through the free router with a short plain-text task.
+    # The router cannot be mixed with explicit fallback lists on all endpoints.
     for attempt in range(2):
         route = replace(client, timeout=25, retries=0, json_mode=attempt == 0)
         example = _example(task.facts)
