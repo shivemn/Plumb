@@ -51,6 +51,16 @@ def test_language_inventory(path: str, language: str) -> None:
             RepoKind.DATA,
             "Inspect data files",
         ),
+        (
+            {
+                "README.md": "# Illustrated guide\n## Usage\n",
+                "images/logo.SVG": "<svg/>",
+                "images/badge.ai": "artwork",
+                "manual.sketch": "illustrations",
+            },
+            RepoKind.DOCS,
+            "Usage",
+        ),
         ({"README.md": "# Code", "app.weird": "main()"}, RepoKind.UNKNOWN, "README"),
         ({"index.html": "<h1>Title</h1>", "style.css": "h1 {}"}, RepoKind.WEBSITE, "index.html"),
         (

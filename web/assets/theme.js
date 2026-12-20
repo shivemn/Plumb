@@ -6,3 +6,9 @@ try {
 } catch {
   /* storage blocked: follow the system */
 }
+
+// Fonts are optional. A slow or blocked font host must never delay the app.
+const fonts = document.createElement("link");
+fonts.rel = "stylesheet";
+fonts.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Atkinson+Hyperlegible+Mono:wght@400;600&display=swap";
+document.head.append(fonts);

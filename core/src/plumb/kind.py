@@ -20,6 +20,7 @@ SMALL_SOURCE_LINES = 300
 
 _WEBSITE_DEPS = {"astro", "next", "gatsby", "@sveltejs/kit", "nuxt", "@remix-run/react", "vite"}
 _MANIFESTS = {"pyproject.toml", "setup.py", "setup.cfg", "pom.xml", "build.gradle", "package.json"}
+_DESIGN_ASSETS = (".svg", ".svgz", ".ai", ".sketch", ".psd", ".eps", ".avif", ".bmp", ".tiff")
 _RUNNING = {EntryKind.HTTP, EntryKind.CONSUMER, EntryKind.SCHEDULED}
 
 
@@ -69,8 +70,13 @@ def decide_kind(
                 "tabular or record data and no recognized application source",
                 tuple(Clue(f.path, 1, "dataset") for f in datasets[:3]),
             )
-        unknown = [f for f in files if f.category == Category.DATA and not f.path.startswith(".")]
-        if unknown:
+        # Illustrations and their editable originals often accompany Markdown guides.
+        if any(
+            f.category == Category.DATA
+            and not f.path.startswith(".")
+            and not f.path.lower().endswith(_DESIGN_ASSETS)
+            for f in files
+        ):
             return KindDecision(RepoKind.UNKNOWN, "unclassified files", ())
         clues = tuple(Clue(f.path, 1, "documentation") for f in docs[:3])
         if clues:
