@@ -1058,3 +1058,7 @@ main.report #top-summary { border:none; background:none; padding:0 2px; margin:0
 .summary-details { margin-top:6px; font-size:13px; line-height:1.65 }
 .summary-details>summary { color:var(--brass); cursor:pointer; width:fit-content }
 .summary-details>div { margin-top:6px }
+@media(max-width:480px) {
+ .report .explorer .explore-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px }
+ .report .explorer .explore-tabs .pill { width:100%; min-width:0; padding-inline:4px; white-space:normal; overflow-wrap:anywhere }
+}
