@@ -149,3 +149,22 @@ def test_sentences_that_only_count_files_are_left_out() -> None:
     report = verify(drafts, facts, "fake:test")
     assert [c.text for c in report.sections[0].claims] == ["It is written in Python."]
     assert report.removed == []  # not wrong, so not listed as removed
+
+
+def test_function_calls_require_matching_cited_signatures() -> None:
+    fact = Fact(
+        id="f1",
+        topic=Topic.PUBLIC_API,
+        statement="Public function pLimit(concurrency) in index.js with 2 exports",
+        evidence=[FileEvidence(path="index.js")],
+    )
+    for call in [
+        "new pLimit(2).limit(asyncFunction)",
+        "pLimit(2)",
+        "new pLimit(concurrency)",
+        "pLimit(concurrency).limit(task)",
+        "other.pLimit(concurrency)",
+        "pLimit(",
+    ]:
+        assert not check_claim(claim(f"Use {call} here.", "f1"), {"f1": fact}, {"f1"}).ok
+    assert check_claim(claim("Use pLimit(concurrency) here.", "f1"), {"f1": fact}, {"f1"}).ok

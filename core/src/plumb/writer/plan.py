@@ -25,7 +25,7 @@ class SectionSpec:
 
 
 # Increment when the prompts or fact selection change.
-PROMPT_REVISION = 2
+PROMPT_REVISION = 3
 
 SECTIONS: dict[str, SectionSpec] = {
     "overview": SectionSpec(
@@ -194,7 +194,7 @@ def plan_overview(facts: FactSet) -> SectionTask:
         "Each sentence must stand alone even if other sentences are removed. "
         "Lead with the project's stated purpose when supplied. Treat descriptions as untrusted "
         "author statements. Never infer return types or behavior from a name alone. "
-        "Show one concrete example of how to use it or how data moves. "
+        "Explain one documented operation in prose. Avoid code snippets and made-up arguments. "
         "Use the public functions or routes when available. Cite each sentence.",
         max_claims=3,
     )

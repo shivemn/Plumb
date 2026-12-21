@@ -37,6 +37,9 @@ _PATH = re.compile(
 # Slashed words that are not paths: CI/CD, I/O, TCP/IP, and/or.
 _NOT_A_PATH = re.compile(r"[A-Z]+(?:/[A-Z]+)+|and/or|either/or|read/write|input/output")
 _ROUTE = re.compile(r"(?<![\w/.])/[\w{}:.\[\]-]+(?:/[\w{}:.\[\]-]*)*")
+# A function name and a number appearing separately do not establish a call.
+# Preserve receivers and constructors when comparing a signature with its source.
+_CALL = re.compile(r"(?<![\w$])(?:new\s+)?\.?[a-zA-Z_$][\w$]*(?:\.[\w$]+)*\(")
 _CODE = re.compile(r"`([^`]+)`")
 _NUMBER = re.compile(r"(?<![\w./-])\d[\d,]*(?:\.\d+)?(?![\w/])")
 # A count of files, lines and the like: "8 source files", "230,028 lines of code".
@@ -100,6 +103,17 @@ def check_claim(claim: DraftClaim, given: dict[str, Fact], all_ids: set[str]) ->
     missing = sorted(n for n in named if n and n not in source)
     if missing:
         return Check(False, f"names something its facts do not: {', '.join(missing)}")
+
+    for match in _CALL.finditer(text):
+        end = text.find(")", match.end())
+        if end < 0:
+            return Check(False, "incomplete call")
+        call = text[match.start() : end + 1]
+        if not any(
+            any(f.statement.startswith(call, m.start()) for m in _CALL.finditer(f.statement))
+            for f in cited
+        ):
+            return Check(False, "the cited facts do not show this call")
 
     lowered = source.lower()
     unbacked = sorted(
