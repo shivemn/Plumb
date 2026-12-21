@@ -137,9 +137,9 @@ def _rule(symbol: Symbol, node: Node) -> tuple[int, Record] | None:
             return None
         words = {
             "==": "equals",
-            "===": "equals",
+            "===": "strictly equals",
             "!=": "does not equal",
-            "!==": "does not equal",
+            "!==": "does not strictly equal",
             "<": "is below",
             "<=": "is at most",
             ">": "is above",
@@ -148,6 +148,8 @@ def _rule(symbol: Symbol, node: Node) -> tuple[int, Record] | None:
         match = re.fullmatch(r"([\w.]+)\s*(==?=|!==?|<=?|>=?)\s*(-?[\w.]+)", cond)
         if match:
             cond = f"{match[1]} {words[match[2]]} {match[3]}"
+        elif re.fullmatch(r"![a-zA-Z_][\w.]*", cond):
+            cond = cond[1:] + " is falsy"
         message = f"In {symbol.name}, if {cond}, the code {outcome}."
         rank = (
             0 if match and not re.search(r"\b(?:err|error|null|nil|None|undefined)\b", cond) else 2
@@ -195,7 +197,8 @@ def examples(
         if f.category == Category.SOURCE
         and f.language in supported
         and 0 < f.size <= MAX_FILE
-        and not f.path.endswith(".d.ts")
+        and not f.path.endswith((".d.ts", ".min.js"))
+        and not (f.language == "javascript" and f.size > max(4096, f.lines * 500))
     ]
     js = Modules(
         repo, {f.path for f in sources if f.language in {"javascript", "typescript"}}, resolver

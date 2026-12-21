@@ -6,6 +6,7 @@ import json
 import re
 import tomllib
 from collections import Counter
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
@@ -28,6 +29,31 @@ class Workspace:
 
     def owner(self, path: str) -> str | None:
         return next((str(p) for p in PurePosixPath(path).parents if str(p) in self.members), None)
+
+    def record_imports(self, links: Iterable[tuple[str, str, int]]) -> None:
+        """Show one concrete import per pair of workspace members."""
+        if len(self.members) < 2:
+            return
+        pairs: set[tuple[str, str]] = set()
+        for source, target, line in links:
+            left, right = self.owner(source), self.owner(target)
+            if not left or not right or left == right or (left, right) in pairs:
+                continue
+            pairs.add((left, right))
+            self.records.insert(
+                len(pairs),
+                (
+                    f"{left} imports from {right} in {source}.",
+                    [
+                        FileEvidence(path=source, start_line=line, end_line=line),
+                        FileEvidence(path=target),
+                        FileEvidence(path=self.members[left]),
+                        FileEvidence(path=self.members[right]),
+                    ],
+                ),
+            )
+            if len(pairs) == 5:
+                break
 
 
 def _object(value: object) -> dict[str, object]:

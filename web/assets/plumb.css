@@ -912,6 +912,9 @@ main.job { max-width: 620px; padding-top: 28px; }
 .tour-list a { color:var(--brass); text-decoration:none; font:13px/1.65 var(--mono) }
 .tour-list a:hover { text-decoration:underline }
 .tour-list small { margin-left:8px; color:var(--muted) }
+.tour-list small:first-child { margin:0 8px 0 0; font:600 12px/1.5 var(--sans, sans-serif) }
+.tour-list li>span, .tour-list li>div, .tour-list a { min-width:0; overflow-wrap:anywhere }
+#calls .tour-list li>span { font:600 14px/1.7 var(--mono) }
 .tour-search { align-items:center; display:flex; gap:14px; flex-wrap:wrap; margin-top:16px }
 .tour-search .filter { max-width:400px }
 @media(max-width:650px){.tour-list li{grid-template-columns:minmax(0,1fr);gap:5px}}

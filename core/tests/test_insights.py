@@ -57,6 +57,8 @@ def test_workspace_route_and_rule(make_repo: Callable[[str], RepoBuilder], tmp_p
     ]
     facts = analysis.facts.facts
     assert any(f.topic == Topic.WORKSPACE and "lists @store/tax" in f.statement for f in facts)
+    link = next(f for f in facts if "apps/api imports from packages/tax" in f.statement)
+    assert link.evidence[0].kind == "file" and link.evidence[0].start_line == 1
     chain = next(f for f in facts if f.topic == Topic.CALLS)
     assert chain.statement == "checkout → price → rate."
     assert [r.start_line for r in chain.evidence if r.kind == "file"] == [2, 2, 4, 1]
@@ -194,3 +196,74 @@ def test_branch_must_establish_outcome(tmp_path: Path) -> None:
         tmp_path, {"order.py": "def price(n):\n    if n < 2:\n        log()\n        return 3"}
     )
     assert not examples(tmp_path, files, project_resolver(tmp_path, files), [], [])[1]
+
+
+def test_skip_overload_and_name_default_export(tmp_path: Path) -> None:
+    files = inventory(
+        tmp_path,
+        {
+            "handler.py": "from dates import convert\ndef serve(): return convert(None)",
+            "dates.py": "import typing as t\n@t.overload\ndef convert(x:None)->None: ...\n"
+            "@t.overload\ndef convert(x:int)->int: ...\ndef convert(x): return x",
+            "entry.js": "const send=require('./sender'); function run(){return send()}",
+            "sender.js": "module.exports = async function sendInvoice(){return 1}",
+        },
+    )
+    calls, _ = examples(tmp_path, files, project_resolver(tmp_path, files), [], [])
+    assert dict(calls)["serve → convert."][1].start_line == 6
+    assert "run → sendInvoice." in dict(calls)
+
+
+@pytest.mark.parametrize(
+    ("files", "expected"),
+    [
+        (
+            {
+                "Cargo.toml": '[workspace]\nmembers = ["crates/*"]',
+                "crates/one/Cargo.toml": '[package]\nname="one"',
+                "crates/one/src/lib.rs": "pub fn one() {}",
+            },
+            "library",
+        ),
+        (
+            {
+                "go.mod": "module example.org/test\ngo 1.22",
+                "sub/area.go": "package sub\nfunc Area() int { return 1 }\n",
+            },
+            "library",
+        ),
+        (
+            {
+                "go.mod": "module example.org/test\ngo 1.22",
+                "hello.go": 'package main\nimport "github.com/gin-gonic/gin"\nfunc main(){\n'
+                ' r := gin.Default()\n if err := r.Run(":3000"); err != nil {panic(err)}\n}\n',
+            },
+            "service",
+        ),
+        (
+            {
+                "package.json": '{"name":"util","main":"./lib/index.js"}',
+                "lib/index.js": "module.exports = function helper() {}",
+                "benchmarks/server.ts": "import express from 'express';\n"
+                "const app = express();\napp.get('/', (req,res)=>res.send('ok'));",
+            },
+            "library",
+        ),
+        (
+            {
+                "package.json": '{"name":"util","main":"./lib/index.js"}',
+                "lib/index.js": "module.exports = function helper() {}",
+                "server.ts": "import express from 'express';\n"
+                "const app = express();\napp.get('/', (req,res)=>res.send('ok'));",
+            },
+            "service",
+        ),
+    ],
+)
+def test_project_roles(
+    make_repo: Callable[[str], RepoBuilder], tmp_path: Path, files: dict[str, str], expected: str
+) -> None:
+    repo = make_repo("roles")
+    repo.commit({**files})
+    analysis = analyse_repo(str(repo.path), tmp_path)
+    assert analysis.facts.kind.value == expected

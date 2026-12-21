@@ -156,6 +156,12 @@ class PythonFiles:
 
 def _definition(node: Node) -> Node | None:
     if node.type == "decorated_definition":
+        # A typing overload has no implementation. Continue to the concrete definition.
+        if any(
+            c.type == "decorator" and re.fullmatch(r"@(?:\w+\.)?overload", py_text(c).strip())
+            for c in node.named_children
+        ):
+            return None
         return node.child_by_field_name("definition")
     if node.type in ("function_definition", "class_definition"):
         return node

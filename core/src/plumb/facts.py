@@ -44,7 +44,7 @@ _BUILD_FILES = (
 
 
 # Increment when detection semantics change. Old saved analyses have no revision.
-ANALYZER_REVISION = 6
+ANALYZER_REVISION = 7
 
 
 class FactBuilder:

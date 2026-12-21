@@ -53,3 +53,8 @@ carry on later. Each filename is the SHA-256 of the canonical report JSON.
 Changing the evidence, analyzer revision or prompt revision starts a new review.
 Historical judgments keyed only by claim text remain separate. Add
 `--model provider:model` to the report command to evaluate model prose.
+
+## Second 100-project evaluation
+
+See [the separate pinned corpus and results](unseen-results.md) for the
+first pass, follow-up checks, sampling limits and reproduction instructions.

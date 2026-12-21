@@ -93,11 +93,12 @@ def analyse_repo(
     go_targets: dict[tuple[str, int, str], str] = {}
     go_edges, go_mains = analyze_go(checkout.path, files, go_targets)
     edges.extend(go_edges)
+    workspace.record_imports((e.source, e.target, e.line) for e in edges)
     entry_points.extend(go_mains)
     deps = find_dependencies(checkout.path, files)
     system = find_system(checkout.path, files, checkout.name, deps)
     settings = find_settings(checkout.path, files)
-    decision = decide_kind(files, entry_points, system, deps, checkout.path)
+    decision = decide_kind(files, entry_points, system, deps, checkout.path, workspace)
     migrations = find_migrations(files)
     steps = find_steps(checkout.path, files)
     say("Tracing requests through the code")

@@ -212,7 +212,9 @@ class Modules:
             if not local:
                 break
             if local in target.functions:
-                return source, local.removeprefix("@"), target.functions[local]
+                definition = target.functions[local]
+                declared = text(definition.child_by_field_name("name"))
+                return source, declared or local.removeprefix("@"), definition
             if local not in target.imports:
                 break
             source, name = target.imports[local]

@@ -43,6 +43,13 @@ Self-hosters can keep SQLite on a named volume or configure
   package declarations, test locations and workflows. Starting files are
   suggestions based on filenames. Open any link to inspect the exact revision.
   The guide samples large projects and works even without a language parser.
+- **Cross-file calls** pairs each call site with its destination. Follow the
+  links to check the arguments and read the implementation.
+- **Decisions and calculations** shows selected conditions, early returns,
+  exceptions and formulas alongside their function definitions. Use these
+  examples to investigate business rules. They can also describe utility code.
+- **Workspace packages** lists matched member manifests and internal dependencies.
+  Plumb reads root npm/Yarn, pnpm, Cargo, uv, Go and Maven declarations.
 - **Beginner** follows a handler or public API into its implementation.
 - **Developer** adds test pointers and frequently changed files.
 - **Architect** connects components with evidence. Dotted links are inferred.
@@ -58,10 +65,18 @@ Self-hosters can keep SQLite on a named volume or configure
 
 Plumb reads source without executing the target application. Python, Java,
 JavaScript and TypeScript have the deepest support. Express tracing follows
-direct handlers and named local exports. Go detection covers executable
+direct handlers, aliases and local exports, including re-exports and imports
+from uniquely named JavaScript workspace packages. Go detection covers executable
 main functions and references to exported functions in local modules.
-Language inventory,
-history and configuration detection also work on mixed-language repos.
+
+The call examples follow selected JavaScript, TypeScript, Python and Go
+functions across files. Each report shows up to ten paths of up to three
+calls each. The decision scan also covers Java. The extra scan samples up
+to 350 files within 5 MiB, skipping files above 192 KiB. Dynamic dispatch,
+reflection, generated code and custom build resolution can leave gaps.
+Workspace discovery covers common glob patterns and does not run a build
+or infer every dependency. Language inventory, history and configuration
+detection also work on mixed-language repos.
 
 The optional model receives selected facts. The verifier checks citation
 IDs, paths, numbers, known technology names and common contradictions.

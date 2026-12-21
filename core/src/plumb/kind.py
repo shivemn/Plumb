@@ -19,6 +19,7 @@ from plumb.entrypoints import OPTIONAL_COMMAND, EntryKind, EntryPoint
 from plumb.inventory import Category, FileInfo
 from plumb.model import RepoKind
 from plumb.system import Clue, Role, System
+from plumb.workspaces import Workspace
 
 SMALL_SOURCE_LINES = 300
 
@@ -100,6 +101,13 @@ def _package_role(
         ]
         if mains:
             main = mains[0]
+            code = read(main.path)
+            if '"github.com/gin-gonic/gin"' in code:
+                router = re.search(r"(?m)^\s*(\w+)\s*:=\s*gin\.(?:New|Default)\(", code)
+                if router and re.search(
+                    rf"(?m)^\s*(?:if\s+)?(?:\w+\s*:?=\s*)?{router[1]}\.Run(?:TLS)?\(", code
+                ):
+                    return decision(RepoKind.SERVICE, "a Go main starts a Gin server", main.path)
             if "os.Args" in read(main.path) and re.search(
                 r"\b(?:ParseOptions|SetArgs|ParseFlags)\(", read(main.path)
             ):
@@ -123,6 +131,11 @@ def _package_role(
             go = sorted(p for p in paths if "/" not in p and p.endswith(".go"))
             if go and re.search(r"(?m)^package\s+(?!main\b)\w+", read(go[0])):
                 return decision(lib, "a Go module with an importable root package", "go.mod", go[0])
+
+            if not go and not any(e.kind == EntryKind.MAIN for e in entries):
+                for path in sorted(p for p in paths if p.endswith(".go"))[:30]:
+                    if re.search(r"(?m)^package\s+(?!main\b)\w+", read(path)):
+                        return decision(lib, "a Go module exposing subpackages", "go.mod", path)
 
     cargo = read("Cargo.toml")
     if cargo and re.search(
@@ -177,6 +190,16 @@ def _package_role(
     # An installable library may also ship a CLI or build its demos with Vite.
     package = metadata("package.json")
     if package:
+        if package.get("name") and not package.get("private") and not package.get("bin"):
+            entry = package.get("main", "index.js")
+            if isinstance(entry, str):
+                path = entry.removeprefix("./")
+                if path.endswith((".js", ".cjs")) and re.search(
+                    r"(?m)^\s*(?:module\.exports\s*=|exports\.\w+\s*=)", read(path)
+                ):
+                    return decision(
+                        lib, "a CommonJS package exporting its entry point", "package.json", path
+                    )
         if package.get("exports") and not package.get("private"):
             detail = "a JavaScript package declaring exports"
             if package.get("bin"):
@@ -277,6 +300,7 @@ def decide_kind(
     system: System,
     deps: list[Dependency],
     root: Path | None = None,
+    workspace: Workspace | None = None,
 ) -> KindDecision:
     source = [f for f in files if f.category is Category.SOURCE]
     source_lines = sum(f.lines for f in source)
@@ -310,7 +334,27 @@ def decide_kind(
             )
         return KindDecision(RepoKind.UNKNOWN, "no recognized source code or documents", ())
 
+    # A sample server or CI image alone doesn't make an installable package a service.
     services = system.of(Role.SERVICE)
+    if any(f.path in _MANIFESTS | {"go.mod", "Cargo.toml"} for f in files):
+        support = {
+            "benchmarks",
+            "bench",
+            "examples",
+            "fixtures",
+            "runtime-tests",
+            "test_utils",
+            "playground",
+            "demos",
+            ".github",
+            ".oss-scanner",
+        }
+
+        def primary(path: str) -> bool:
+            return support.isdisjoint(path.lower().split("/")[:-1])
+
+        services = [s for s in services if any(primary(c.path) for c in s.clues)]
+        entry_points = [e for e in entry_points if primary(e.path)]
     # A large handbook may include link validators and formatting helpers.
     # Do not let those scripts define the purpose of the entire project.
     if (
@@ -368,6 +412,23 @@ def decide_kind(
             "a Cargo manifest and a conventional Rust library root",
             (Clue("Cargo.toml", 1, "Cargo manifest"), Clue("src/lib.rs", 1, "Rust library root")),
         )
+
+    if workspace and "src/main.rs" not in rust:
+        members = sorted(
+            d
+            for d, m in workspace.members.items()
+            if m.endswith("/Cargo.toml") and f"{d}/src/lib.rs" in rust
+        )
+        if members and not any(p.endswith("/src/main.rs") or "/src/bin/" in p for p in rust):
+            return KindDecision(
+                RepoKind.LIBRARY,
+                "a Cargo workspace with library targets",
+                (
+                    Clue("Cargo.toml", 1, "workspace"),
+                    Clue(workspace.members[members[0]], 1, "member manifest"),
+                    Clue(f"{members[0]}/src/lib.rs", 1, "library target"),
+                ),
+            )
 
     notebooks = [f for f in source if f.language == "notebook"]
     if notebooks and sum(f.lines for f in notebooks) * 2 >= source_lines:
