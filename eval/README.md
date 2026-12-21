@@ -24,6 +24,11 @@ complement the manual counts. Missing repositories, keys, modules and
 changed method/path sets cause a failing exit status. Use new, unseen
 repositories to estimate generalization.
 
+## Cross-language survey
+
+The [100-project comparison](survey-results.md) includes pinned source revisions,
+per-project results, sampling limits and instructions for running the checks locally.
+
 ## Launch checks
 
 The [source-based evaluation](results/launch.md) records first-pass results and retests

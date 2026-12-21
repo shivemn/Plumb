@@ -24,6 +24,7 @@ import tree_sitter_java
 from tree_sitter import Language, Node, Parser
 
 from plumb.entrypoints import py_text as text_of
+from plumb.golang import go_api
 from plumb.imports import Edge
 from plumb.inventory import Category, FileInfo
 from plumb.jsimports import js_parser_for
@@ -310,6 +311,8 @@ def js_exports(
             inner = {n.name: n for n in followed}
             for item in clause.named_children:
                 original = text_of(item.child_by_field_name("name"))
+                if not original:
+                    continue  # comments between export specifiers
                 public = text_of(item.child_by_field_name("alias")) or original
                 if target and original in inner:
                     hit = inner[original]
@@ -360,6 +363,7 @@ def find_public_api(
             language = "javascript" if info.language == "typescript" else info.language
             lines[language] += info.lines
     finders = {
+        "go": lambda: go_api(repo, files),
         "python": lambda: find_python_api(repo, files, project),
         "java": lambda: java_api(repo, files, edges),
         "javascript": lambda: js_api(repo, files),

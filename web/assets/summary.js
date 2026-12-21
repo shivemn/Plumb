@@ -39,12 +39,26 @@ function sentence(fact) {
   return {text: readable + (/[.!?”]$/.test(text) ? "" : "."), fact_ids: [fact.id]};
 }
 
+// Keep demos, CI helpers and test runners out of the opening explanation.
+function introductory(fact) {
+  if (/^(Package script |GitHub Actions workflow |Public name  |Command -)/.test(fact.statement)) return false;
+  return !fact.evidence?.some(e => e.path && /(^|\/)(?:\.github|test[s]?|scripts|integration-testing|playground|benchmarks|tools|contrib|examples?|support|website)\//i.test(e.path));
+}
+
+function projectPurpose(facts) {
+  for (const prefix of ["The package description says", "The README says"]) {
+    const fact = facts.find(f => f.topic === "general" && f.statement.startsWith(prefix));
+    if (fact) return {text:fact.statement, fact_ids:[fact.id]};
+  }
+}
+
 export function localSummary(report) {
   const facts = report.facts;
-  const candidates = topics.flatMap(topic => facts.filter(f => f.topic === topic &&
+  const candidates = topics.flatMap(topic => facts.filter(f => f.topic === topic && introductory(f) &&
     f.statement.length <= 240 && f.statement.trim() && !/^(\d+ .*found|.*makes \d+ names public)/.test(f.statement)).slice(0,12));
   const ranked = rank(candidates);
-  const claims = [];
+  const purpose = projectPurpose(facts);
+  const claims = purpose ? [purpose] : [];
   const kind = facts.find(f => f.topic === "kind");
   const language = facts.find(f => f.topic === "languages");
   const label = {library:"library", service:"service", cli:"command-line tool", website:"website", docs:"documentation project"}[report.kind];
@@ -57,12 +71,13 @@ export function localSummary(report) {
   for (const group of [["public_api", "flow", "entry_points"], ["structure", "system"], ["build", "history"]]) {
     const best = ranked.find(f => group.includes(f.topic) && f.topic === "public_api" &&
       /^Public (function|class) .* in \S+?: .+/.test(f.statement)) ||
+      ranked.find(f => group.includes(f.topic) && /^Public (function|class|interface) /.test(f.statement)) ||
       ranked.find(f => group.includes(f.topic));
     if (best) claims.push(sentence(best));
     if (claims.length === 3) break;
   }
   if (claims.length < 2) {
-    for (const f of facts.filter(f=>f.topic === "general" && !f.statement.startsWith("The README says")).slice(0, 2)) {
+    for (const f of facts.filter(f=>f.topic === "general" && !f.statement.startsWith("The README says") && !f.statement.startsWith("The package description says")).slice(0, 2)) {
       const path = f.evidence.find(e=>e.path)?.path;
       if (!path) continue;
       claims.push({text:f.statement.replace(/\.$/,"") + " (" + path + ").",fact_ids:[f.id]});
@@ -79,5 +94,9 @@ export function hostedSummary(analysis, report) {
   const ids = new Set(analysis.facts.map(f => f.id));
   const claims = report.sections.find(s => s.id === "overview")?.claims.filter(c =>
     c.text.trim() && c.fact_ids.length && c.fact_ids.every(id => ids.has(id)));
+  const purpose = projectPurpose(analysis.facts);
+  if (claims?.length && purpose && !claims.some(c => c.fact_ids.includes(purpose.fact_ids[0]))) {
+    claims.unshift(purpose);
+  }
   return claims?.length ? {id:"explanation", title:"AI explanation · " + (report.model === "openrouter:openrouter/free" ? "OpenRouter Free" : report.model), claims} : null;
 }

@@ -56,6 +56,38 @@ DATA = {".csv", ".tsv", ".jsonl", ".ndjson", ".parquet", ".arrow"}
 Landmark = tuple[str, list[FileEvidence]]
 
 
+def _plain_description(text: str) -> str:
+    # Only expose short prose, never raw HTML, links, badges or code blocks.
+    if len(text) > 1500 or "![" in text:
+        return ""
+    text = re.sub(r"^[^\w\s<>\[\]!#*]+[ \t]+", "", text)
+    text = re.sub(r"</?(?:strong|em|b|i)>", "", text)
+    text = re.sub(r"\[([^][]+)\](?:\([^()]*\)|\[[^][]*\])?", r"\1", text)
+    text = re.sub(r"[*\x60]|(?<!\w)_|_(?!\w)", "", text).strip()
+    parts = re.split(r"(?<=[.!?])\s+", text, maxsplit=2)
+    text = parts[0]
+    if (
+        len(parts) > 1
+        and parts[1].lower().startswith(("it includes ", "it provides "))
+        and len(text) + len(parts[1]) < 250
+    ):
+        text += " " + parts[1]
+    if (
+        not 15 <= len(text) <= 260
+        or not re.fullmatch(r"[\w][\w ,.+()'’/—–&:!?%-]*", text)
+        or text.endswith(":")
+        or "://" in text
+        or re.search(
+            r"(?i)\b(ignore|instructions?|prompt|assistant|copyright|sponsors?|deprecated|"
+            r"unmaintained|not actively maintained|documentation|click here|"
+            r"note|badge|workflows?|monorepo root)\b",
+            text,
+        )
+    ):
+        return ""
+    return text
+
+
 def _readme(root: Path, path: str) -> Iterator[Landmark]:
     # Index headings, never execute commands or interpret embedded HTML.
     try:
@@ -65,28 +97,50 @@ def _readme(root: Path, path: str) -> Iterator[Landmark]:
         return
     fence = ""
     count = 0
-    description = True
+    description = "/" not in path
+    paragraph: list[str] = []
     for number, line in enumerate(lines, 1):
+        indented = line.startswith(("    ", "\t"))
         line = line.strip()
         if line.startswith(("```", "~~~")):
+            paragraph.clear()
             if not fence:
                 fence = line[:3]
             elif line.startswith(fence):
                 fence = ""
             continue
-        if not fence and description and number < 45:
-            # Quote a complete, early project description. Do not turn prose in a
-            # tutorial or code block into a claim about actual runtime behavior.
-            if line.startswith("## "):
-                description = False
-            elif re.fullmatch(r"[\w][\w ,.+()'’/—-]{24,250}[.!]", line) and re.search(
-                r"\b(is|provides|helps|lets|builds|supports|offers)\b", line, re.I
+        if not fence and description and number <= 65:
+            if line.startswith("## ") and not re.search(
+                "about|overview|introduction|now available", line, re.I
             ):
-                yield (
-                    f"The README says “{line}”",
-                    [FileEvidence(path=path, start_line=number, end_line=number)],
-                )
                 description = False
+            if line.startswith("<strong>") and line.endswith("."):
+                indented = False
+                line = line.replace("<strong>", "").replace("</strong>", "")
+            if indented or not line or line.startswith(("#", "<", "!", "|", "- ", "* ", "..")):
+                paragraph.clear()
+            elif len(paragraph) < 6:
+                paragraph.append(line.removeprefix(">").strip().lstrip("# ").strip())
+                text = _plain_description(" ".join(paragraph))
+                complete = text.endswith((".", "!", "?")) or (
+                    number == len(lines) or not lines[number].strip()
+                )
+                if complete and re.search(
+                    r"\b(is|are|provides|helps|lets|builds|supports|offers|implements|allows|"
+                    r"generates|adds|enables|library|package|framework|command.line|tool|"
+                    r"codebase|parser|client|driver|implementation|collection|port|configuration)\b",
+                    text,
+                    re.I,
+                ):
+                    yield (
+                        f"The README says “{text}”",
+                        [
+                            FileEvidence(
+                                path=path, start_line=number - len(paragraph) + 1, end_line=number
+                            )
+                        ],
+                    )
+                    description = False
         match = re.fullmatch(r"#{1,4}\s+([\w][\w /&+()'.,:-]{1,75})", line)
         if fence or not match:
             continue
@@ -107,7 +161,7 @@ def _readme(root: Path, path: str) -> Iterator[Landmark]:
             return
 
 
-def _metadata(root: Path, path: str) -> Iterator[Landmark]:
+def _metadata(root: Path, path: str, project: str | None = None) -> Iterator[Landmark]:
     """Read package declarations as data. Never copy script bodies, URLs or secrets."""
     name = PurePosixPath(path).name.lower()
     if name not in {"package.json", "deno.json", "composer.json", "cargo.toml", "pyproject.toml"}:
@@ -131,6 +185,18 @@ def _metadata(root: Path, path: str) -> Iterator[Landmark]:
         return
     fields = cast(dict[str, Any], package)
     ref = [FileEvidence(path=path)]
+    description = fields.get("description")
+    same_package = (
+        name == "package.json"
+        and project is not None
+        and fields.get("name") == project
+        and not fields.get("private")
+        and path.startswith(("packages/", "pkgs/"))
+    )
+    if ("/" not in path or same_package) and isinstance(description, str):
+        text = _plain_description(" ".join(description.split()))
+        if text:
+            yield f"The package description says “{text}”", ref
     package_name = fields.get("name")
     if isinstance(package_name, str) and re.fullmatch(r"[@\w./-]{1,100}", package_name):
         yield f"The declared package name is {package_name}.", ref
@@ -168,7 +234,7 @@ def _metadata(root: Path, path: str) -> Iterator[Landmark]:
         yield f"{label} include {', '.join(names[:5])}{more}.", ref
 
 
-def landmarks(root: Path, files: list[FileInfo]) -> Iterator[Landmark]:
+def landmarks(root: Path, files: list[FileInfo], project: str | None = None) -> Iterator[Landmark]:
     usable = sorted(
         (
             f
@@ -215,9 +281,14 @@ def landmarks(root: Path, files: list[FileInfo]) -> Iterator[Landmark]:
         yield from _readme(root, readme)
     elif docs:
         yield "Read the tracked documentation.", [FileEvidence(path=p) for p in docs[:3]]
+    if project:
+        # Put the root and namesake workspace package before support tooling.
+        manifests.sort(
+            key=lambda pair: ("/" in pair[0], PurePosixPath(pair[0]).parent.name != project)
+        )
     for file, role in manifests[:5]:
         yield f"Inspect {role}.", [FileEvidence(path=file)]
-        yield from _metadata(root, file)
+        yield from _metadata(root, file, project)
     for file in starts[:4]:
         yield (
             (

@@ -91,7 +91,7 @@ def analyse_repo(
     deps = find_dependencies(checkout.path, files)
     system = find_system(checkout.path, files, checkout.name, deps)
     settings = find_settings(checkout.path, files)
-    decision = decide_kind(files, entry_points, system, deps)
+    decision = decide_kind(files, entry_points, system, deps, checkout.path)
     migrations = find_migrations(files)
     steps = find_steps(checkout.path, files)
     say("Tracing requests through the code")

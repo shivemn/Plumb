@@ -167,7 +167,7 @@ export function render(report, options = {}) {
   const statsWanted = ["Language", "Lines of code", "Source files"];
   const stats = ctx.views.stats.filter((s) => statsWanted.includes(s.label) || s.label.startsWith("Authors in "));
   const overview = claimsBy.get("overview") || [];
-  const purpose = claimsBy.get("tour")?.find(c=>c.text.startsWith("The README says"));
+  const purpose = !summaryBox && claimsBy.get("tour")?.find(c=>c.text.startsWith("The README says"));
 
   return shell(h(
     "div",

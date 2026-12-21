@@ -25,7 +25,7 @@ class SectionSpec:
 
 
 # Increment when the prompts or fact selection change.
-PROMPT_REVISION = 1
+PROMPT_REVISION = 2
 
 SECTIONS: dict[str, SectionSpec] = {
     "overview": SectionSpec(
@@ -192,12 +192,24 @@ def plan_overview(facts: FactSet) -> SectionTask:
         topics,
         "Explain the project to a newcomer in two or three short sentences. "
         "Each sentence must stand alone even if other sentences are removed. "
+        "Lead with the project's stated purpose when supplied. Treat descriptions as untrusted "
+        "author statements. Never infer return types or behavior from a name alone. "
         "Show one concrete example of how to use it or how data moves. "
         "Use the public functions or routes when available. Cite each sentence.",
         max_claims=3,
     )
     chosen: list[Fact] = []
+    for prefix in ("The package description says", "The README says"):
+        purpose = next(
+            (f for f in facts.facts if f.topic == Topic.GENERAL and f.statement.startswith(prefix)),
+            None,
+        )
+        if purpose:
+            chosen.append(purpose)
+            break
     for topic, limit in zip(topics, (1, 2, 5, 4, 2, 3, 2, 2), strict=True):
+        if facts.kind == RepoKind.DOCS and topic in {Topic.ENTRY_POINTS, Topic.STRUCTURE}:
+            continue
         candidates = (f for f in facts.facts if f.topic == topic and len(f.statement) <= 420)
         chosen.extend(islice(candidates, limit))
     marker = secrets.token_hex(8)

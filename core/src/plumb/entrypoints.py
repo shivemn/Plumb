@@ -168,7 +168,7 @@ def _from_decorators(
             full = prefixes.get(owner, "") + first
             entry = EntryPoint(EntryKind.HTTP, f"{verb} {full}", path, line, _web(method))
             found.append(replace(entry, router=owner or None))
-        elif method in ("command", "group") or dotted in ("click.command", "click.group"):
+        elif method in ("command", "group") and (framework or owner in {"click", "typer"}):
             name = first or _py_string(keywords.get("name")) or function_name.replace("_", "-")
             found.append(EntryPoint(EntryKind.COMMAND, name, path, line, framework))
         elif dotted in ("shared_task", "celery.shared_task") or method == "task":

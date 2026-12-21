@@ -12,6 +12,7 @@ from tree_sitter import Language, Parser
 from plumb.entrypoints import EntryKind, EntryPoint, py_text, walk
 from plumb.imports import Edge
 from plumb.inventory import Category, FileInfo
+from plumb.publicapi import NameKind, PublicApi, PublicName, summary_line
 
 
 def analyze_go(repo: Path, files: list[FileInfo]) -> tuple[list[Edge], list[EntryPoint]]:
@@ -89,3 +90,56 @@ def analyze_go(repo: Path, files: list[FileInfo]) -> tuple[list[Edge], list[Entr
             edges.append(Edge(source, candidates[0], line))
             seen.add((source, candidates[0]))
     return edges, mains
+
+
+def go_api(repo: Path, files: list[FileInfo]) -> PublicApi | None:
+    """Exported top-level functions of the module's root package, without running Go."""
+    if not any(f.path == "go.mod" for f in files):
+        return None
+    parser = Parser(Language(tree_sitter_go.language()))
+    names: dict[str, PublicName] = {}
+    package = ""
+    for f in files:
+        if f.language != "go" or f.category != Category.SOURCE or "/" in f.path:
+            continue
+        root = parser.parse((repo / f.path).read_bytes()).root_node
+        clause = next((n for n in root.named_children if n.type == "package_clause"), None)
+        if not clause or not clause.named_children:
+            continue
+        current = py_text(clause.named_children[0])
+        if current == "main":
+            continue
+        if package and current != package:
+            return None
+        package = current
+        for node in root.named_children:
+            if node.type != "function_declaration":
+                continue
+            symbol = py_text(node.child_by_field_name("name"))
+            if not symbol[:1].isupper():
+                continue
+            comments: list[str] = []
+            prev = node.prev_named_sibling
+            row = node.start_point.row
+            while prev and prev.type == "comment" and prev.end_point.row == row - 1:
+                comments.append(py_text(prev))
+                row = prev.start_point.row
+                prev = prev.prev_named_sibling
+            doc = summary_line("\n".join(reversed(comments)))
+            params = py_text(node.child_by_field_name("parameters"))
+            signature = " ".join(params[1:-1].split())
+            names.setdefault(
+                symbol,
+                PublicName(
+                    symbol,
+                    NameKind.FUNCTION,
+                    f.path,
+                    node.start_point.row + 1,
+                    signature if len(signature) <= 120 else "...",
+                    doc,
+                ),
+            )
+    ordered = sorted(
+        names.values(), key=lambda n: (not n.summary, not n.name.startswith("New"), n.name)
+    )
+    return PublicApi(package, "go.mod", ordered) if ordered else None

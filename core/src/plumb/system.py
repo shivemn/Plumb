@@ -246,7 +246,7 @@ def find_system(
         if info.category in (Category.VENDORED, Category.GENERATED, Category.EXAMPLE):
             continue
         pure = PurePosixPath(info.path)
-        if ".devcontainer" in pure.parts:
+        if ".devcontainer" in pure.parts or pure.parts[0] in {"scripts", "benchmarks"}:
             continue  # a development environment, not part of the running system
         name = pure.name
         reader_text = None

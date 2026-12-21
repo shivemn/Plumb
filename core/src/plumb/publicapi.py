@@ -96,6 +96,11 @@ def summary_line(text: str, limit: int = 120) -> str:
         paragraph.append(line)
     joined = " ".join(paragraph)
     sentence = re.split(r"(?<=[.!?])\s", joined, maxsplit=1)[0]
+    # Preserve explicit output semantics when a short second sentence gives them.
+    if len(joined) <= limit and re.match(
+        r"(?i)(?:the result is|returns? |it returns )", joined[len(sentence) :].strip()
+    ):
+        return joined
     if len(sentence) <= limit:
         return sentence
     return sentence[: limit - 3].rsplit(" ", 1)[0] + "..."

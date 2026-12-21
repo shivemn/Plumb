@@ -108,7 +108,7 @@ def classify(path: str, head: bytes) -> tuple[str | None, Category]:
         or name.endswith((".min.js", ".min.css", ".map", "_pb2.py", ".pb.go", ".generated.ts"))
     ):
         return language, Category.GENERATED
-    if _is_test(pure):
+    if _is_test(pure) or parts[:1] == ("integration",):
         return language, Category.TEST
     # Only a top-level examples folder counts: Java packages such as
     # org/springframework/samples are real source.
@@ -117,7 +117,13 @@ def classify(path: str, head: bytes) -> tuple[str | None, Category]:
     # Exclude source shipped as scaffolding, including complete route modules.
     if parts[:1] in (("templates",), ("template",)) and language in ("javascript", "typescript"):
         return language, Category.EXAMPLE
-    if parts[:1] == ("docs",) and language is not None:
+    if (
+        parts[:1] == ("docs",)
+        or (
+            parts[:1] in (("packages",), ("pkgs",))
+            and any(d in {"docs", "playground"} for d in parts[1:])
+        )
+    ) and language is not None:
         return language, Category.EXAMPLE
     if name.lower() in _CONFIG_NAMES or name.lower().startswith(("dockerfile", "docker-compose")):
         return language, Category.CONFIG

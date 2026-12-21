@@ -44,7 +44,7 @@ _BUILD_FILES = (
 
 
 # Increment when detection semantics change. Old saved analyses have no revision.
-ANALYZER_REVISION = 4
+ANALYZER_REVISION = 5
 
 
 class FactBuilder:
@@ -112,7 +112,7 @@ def build_facts(
         add_history_facts(builder, history)
     # Append landmarks after extractor facts to keep existing citation IDs stable.
     builder.topic = Topic.GENERAL
-    for statement, evidence in landmarks(checkout.path, files):
+    for statement, evidence in landmarks(checkout.path, files, checkout.name):
         builder.add(statement, evidence)
     return FactSet(
         analyzer_revision=ANALYZER_REVISION,
@@ -279,10 +279,17 @@ def add_api_facts(builder: FactBuilder, api: PublicApi, limit: int = 30) -> None
         for kind in (*_API_ORDER, NameKind.EXCEPTION)
         if counts[kind]
     ]
+    summary = (
+        f"The Go package {api.package} exports {len(api.names)} top-level functions"
+        if api.root == "go.mod"
+        else f"{api.root} makes {_plural(len(api.names), 'name')} public for code that uses "
+        f"{api.package}: {', '.join(parts)}"
+    )
     builder.add(
-        f"{api.root} makes {_plural(len(api.names), 'name')} public for code that uses "
-        f"{api.package}: {', '.join(parts)}",
-        [FileEvidence(path=api.root)],
+        summary,
+        [FileEvidence(path=api.root)]
+        if api.root != "go.mod"
+        else [FileEvidence(path=path) for path in sorted({n.path for n in api.names})[:5]],
     )
     ranked = sorted(
         (n for n in api.names if n.kind is not NameKind.EXCEPTION),
@@ -532,4 +539,6 @@ def _top_folder(path: str) -> str:
 def _plural(count: int, noun: str) -> str:
     if count == 1:
         return f"1 {noun}"
+    if noun.endswith("entry"):
+        return f"{count:,} {noun[:-1]}ies"
     return f"{count:,} {noun}" + ("es" if noun.endswith(("s", "x", "ch", "sh")) else "s")
