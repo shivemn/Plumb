@@ -106,7 +106,7 @@ export function bobShape() {
 }
 
 function plumbMark() {
-  return svg('<path d="m16 1 15 8-15 8L1 9Z" fill="#557aff"/><path d="M1 14l15 8 15-8v5l-15 8L1 19Z" fill="#3558ef"/><path d="M1 22l15 8 15-8v4l-15 8L1 26Z" fill="#759dff"/>', {class:"logo",viewBox:"0 0 32 35","aria-hidden":"true"});
+  return svg('<path d="m16 1 15 8-15 8L1 9Z" fill="#77b6a3"/><path d="M1 14l15 8 15-8v5l-15 8L1 19Z" fill="#3d8372"/><path d="M1 22l15 8 15-8v4l-15 8L1 26Z" fill="#a9a0cb"/>', {class:"logo",viewBox:"0 0 32 35","aria-hidden":"true"});
 }
 
 export function brand() {
@@ -125,7 +125,6 @@ export function header() {
       { class: "nav-links", "aria-label": "Main navigation" },
       h("a", { class:"analyze-link", href: home || "#repo", text: "Analyze" }),
       h("a", { class:"quick-link", href: home + "#recent", text:"Examples" }),
-      h("a", { href: home + "#how", text:"How it works" }),
       h("a", { class:"quick-link saved-link", href: home + "#saved" },
         svg('<path d="M6 4h12v17l-6-4-6 4Z"/>',{viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":"1.8","aria-hidden":"true"}), "Saved"),
       themeSwitch(),

@@ -39,6 +39,20 @@ Self-hosters can keep SQLite on a named volume or configure
 
 ## Reading the report
 
+- **Code map** shows source folders and file sizes. Select a folder to
+  inspect its imports and open individual files at the analyzed commit.
+- **System architecture** shows services, containers, storage and dependencies.
+  Dotted links are inferred. A layered import path requires a continuous pair of
+  resolved imports through presentation, logic and data files identified by name.
+  Module views show the most connected files and direct imports in each direction.
+- **Issues & security** shows mutual imports and up to four recently updated
+  issues and four published advisories from GitHub. New analyses request these
+  public lists without credentials. Select **Check GitHub** in a saved report
+  or example. Live results stay separate from the commit snapshot and exports.
+  Verify affected versions in the linked advisory. An empty list does not
+  establish that a revision is secure.
+
+
 - **File guide** lets you filter source paths, README sections, build files,
   package declarations, test locations and workflows. Starting files are
   suggestions based on filenames. Open any link to inspect the exact revision.
@@ -58,7 +72,7 @@ Self-hosters can keep SQLite on a named volume or configure
   and dynamic imports can be missing.
 - **Compare** submits another job for an earlier SHA of the same repository.
   Review changes to routes, public signatures, components and imports.
-- Save Markdown or JSON, use the print dialog to save PDF, or copy a link.
+- On mobile, open **Save & export**. Save Markdown or JSON, use the print dialog to save PDF, or copy a link.
   Job URLs can expire. Downloads remain available offline.
 
 ## How analysis works

@@ -21,26 +21,24 @@ import {
   whenSeen,
 } from "./common.js";
 
+import {architecturePath, design, moduleMap} from "./architecture.js";
+import {examples} from "./examples.js";
+import {review} from "./review.js";
 import {icon} from "./art.js";
 import {localSummary} from "./summary.js";
 import {stored} from "./library.js";
 import {explorer, exportsFor} from "./explore.js";
 
-const ORDER = {
-  service: ["system", "flow", "entry_points", "structure", "hot_spots", "contribute", "gaps"],
-  library: ["api", "system", "structure", "hot_spots", "contribute", "gaps"],
-  cli: ["entry_points", "system", "structure", "hot_spots", "contribute", "gaps"],
-};
-const DEFAULT_ORDER = ["system", "entry_points", "structure", "hot_spots", "contribute", "gaps"];
+const ORDER = ["structure", "system", "flow", "entry_points", "api", "hot_spots", "contribute", "gaps"];
 const TITLES = {
-  system: "How it connects",
-  flow: "How a request moves",
-  api: "What it lets your code do",
-  entry_points: "Ways in",
+  system: "System architecture",
+  flow: "Request flow",
+  api: "Public API",
+  entry_points: "Entry points",
   structure: "Code map",
   hot_spots: "Hot spots",
   contribute: "How to contribute",
-  gaps: "Not determined",
+  gaps: "Analysis limits",
 };
 
 const root = document.getElementById("app");
@@ -132,22 +130,42 @@ function readingPath(ctx, claims, description, id = "tour", title = "file guide"
       for (const row of entries) row.hidden = !row.textContent.toLowerCase().includes(q);
       const count = entries.filter(row=>!row.hidden).length;
       status.textContent = !q ? "" : count ? plural(count,"match","matches") : "No matches. Try another path.";
+      if (!q) collapse();
+      more.hidden = Boolean(q) || entries.length <= 4;
     }});
-  return h("div",{},h("p",{class:"note",text:description || "Each link opens the analyzed revision on GitHub. Suggested starting files follow common naming conventions."}),
-    entries.length > 4 ? h("div",{class:"tour-search"},filter,status) : null,list);
+  function collapse() {
+    for (const [i,row] of entries.entries()) row.hidden = i >= 4;
+    more.textContent = "Show all " + entries.length;
+    more.setAttribute("aria-expanded","false");
+  }
+  const more = h("button",{type:"button",class:"more-text", onclick:()=>{
+    if (more.getAttribute("aria-expanded")==="true") return collapse();
+    for (const row of entries) row.hidden=false;
+    more.textContent="Show fewer";
+    more.setAttribute("aria-expanded","true");
+  }});
+  collapse();
+  return h("div",{},description ? h("p",{class:"note",text:description}) : null,
+    entries.length > 4 ? h("div",{class:"tour-search"},filter,status) : null,list,entries.length > 4 ? more : null);
 }
 
-// `options.download`: a link for the spine; `options.lead`: a node shown first,
-// above the summary (the panel that writes a report not yet written).
 function summaryNode(ctx, summary) {
+  // Older snapshots lack a README purpose and start with a generic type guess.
+  const intro = ctx.snapshot && examples[ctx.repo.owner+"/"+ctx.repo.name]?.[1];
+  if (intro && summary.claims[0]?.text.includes(" looks like a ")) {
+    return h("div",{class:"auto-summary"},
+      h("p",{class:"in-short",text:intro}),
+      h("details",{class:"summary-details"},h("summary",{text:"Source summary"}),
+        h("div",{},prose(ctx,summary.claims))));
+  }
   return h("div", {class:"auto-summary", "aria-live":"polite"},
     h("strong", {class:"note", text:summary.title}),
-    h("p", {class:"in-short"}, prose(ctx, summary.claims)));
+    h("p", {class:"in-short"}, prose(ctx, summary.claims, 1)));
 }
 
 export function render(report, options = {}) {
   document.title = report.repo.owner + "/" + report.repo.name + (options.saved ? " · Saved" : "") + " · Plumb";
-  const ctx = { repo: report.repo, facts: new Map(report.facts.map((f) => [f.id, f])), views: report.views || { stats: [] }, kind: report.kind };
+  const ctx = { snapshot:options.snapshot, repo: report.repo, facts: new Map(report.facts.map((f) => [f.id, f])), views: report.views || { stats: [] }, kind: report.kind };
   let summary = report.sections.find(s => s.id === "explanation");
   if (!summary && report.mode === "analysis") {
     summary = localSummary(report);
@@ -162,6 +180,11 @@ export function render(report, options = {}) {
   });
   const claimsBy = new Map(report.sections.map((s) => [s.id, s.claims]));
   const sections = [];
+  const primary = [];
+  const showSection = s => h("section", {class:"section",id:s.id,"aria-labelledby":s.id+"-h"},
+    h("h2",{id:s.id+"-h"},s.glyph ? icon(s.glyph) : null,s.title),s.node);
+  const reports = review(ctx,!options.snapshot && !options.saved);
+  ctx.workspace = Boolean(claimsBy.get("workspace")?.length);
   for (const [id, title, note] of [
     ["workspace", "Workspace packages", "Tracked package manifests matched by workspace configuration. A dependency declaration alone does not establish a runtime call."],
     ["calls", "Cross-file calls", "Each arrow follows a direct call to a definition in another file. The links show each call site and its target. These are selected static paths."],
@@ -173,15 +196,15 @@ export function render(report, options = {}) {
     if (node) sections.push({id,title,node});
   }
   const tour = readingPath(ctx, claimsBy.get("tour"));
-  if (tour) sections.unshift({id:"tour", title:"File guide", node:tour});
-  for (const id of ORDER[report.kind] || DEFAULT_ORDER) {
-    const node = SECTION[id]?.(ctx, claimsBy.get(id) || [], report);
-    if (node) sections.push({ id, title: titleFor(id, report.kind), node });
+  for (const id of ORDER) {
+    const node = SECTION[id](ctx, claimsBy.get(id) || [], report);
+    if (!node) continue;
+    if (id==="structure" || id==="system") primary.push({id,title:TITLES[id],node,glyph:id==="structure"?"stack":"network"});
+    else sections.push({id,title:TITLES[id],node});
   }
-  const kept = report.sections.reduce((n, s) => n + s.claims.length, 0);
-  const removed = report.removed.filter((r) => r.text).length;
-  const statsWanted = ["Language", "Lines of code", "Source files"];
-  const stats = ctx.views.stats.filter((s) => statsWanted.includes(s.label) || s.label.startsWith("Authors in "));
+  if (reports) primary.push({id:"review",title:"Issues & security",node:reports,glyph:"bolt"});
+  if (tour) sections.push({id:"tour", title:"File guide", node:tour});
+  const stats = ctx.views.stats.filter(s=>["Language","Source files","Lines of code"].includes(s.label));
   const overview = claimsBy.get("overview") || [];
   const purpose = !summaryBox && claimsBy.get("tour")?.find(c=>c.text.startsWith("The README says"));
 
@@ -195,13 +218,18 @@ export function render(report, options = {}) {
       h(
         "p",
         { class: "commit" },
-        "Commit ",
+        stats.map(s => [s.value, s.label==="Language" ? " · " : s.label==="Source files" ? " files · " : " lines · "]),
         h("a", { href: githubCommit(report.repo, report.repo.commit), class: "mono", text: report.repo.commit.slice(0, 7) }),
-        options.saved ? " · Saved on this device" : options.snapshot ? " · Example snapshot" : " · Public analysis",
+        options.saved ? " · Saved on this device" : options.snapshot ? " · Example snapshot" : "",
         report.written_at ? " · "+niceDate(report.written_at) : "",
-        report.mode === "analysis" ? " · Code analysis" : " · AI interpretation by "+modelName(report.model),
+        report.mode === "analysis" ? "" : " · AI interpretation by "+modelName(report.model),
         options.snapshot ? h("a",{class:"refresh",href:"./?repo="+encodeURIComponent(report.repo.owner+"/"+report.repo.name),text:"Analyze latest →"}) : null,
       ),
+      h("button",{type:"button",class:"export-toggle pill","aria-expanded":"false",text:"Save & export",
+        onclick:event=>{
+          const btn=event.currentTarget;
+          btn.setAttribute("aria-expanded",String(btn.getAttribute("aria-expanded")!=="true"));
+        }}),
       exportsFor(report, options.saved),
     ),
     h(
@@ -211,7 +239,9 @@ export function render(report, options = {}) {
         "nav",
         { class: "spine", "aria-label": "Contents" },
         h("span", { class: "bob", "aria-hidden": "true" }, bobShape()),
-        h("a", { href: "#top-summary", text: "Overview" }), h("a",{href:"#explore",text:"Explore"}),
+        h("a", { href: "#top-summary", text: "Overview" }),
+        primary.map(s => h("a",{href:"#"+s.id,text:s.title})),
+        h("a",{href:"#explore",text:"Explore"}),
         sections.map((s) => h("a", { href: `#${s.id}`, text: s.title })),
         h(
           "div",
@@ -226,29 +256,17 @@ export function render(report, options = {}) {
         h(
           "section",
           { id: "top-summary", "aria-label": "Overview" },
-          h("h2",{class:"overview-title"},icon("stack"),"Overview"),
-          purpose ? h("p", {class:"purpose"}, prose(ctx,[purpose])) : null,
-          summaryBox,
-          overview.length ? h("p", { class: summaryBox ? "summary-start" : "in-short" }, prose(ctx, overview)) : null,
-          h(
-            "dl",
-            { class: "stats" },
-            stats.map((s) => h("div", {}, h("dt", { text: s.label }), h("dd", { text: s.value }))),
-            report.mode === "analysis" ? h("div",{class:"checked"},h("dt",{text:"Source facts"}),h("dd",{text:String(report.facts.length)})) : h("div", { class: "checked" }, h("dt", { text: "References checked" }), h("dd", { text: `${kept} kept, ${removed} removed` })),
-          ),
+          summaryBox || h("p",{class:"in-short"},prose(ctx,purpose ? [purpose] : overview,1)),
         ),
+        h("div",{class:"blueprint"},primary.map(showSection)),
         explorer(report, ids=>sources(ctx,ids)),
         options.lead || null,
-        sections.map((s) => h("section", { class: "section", id: s.id, "aria-labelledby": `${s.id}-h` }, h("h2", { id: `${s.id}-h`, text: s.title }), s.node)),
+        sections.map(showSection),
       ),
     ),
   ));
 }
 
-function titleFor(id, kind) {
-  if (id === "system" && kind !== "service") return "What it is built on";
-  return TITLES[id];
-}
 
 let spineController;
 let sourcesWired = false;
@@ -295,7 +313,12 @@ function wireSpine() {
     if (!targets.length) return;
     const line = innerHeight / 3;
     let id = targets[0].id;
-    for (const t of targets) if (t.getBoundingClientRect().top <= line) id = t.id;
+    let lastTop = -Infinity;
+    for (const t of targets) {
+      const top = t.getBoundingClientRect().top;
+      if (top <= line && (top !== lastTop || location.hash === "#"+t.id)) id = t.id;
+      lastTop = top;
+    }
     const root = document.documentElement;
     if (root.scrollTop > 0 && root.scrollTop + innerHeight >= root.scrollHeight - 4) id = targets.at(-1).id;
     if (id !== current) {
@@ -311,6 +334,7 @@ function wireSpine() {
   };
   addEventListener("scroll", later, { passive: true, signal });
   addEventListener("resize", later, { signal });
+  addEventListener("hashchange", later, { signal });
   select.addEventListener("blur", () => { if (current) select.value = current; });
   update();
 }
@@ -416,11 +440,19 @@ function table(head, rows) {
 const SECTION = {
   system(ctx, claims) {
     const view = ctx.views.system;
-    const drawable = view && view.parts.some((p) => p.role !== "container");
-    if (!drawable && !claims.length) return null;
+    const drawable = view?.parts.length;
+    const modules = moduleMap(ctx);
+    const routes = ctx.views.routes || [];
+    const fallback = routes[0]?.place || ctx.views.api?.[0]?.place;
+    const description = design(ctx.kind,ctx.views,ctx.workspace);
     return fragment([
-      claims.length ? h("p", { class: "prose" }, prose(ctx, claims)) : null,
-      drawable ? systemFigure(ctx, view) : null,
+      h("div",{class:"design-label",text:description}),
+      architecturePath(ctx),
+      drawable ? systemFigure(ctx,view) : modules,
+      drawable && modules ? drawer("Module dependencies", modules) : null,
+      !drawable && !modules && fallback ? h("p",{}, "Entry point ", placeLink(ctx,fallback)) : null,
+      !drawable && !modules && !claims.length ? h("p",{class:"note",text:"The source does not establish connections between components."}) : null,
+      claims.length ? drawer("Architecture evidence",h("p",{class:"prose"},prose(ctx,claims))) : null,
     ]);
   },
 
@@ -465,8 +497,8 @@ const SECTION = {
     const map = ctx.views.code_map;
     if (!map && !claims.length) return null;
     return fragment([
-      claims.length ? h("p", { class: "prose" }, prose(ctx, claims)) : null,
       map ? codeMap(ctx, map) : null,
+      claims.length ? (map ? drawer("Structure notes",h("p",{},prose(ctx,claims))) : h("p",{},prose(ctx,claims))) : null,
     ]);
   },
 
@@ -517,23 +549,33 @@ const SECTION = {
 
 // System diagram: callers, what runs from the repo, then what it uses.
 function systemFigure(ctx, view) {
-  const containers = new Set(view.parts.filter((p) => p.role === "container").map((p) => p.name));
-  const links = view.links.filter((l) => !containers.has(l.source) && !containers.has(l.target));
-  const parts = view.parts.filter((p) => p.role !== "container");
-  const services = parts.filter((p) => p.role === "service").map((p) => p.name);
-  for (const { source } of links) if (source !== "Clients" && !view.parts.some((p) => p.name === source) && !services.includes(source)) services.push(source);
-  const callers = links.some((l) => l.source === "Clients") ? ["Clients"] : [];
-  const columns = [callers, services, parts.filter((p) => p.role !== "service").map((p) => p.name)];
-  const partBy = new Map(parts.map((p) => [p.name, p]));
-
-  const X = [16, 262, 518];
-  const W = [160, 210, 206];
-  const boxH = 68;
+  // Compose containers can be callers or dependencies. Keep their declared links.
+  const links = view.links;
+  const endpoints = new Set(links.flatMap(l=>[l.source,l.target]));
+  const parts = view.parts.filter(p=>p.role!=="container" || endpoints.has(p.name) || !links.length);
+  const sources = new Set(links.map(l=>l.source));
+  const targets = new Set(links.map(l=>l.target));
+  const callers = [...sources].filter(n=>n==="Clients" ||
+    (!targets.has(n) && parts.some(p=>p.name===n && p.role==="container")));
+  const services = parts.filter(p=>p.role==="service").map(p=>p.name);
+  for (const source of sources) if (!callers.includes(source) && !services.includes(source)) services.push(source);
+  const others = parts.filter(p=>!callers.includes(p.name) && !services.includes(p.name)).map(p=>p.name);
+  const columns = [callers,services,others];
+  const partBy = new Map(parts.map(p=>[p.name,p]));
+  const W = [85,137,122];
+  let width=10;
+  const X=columns.map((names,i)=>{
+    const start=width;
+    if (names.length) width+=W[i]+34;
+    return start;
+  });
+  width-=24;
+  const boxH = 66;
   const gap = 22;
   const top = 50;
   const tallest = Math.max(1, ...columns.map((c) => c.length));
   const height = top + tallest * (boxH + gap) + 4;
-  const width = 740;
+
   const pos = new Map();
   columns.forEach((names, col) => {
     const offset = top + ((tallest - names.length) * (boxH + gap)) / 2;
@@ -541,7 +583,7 @@ function systemFigure(ctx, view) {
   });
 
   const canvas = h("div", { class: "canvas", style: `width:${width}px;height:${height}px` });
-  ["Callers", "Runs from this repo", "Data and outside services"].forEach((text, col) => {
+  ["Callers", "Application", "Dependencies"].forEach((text, col) => {
     if (columns[col].length) canvas.append(h("div", { class: "col-label", style: `left:${X[col]}px`, text }));
   });
   const ns = "http://www.w3.org/2000/svg";
@@ -561,6 +603,16 @@ function systemFigure(ctx, view) {
     const key = `${link.source}>${link.target}`;
     if (!a || !b || drawn.has(key)) continue;
     drawn.add(key);
+    if (a.x === b.x) {
+      // Same-column dependencies loop through the gutter, outside the boxes.
+      const x=a.x+a.w;
+      const path=document.createElementNS(ns,"path");
+      path.setAttribute("d",`M${x} ${a.y+30} C${x+19} ${a.y+30} ${x+19} ${b.y+36} ${x} ${b.y+36}`);
+      path.setAttribute("marker-end","url(#tip)");
+      if(link.label==="inferred") path.classList.add("inferred");
+      layer.append(path);
+      continue;
+    }
     const x1 = a.x + a.w;
     const y1 = a.y + a.h / 2;
     const x2 = b.x - 4;
@@ -572,11 +624,10 @@ function systemFigure(ctx, view) {
     path.style.setProperty("--i", String(index++));
     if(link.label==="inferred") path.classList.add("inferred");
     layer.append(path);
-    if (x2 - x1 >= 64 && (link.source === "Clients" || links.length <= 5)) canvas.append(h("div", { class: "link-label", style: `left:${mid - 30}px;top:${(y1 + y2) / 2 - 16}px`, text: link.label }));
   }
 
   const detail = h("div", { "aria-live": "polite" });
-  const describe = { service: "runs from this repo", store: "stores data", outside: "outside service", monitoring: "monitoring", callers: "whatever calls the routes" };
+  const describe = { container:"Container", service: "Service", store: "Storage", outside: "External", monitoring: "Monitoring", callers: "HTTP" };
   let i = 0;
   for (const [name, p] of pos) {
     const part = partBy.get(name);
@@ -616,9 +667,13 @@ function systemFigure(ctx, view) {
     "div",
     { class: "figure" },
     figure,
-    h("div", { class: "legend" }, h("span", {}, h("i"), "Runs from this repo"), h("span", {}, h("i", { class: "store" }), "Stores data"), h("span", {}, h("i", { class: "outside" }), "Outside this repo"), h("span", { class: "legend-hint", text: "Select a part to see where it was found." }), h("span", { class: "swipe-hint", text: "Swipe the diagram sideways to see all of it." })),
-    view.links_known ? null : h("p", { class: "note", text: "Dotted connections are inferred from detected components. Some may be optional." }),
+    h("div", { class: "legend" }, h("span", {}, h("i"), "Service"), h("span", {}, h("i", { class: "store" }), "Stores data"), h("span", {}, h("i", { class: "outside" }), "Outside this repo"), h("span", { class: "legend-hint", text: "Select a part to see where it was found." }), h("span", { class: "swipe-hint", text: "Swipe the diagram sideways to see all of it." })),
+    links.length ? null : h("p",{class:"note",text:"Detected components. No connections were resolved."}),
+    !links.some(l=>l.label==="inferred") ? null : h("p", { class: "note", text: "Dotted links are inferred and may be optional." }),
     detail,
+    links.length ? drawer("Connections · "+links.length,
+      links.map(l=>h("div",{class:"connection"},l.source+" → "+l.target+" · "+l.label+" ",
+        l.place ? placeLink(ctx,l.place) : null))) : null,
   );
 }
 
@@ -676,7 +731,8 @@ function codeMap(ctx, map) {
     }
     if (!selected) return status.replaceChildren("Select a folder to see which folders it uses.");
     const uses = folder.uses.map(label);
-    status.replaceChildren(h("code", { text: label(folder.path) }), uses.length ? ` uses ${uses.join(", ")}. ` : " uses no other folder on the map. ", h("a", { href: githubFolder(ctx.repo, folder.path), text: "Open the folder on GitHub" }));
+    status.replaceChildren(h("code", { text: label(folder.path) }), uses.length ? ` uses ${uses.join(", ")}. ` : " uses no other folder on the map. ", h("a", { href: githubFolder(ctx.repo, folder.path), text: "Open folder ↗" }),
+      h("span",{class:"map-files"},folder.blocks.map(b=>h("a",{href:githubFile(ctx.repo,b.path),text:b.path.split("/").pop(),title:b.path}))));
   };
   const rowNames = map.rows.length === 1 ? [""] : map.rows.map((_, i) => (i === 0 ? "Uses below" : i === map.rows.length - 1 ? "Used above" : ""));
   let i = 0;

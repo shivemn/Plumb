@@ -33,14 +33,14 @@ export function architectureArt() {
     (top ? '<g transform="matrix(1 .52 -1 .52 0 0)" fill="none" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M-21 -18 -40 1 -21 20 M21 -18 40 1 21 20 M9 -29 -9 29"/></g>' :
       '<path d="m-82 -24 135 70M-48 -42 87 28M-86 24 51-47M-52 42 86-30" fill="none" stroke="#7199ea" opacity=".6"/>') +
     '<path d="m-124 14 80 42" stroke="white" opacity=".5" stroke-width="2"/></g>';
-  const tile = (x,y,key) => '<g transform="translate('+x+' '+y+')"><rect x="-24" y="-21" width="48" height="48" rx="13" fill="#304adb" opacity=".13"/><rect x="-24" y="-24" width="48" height="48" rx="13" class="tile-face"/><path transform="translate(-12 -12)" d="'+icons[key]+'" stroke="var(--brass)" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>';
+  const tile = (x,y,key) => '<g transform="translate('+x+' '+y+')"><rect x="-24" y="-21" width="48" height="48" rx="13" fill="#579487" opacity=".13"/><rect x="-24" y="-24" width="48" height="48" rx="13" class="tile-face"/><path transform="translate(-12 -12)" d="'+icons[key]+'" stroke="var(--brass)" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>';
   const art = `
     <defs>
-      <linearGradient id="blue" x2=".85" y2=".85"><stop stop-color="#81caff"/><stop offset=".55" stop-color="#4c76ff"/><stop offset="1" stop-color="#5242ed"/></linearGradient>
-      <linearGradient id="edge"><stop stop-color="#678aff"/><stop offset=".5" stop-color="#465bf6"/><stop offset=".51" stop-color="#373ed6"/><stop offset="1" stop-color="#2534ad"/></linearGradient>
-      <linearGradient id="ice"><stop stop-color="#b7ddff"/><stop offset=".5" stop-color="#bacbff"/><stop offset=".51" stop-color="#96aafa"/><stop offset="1" stop-color="#8297f4"/></linearGradient>
-      <linearGradient id="glass" x2="1" y2=".5"><stop stop-color="#f5feff"/><stop offset="1" stop-color="#aec7ff"/></linearGradient>
-      <radialGradient id="pool"><stop stop-color="#5779ff" stop-opacity=".32"/><stop offset="1" stop-color="#5779ff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="blue" x2=".85" y2=".85"><stop stop-color="#d0f3e7"/><stop offset=".55" stop-color="#9cd3c2"/><stop offset="1" stop-color="#76b7a6"/></linearGradient>
+      <linearGradient id="edge"><stop stop-color="#a5dac9"/><stop offset=".5" stop-color="#72ae9f"/><stop offset=".51" stop-color="#6ea596"/><stop offset="1" stop-color="#568579"/></linearGradient>
+      <linearGradient id="ice"><stop stop-color="#ebebfa"/><stop offset=".5" stop-color="#ded9f4"/><stop offset=".51" stop-color="#c3b9e4"/><stop offset="1" stop-color="#b1a9d7"/></linearGradient>
+      <linearGradient id="glass" x2="1" y2=".5"><stop stop-color="#f5feff"/><stop offset="1" stop-color="#d8d4ed"/></linearGradient>
+      <radialGradient id="pool"><stop stop-color="#b6afd6" stop-opacity=".32"/><stop offset="1" stop-color="#b6afd6" stop-opacity="0"/></radialGradient>
       <pattern id="matrix" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.1" fill="currentColor" opacity=".35"/></pattern>
     </defs>
     <rect width="520" height="408" fill="url(#matrix)"/>

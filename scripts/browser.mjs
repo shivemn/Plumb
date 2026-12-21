@@ -6,6 +6,20 @@ import assert from "node:assert/strict";
 import { repository } from "../web/assets/repo.js";
 import { changes, affected, search } from "../web/assets/explore.js";
 
+import {hubs, design, layeredPath} from "../web/assets/architecture.js";
+import {reciprocalImports, publicItems} from "../web/assets/review.js";
+
+const edges = [{source:"a",target:"b"},{source:"b",target:"a"},{source:"b",target:"c"}];
+assert.equal(hubs(edges)[0].path,"b");
+assert.equal(reciprocalImports([...edges,...edges]).length,1);
+assert.equal(design("library",{},true),"Multi-package workspace · Library");
+assert.equal(publicItems([{state:"draft",ghsa_id:"GHSA-aaaa-bbbb-cccc"}],true).length,0);
+const pathEdges = [
+  {source:"web/CartController.java", target:"store/CartService.java"},
+  {source:"store/CartService.java", target:"db/CartRepository.java"},
+];
+assert.deepEqual(layeredPath(pathEdges),pathEdges);
+assert.equal(layeredPath([{...pathEdges[0],source:"tests/CartController.java"},pathEdges[1]]),null);
 const saved = JSON.parse(readFileSync("web/reports/shivemn__Plumb.json"));
 assert.equal(repository("https://github.com/org/name/tree/branch"), null);
 assert.equal(repository("https://github.com/org/name/commit/abcdef1").commit, "abcdef1");
@@ -43,6 +57,22 @@ try {
   await page.route("**/*", async (route) => {
     const req = route.request(),
       u = new URL(req.url());
+    if (u.hostname === "api.github.com") {
+      assert(!req.headers().authorization);
+      assert(!req.headers().cookie);
+      if (u.pathname.endsWith("/security-advisories")) {
+        assert.equal(u.searchParams.get("state"),"published");
+        return route.fulfill({headers,json:[
+          {state:"published",ghsa_id:"GHSA-aaaa-bbbb-cccc",severity:"medium",
+            summary:"Example notice",vulnerabilities:[{package:{name:"sample"},patched_versions:"2.0"}]},
+          {state:"published",ghsa_id:"GHSA-aaaa-bbbb-dddd",withdrawn_at:"2026",summary:"Withdrawn"},
+        ]});
+      }
+      return route.fulfill({headers,json:[
+        {state:"open",number:1,title:"Open ticket"},
+        {state:"open",number:2,title:"Excluded PR",pull_request:{}}
+      ]});
+    }
     if (u.hostname === "openrouter.ai") {
       if (req.method() === "OPTIONS") return route.fulfill({ headers, status: 204 });
       if (req.method() === "GET") return route.fulfill({ headers, json: { data: [] } });
@@ -96,6 +126,8 @@ try {
     ]) {
       await page.goto("http://localhost:8080/" + path);
       await page.locator(selector).first().waitFor();
+      if(process.env.PLUMB_SCREENSHOT && !path.includes("privacy"))
+        await page.screenshot({path:".plumb/"+colorScheme+(path?"-report":"-home")+".png"});
       await page.evaluate(axe.source);
       const issues = await page.evaluate(async () => {
         const audit = await window.axe.run({
@@ -159,6 +191,19 @@ try {
   await page.locator(".saved-row button").click();
   await page.getByText("No saved reports.").waitFor();
   await page.goto("http://localhost:8080/report.html?r=shivemn__Plumb");
+  assert.deepEqual(await page.locator(".blueprint > section").evaluateAll(ns=>ns.map(n=>n.id)),["structure","system","review"]);
+  assert(await page.locator("#structure").evaluate(n=>n.getBoundingClientRect().top < innerHeight));
+  await page.locator("#structure .folder").first().click();
+  assert((await page.locator(".map-files a").first().getAttribute("href")).includes(saved.repo.commit));
+  await page.locator("#system .part.container").first().click();
+  assert(await page.locator("#system .links path[marker-end]").count());
+  assert(await page.locator("#system .design-path a").count());
+  await page.locator("#system .part.service").first().click();
+  await page.locator("#system .part-detail").waitFor();
+  await page.getByRole("button",{name:"Check GitHub"}).click();
+  await page.getByText("Open ticket").waitFor();
+  await page.getByText(/Patched in sample/).waitFor();
+  assert.equal(await page.locator(".feed-item").count(),2);
   const guide = page.locator("#tour");
   await guide.getByRole("heading", { name: "File guide" }).waitFor();
   const filter = guide.getByRole("searchbox");
@@ -193,6 +238,11 @@ try {
   for (const entry of JSON.parse(readFileSync("web/reports/index.json")).reports) {
     await page.goto("http://localhost:8080/report.html?r=" + entry.slug);
     await page.locator(".explorer").waitFor();
+    if(entry.slug==="encode__httpx") {
+      const modules = page.getByRole("combobox",{name:"Inspect module"});
+      await modules.selectOption({index:1});
+      assert(await page.locator(".module-links a").count());
+    }
     if (process.env.PLUMB_SCREENSHOT && entry.slug === "shivemn__Plumb")
       await page.screenshot({ path: ".plumb/mobile.png" });
     for (const width of [320, 375, 768]) {
@@ -220,6 +270,10 @@ try {
   await page.reload();
   await page.locator(".auto-summary").getByText(/A checked explanation/).waitFor();
   assert.equal(await page.locator("#key").count(), 0);
+  const exportMenu = page.getByRole("button",{name:"Save & export"});
+  assert.equal(await exportMenu.getAttribute("aria-expanded"),"false");
+  await exportMenu.click();
+  assert.equal(await exportMenu.getAttribute("aria-expanded"),"true");
   const exported = page.waitForEvent("download");
   await page.getByRole("button", {name:"JSON", exact:true}).click();
   const copy = JSON.parse(readFileSync(await (await exported).path(), "utf8"));

@@ -1,5 +1,6 @@
 // Offer dated examples separately from the live submission form.
 import { architectureArt, github, icon } from "./art.js";
+import { examples } from "./examples.js";
 import { library } from "./library.js";
 import { repository, jobLink } from "./repo.js";
 import { getHealth, startJob } from "./api.js";
@@ -44,7 +45,7 @@ async function start() {
       location.reload();
     }})));
   if (featured) page.append(preview());
-  page.append(how());
+
   revealOnScroll();
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
@@ -108,14 +109,13 @@ function hero() {
   );
   section.append(
     h("div",{class:"hero-main"},
-      h("p", {class:"eyebrow"}, icon("network"), "Repository explorer"),
-      h("h1", {}, "Make sense of", h("br"), h("span",{text:"a GitHub repo."})),
-      h("p", { class:"hero-copy", text:"Find where to start, trace how the pieces connect, and check every explanation against the source." }),
+      h("h1", {}, "Explore a", h("br"), h("span",{text:"GitHub repository"})),
+      h("p", {class:"hero-copy",text:"Map the code, trace requests and review published security advisories."}),
       h("div", {class:"repo-box"}, form,
         h("p", {id:"repo-tip", class:"repo-tip", text:"Enter a public repository or a link to a specific commit."}),
         h("div", {id:"message", role:"status", "aria-live":"polite"}),
         h("div", {class:"example-row"}),
-        h("p",{class:"free-note",text:"Free for public repositories. No account or API key needed."}))),
+        h("p",{class:"free-note",text:"Public repositories · Free · No sign-in"}))),
     architectureArt(),
   );
   window.addEventListener("pageshow", (event) => {
@@ -456,30 +456,6 @@ function startHere(report, link) {
 
 // ---------------------------------------------------------------- how it works
 
-function how() {
-  const steps = [
-    ["01", "Read the structure", "Plumb traces routes, imports, calls, dependencies, and the history of important files."],
-    ["02", "Build the explanation", "The raw facts become a concise map of what runs, how data moves, and where to begin."],
-    ["03", "Check the evidence", "Open source links for each observation. A summary appears automatically. Plumb checks AI explanations against the source facts before displaying them."],
-  ];
-  return h(
-    "section",
-    { class: "how-section reveal", id: "how" },
-    h(
-      "div",
-      { class: "page-wrap" },
-      h("div", { class: "section-intro compact" }, h("p", { class: "eyebrow", text: "How it works" }), h("h2", { text: "From source code to report" })),
-      h(
-        "ol",
-        { class: "steps-grid reveal-child" },
-        steps.map(([n, title, text]) => h("li", {}, h("span", { text: n }), h("div", {}, h("h3", { text: title }), h("p", { text })))),
-      ),
-    ),
-  );
-}
-
-// ---------------------------------------------------------------- recent
-
 function recent() {
   if (!reports.length) return null;
   const SHOWN = 3;
@@ -508,16 +484,6 @@ function recent() {
     list,
   );
 }
-
-const examples = {
-  "shivemn/Plumb": ["stack", "Follow a repository from submission to a verified code report."],
-  "fastapi/full-stack-fastapi-template": ["bolt","Explore a React frontend, FastAPI routes and PostgreSQL storage."],
-  "spring-projects/spring-petclinic": ["leaf","Trace a visit through a Spring application for a veterinary clinic."],
-  "encode/httpx": ["network","See how a Python client exposes synchronous and asynchronous HTTP requests."],
-  "pallets/click": ["terminal","Explore how decorators turn Python functions into command-line tools."],
-  "shivemn/market-lab": ["chart","Follow a run through the API and into the market analysis code."],
-  "gothinkster/node-express-realworld-example-app": ["app","Trace article requests through the Express routes and handlers."],
-};
 
 function row(r) {
   const [symbol, description] = examples[r.repo] || ["repo", r.summary];
