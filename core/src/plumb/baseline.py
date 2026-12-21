@@ -107,6 +107,16 @@ def baseline(facts: FactSet, views: Views | None) -> Report:
     ]
     if tour:
         sections.append(Section(id="tour", title="File guide", claims=tour))
+    for topic, title in (
+        (Topic.WORKSPACE, "Workspace packages"),
+        (Topic.CALLS, "Cross-file calls"),
+        (Topic.RULES, "Decisions and calculations"),
+    ):
+        examples = [
+            Claim(text=f.statement, fact_ids=[f.id]) for f in facts.facts if f.topic == topic
+        ]
+        if examples:
+            sections.append(Section(id=topic.value, title=title, claims=examples))
     return Report(
         analyzer_revision=facts.analyzer_revision,
         repo=facts.repo,

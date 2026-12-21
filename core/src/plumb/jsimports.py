@@ -23,6 +23,7 @@ from tree_sitter import Language, Node, Parser
 
 from plumb.imports import Edge
 from plumb.inventory import Category, FileInfo
+from plumb.workspaces import Workspace, discover
 
 _JS_LANGUAGES = ("javascript", "typescript", "astro", "vue", "svelte")
 _TRY_SUFFIXES = (
@@ -196,7 +197,10 @@ def _as_dict(value: object) -> dict[str, object]:
 
 
 class JsResolver:
-    def __init__(self, tracked: set[str], aliases: list[PathAliases]) -> None:
+    def __init__(
+        self, tracked: set[str], aliases: list[PathAliases], workspace: Workspace | None = None
+    ) -> None:
+        self.workspace = workspace or Workspace()
         self.tracked = tracked
         self.aliases = aliases
 
@@ -214,6 +218,16 @@ class JsResolver:
                         hit = self._try(candidate)
                         if hit:
                             return hit
+        folder = self.workspace.packages.get(specifier)
+        if folder:
+            entries = self.workspace.entries[specifier]
+            for entry in entries:
+                hit = self._try(folder + "/" + entry)
+                if hit:
+                    return hit
+            # Bundled entry paths often point into an untracked dist directory.
+            if not entries or all(p.startswith(("dist/", "lib/", "build/")) for p in entries):
+                return self._try(folder + "/src/index") or self._try(folder + "/index")
         return None
 
     def _try(self, base: str) -> str | None:
@@ -242,17 +256,23 @@ def _apply_alias(pattern: str, target: str, specifier: str) -> str | None:
     return None
 
 
-def js_edges(repo: Path, files: list[FileInfo]) -> list[Edge]:
-    """Import edges between the repo's own JavaScript and TypeScript files."""
-    usable = [f for f in files if f.category in (Category.SOURCE, Category.TEST)]
-    tracked = {f.path for f in usable}
+def project_resolver(
+    repo: Path, files: list[FileInfo], workspace: Workspace | None = None
+) -> JsResolver:
+    tracked = {f.path for f in files if f.category in (Category.SOURCE, Category.TEST)}
     configs = [
         f.path
         for f in files
         if PurePosixPath(f.path).name in ("tsconfig.json", "jsconfig.json")
         and f.category not in (Category.VENDORED, Category.GENERATED)
     ]
-    resolver = JsResolver(tracked, read_aliases(repo, configs))
+    return JsResolver(tracked, read_aliases(repo, configs), workspace or discover(repo, files))
+
+
+def js_edges(repo: Path, files: list[FileInfo], resolver: JsResolver | None = None) -> list[Edge]:
+    """Import edges between the repo's own JavaScript and TypeScript files."""
+    usable = [f for f in files if f.category in (Category.SOURCE, Category.TEST)]
+    resolver = resolver or project_resolver(repo, files)
     edges: list[Edge] = []
     for info in usable:
         if info.language not in _JS_LANGUAGES:

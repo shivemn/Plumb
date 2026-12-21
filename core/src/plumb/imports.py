@@ -58,20 +58,40 @@ def _unalias(node: Node) -> Node | None:
     return node.child_by_field_name("name") if node.type == "aliased_import" else node
 
 
-def python_imports(source: bytes) -> list[Import]:
+def python_imports(source: bytes, *, top_level: bool = False) -> list[Import]:
     """All import statements in a Python file, including ones inside functions."""
     tree = _python_parser().parse(source)
     found: list[Import] = []
     stack = [tree.root_node]
     while stack:
         node = stack.pop()
+        if top_level and node.type in {
+            "function_definition",
+            "class_definition",
+            "if_statement",
+            "try_statement",
+        }:
+            continue
         if node.type == "import_statement":
             for child in node.named_children:
                 target = (
                     child.child_by_field_name("name") if child.type == "aliased_import" else child
                 )
                 if target is not None and target.type == "dotted_name":
-                    found.append(Import(_text(target), (), 0, node.start_point.row + 1))
+                    alias = (
+                        child.child_by_field_name("alias")
+                        if child.type == "aliased_import"
+                        else None
+                    )
+                    found.append(
+                        Import(
+                            _text(target),
+                            (),
+                            0,
+                            node.start_point.row + 1,
+                            (_text(alias),) if alias else (),
+                        )
+                    )
         elif node.type == "import_from_statement":
             found.append(_from_import(node))
         else:
@@ -107,11 +127,15 @@ class PythonIndex:
         all_paths = set(paths)
         self.module_of: dict[str, str] = {}
         self.file_of: dict[str, str] = {}
+        ambiguous: set[str] = set()
         for path in paths:
             name = _module_name(path, all_paths)
             self.module_of[path] = name
-            # The first file found wins if two roots give the same name.
-            self.file_of.setdefault(name, path)
+            if name in self.file_of:
+                ambiguous.add(name)
+            self.file_of[name] = path
+        for name in ambiguous:
+            self.file_of.pop(name)
 
     def absolute(self, importer: str, item: Import) -> str | None:
         """The dotted module an import names, with relative imports made absolute."""

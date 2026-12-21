@@ -15,7 +15,9 @@ from plumb.inventory import Category, FileInfo
 from plumb.publicapi import NameKind, PublicApi, PublicName, summary_line
 
 
-def analyze_go(repo: Path, files: list[FileInfo]) -> tuple[list[Edge], list[EntryPoint]]:
+def analyze_go(
+    repo: Path, files: list[FileInfo], targets: dict[tuple[str, int, str], str] | None = None
+) -> tuple[list[Edge], list[EntryPoint]]:
     sources = [
         f for f in files if f.language == "go" and f.category in (Category.SOURCE, Category.TEST)
     ]
@@ -86,6 +88,8 @@ def analyze_go(repo: Path, files: list[FileInfo]) -> tuple[list[Edge], list[Entr
         if not target:
             continue
         candidates = definitions.get((target, symbol), [])
+        if len(candidates) == 1 and targets is not None:
+            targets[source, line, alias + "." + symbol] = candidates[0]
         if len(candidates) == 1 and (source, candidates[0]) not in seen:
             edges.append(Edge(source, candidates[0], line))
             seen.add((source, candidates[0]))

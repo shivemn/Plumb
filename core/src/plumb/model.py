@@ -48,6 +48,9 @@ class Topic(StrEnum):
     CONTRIBUTE = "contribute"
     ACTIVITY = "activity"
     GENERAL = "general"
+    WORKSPACE = "workspace"
+    CALLS = "calls"
+    RULES = "rules"
 
 
 class FileEvidence(Strict):

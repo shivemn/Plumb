@@ -87,7 +87,12 @@ export function show(into, node) {
 
 // New analyses include a source-linked tour. Older snapshots can still use
 // their manifest, API and workflow evidence without requesting another job.
-function readingPath(ctx, claims) {
+function readingPath(ctx, claims, description, id = "tour", title = "file guide") {
+  function evidenceLabel(index) {
+    if (id === "calls") return (index % 2 ? "Target " : "Call ") + (1 + Math.floor(index / 2));
+    if (id === "rules") return index ? "Logic" : "Function";
+    return "";
+  }
   const roles = {
     "Dockerfile":"Inspect the container image and launch instructions.",
     "compose.yaml":"Check the services that run together.",
@@ -113,21 +118,22 @@ function readingPath(ctx, claims) {
   for (const claim of rows) {
     const files = claim.fact_ids.flatMap(id => ctx.facts.get(id)?.evidence || []).filter(e => e.path);
     if (!files.length) continue;
-    entries.push(h("li", {}, h("span", {text:claim.text}), h("div", {}, files.map(e =>
-      h("a", {href:githubFile(ctx.repo,e.path,e.start_line,e.end_line)},pathText(e.path),
+    entries.push(h("li", {}, h("span", {text:claim.text}), h("div", {}, files.map((e,index) =>
+      h("a", {href:githubFile(ctx.repo,e.path,e.start_line,e.end_line)},
+        evidenceLabel(index) ? h("small",{text:evidenceLabel(index)}) : null, pathText(e.path),
         e.start_line ? h("small",{text:"L"+e.start_line}) : null)))));
   }
   if (!entries.length) return null;
   const list = h("ol", {class:"tour-list"}, entries);
   const status = h("span",{class:"note",role:"status"});
-  const filter = h("input",{class:"filter",type:"search","aria-label":"Filter the file guide",
+  const filter = h("input",{class:"filter",type:"search","aria-label":description ? "Filter " + title : "Filter the file guide",
     placeholder:"Filter by path or topic",oninput:()=>{
       const q = filter.value.trim().toLowerCase();
       for (const row of entries) row.hidden = !row.textContent.toLowerCase().includes(q);
       const count = entries.filter(row=>!row.hidden).length;
       status.textContent = !q ? "" : count ? plural(count,"match","matches") : "No matches. Try another path.";
     }});
-  return h("div",{},h("p",{class:"note",text:"Each link opens the analyzed revision on GitHub. Suggested starting files follow common naming conventions."}),
+  return h("div",{},h("p",{class:"note",text:description || "Each link opens the analyzed revision on GitHub. Suggested starting files follow common naming conventions."}),
     entries.length > 4 ? h("div",{class:"tour-search"},filter,status) : null,list);
 }
 
@@ -156,8 +162,18 @@ export function render(report, options = {}) {
   });
   const claimsBy = new Map(report.sections.map((s) => [s.id, s.claims]));
   const sections = [];
+  for (const [id, title, note] of [
+    ["workspace", "Workspace packages", "Tracked package manifests matched by workspace configuration. A dependency declaration alone does not establish a runtime call."],
+    ["calls", "Cross-file calls", "Each arrow follows a direct call to a definition in another file. The links show each call site and its target. These are selected static paths."],
+    ["rules", "Decisions and calculations", "Selected conditions, early exits and calculations. Each pair of links shows the function and the relevant lines. Other branches may give different results."],
+  ]) {
+    const rows = claimsBy.get(id);
+    if (!rows?.length) continue;
+    const node = readingPath(ctx, rows, note, id, title);
+    if (node) sections.push({id,title,node});
+  }
   const tour = readingPath(ctx, claimsBy.get("tour"));
-  if (tour) sections.push({id:"tour", title:"File guide", node:tour});
+  if (tour) sections.unshift({id:"tour", title:"File guide", node:tour});
   for (const id of ORDER[report.kind] || DEFAULT_ORDER) {
     const node = SECTION[id]?.(ctx, claimsBy.get(id) || [], report);
     if (node) sections.push({ id, title: titleFor(id, report.kind), node });

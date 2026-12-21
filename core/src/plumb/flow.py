@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
-from functools import cache
+from functools import lru_cache
 from pathlib import Path
 
 from tree_sitter import Node
@@ -26,6 +26,8 @@ from plumb.entrypoints import EntryKind, EntryPoint, py_text, py_tree, walk
 from plumb.graph import component_of
 from plumb.imports import PythonIndex, python_imports
 from plumb.inventory import Category, FileInfo
+from plumb.jsimports import JsResolver, project_resolver
+from plumb.jsmodules import body_nodes, shadowed
 
 MAX_DEPTH = 4
 MAX_STEPS = 10
@@ -84,28 +86,29 @@ class _Binding:
     name: str | None  # None when the local name is a whole module
 
 
-class _PythonFiles:
+class PythonFiles:
     def __init__(self, repo: Path, paths: list[str]) -> None:
         self.repo = repo
         self.index = PythonIndex(paths)
         self.paths = set(paths)
 
-    @cache  # noqa: B019 - one instance per trace, dropped with it
+    @lru_cache(maxsize=32)  # noqa: B019
     def tree(self, path: str) -> Node:
         return py_tree((self.repo / path).read_bytes()).root_node
 
-    @cache  # noqa: B019
+    @lru_cache(maxsize=128)  # noqa: B019
     def bindings(self, path: str) -> dict[str, _Binding]:
         """Local names in a file that point at other repo files, and outside modules."""
         found: dict[str, _Binding] = {}
-        for item in python_imports((self.repo / path).read_bytes()):
+        for item in python_imports((self.repo / path).read_bytes(), top_level=True):
             module = self.index.absolute(path, item)
             if module is None:
                 continue
             if not item.names:  # import a.b.c
-                hit = self.index.file_of.get(module)
                 top = module.split(".")[0]
-                found[top] = _Binding(hit or f"outside:{top}", None)
+                local = item.local_names[0] if item.local_names else top
+                hit = self.index.file_of.get(module if item.local_names else top)
+                found[local] = _Binding(hit or f"outside:{top}", None)
                 continue
             for name, local in zip(item.names, item.local_names or item.names, strict=False):
                 submodule = self.index.file_of.get(f"{module}.{name}" if module else name)
@@ -175,7 +178,7 @@ def _calls(function: Node) -> Iterator[Node]:
     body = function.child_by_field_name("body")
     if body is None:
         return
-    for node in walk(body):
+    for node in body_nodes(function):
         if node.type == "call":
             yield node
 
@@ -219,7 +222,7 @@ def _local_types(function: Node) -> dict[str, str]:
     return found
 
 
-def _target(files: _PythonFiles, path: str, function: Node, call: Node) -> tuple[str, str] | None:
+def _target(files: PythonFiles, path: str, function: Node, call: Node) -> tuple[str, str] | None:
     """The repo file and function a call runs, if the imports say so."""
     callee = call.child_by_field_name("function")
     if callee is None:
@@ -260,7 +263,7 @@ def _target(files: _PythonFiles, path: str, function: Node, call: Node) -> tuple
     return None
 
 
-def _touch(files: _PythonFiles, path: str, call: Node) -> Touch | None:
+def _touch(files: PythonFiles, path: str, call: Node) -> Touch | None:
     callee = py_text(call.child_by_field_name("function"))
     line = call.start_point.row + 1
     if _DATABASE_CALL.search(callee):
@@ -274,7 +277,7 @@ def _touch(files: _PythonFiles, path: str, call: Node) -> Touch | None:
     return None
 
 
-def trace_python(files: _PythonFiles, route: EntryPoint) -> Flow | None:
+def trace_python(files: PythonFiles, route: EntryPoint) -> Flow | None:
     handler = _handler_at(files.tree(route.path), route.line)
     if handler is None:
         return None
@@ -285,7 +288,10 @@ def trace_python(files: _PythonFiles, route: EntryPoint) -> Flow | None:
     queue: list[tuple[str, Node, int, int]] = [(route.path, handler, 0, 0)]
     while queue and len(steps) < MAX_STEPS:
         path, function, depth, index = queue.pop(0)
+        blocked = shadowed(function, body_nodes(function))
         for call in _calls(function):
+            if py_text(call.child_by_field_name("function")) in blocked:
+                continue
             touch = _touch(files, path, call)
             if touch is not None and touch.what not in {t.what for t in touches}:
                 touches.append(replace(touch, by=index))
@@ -305,7 +311,12 @@ def trace_python(files: _PythonFiles, route: EntryPoint) -> Flow | None:
     return Flow(route, tuple(steps), tuple(touches))
 
 
-def trace_flows(repo: Path, files: list[FileInfo], entry_points: list[EntryPoint]) -> list[Flow]:
+def trace_flows(
+    repo: Path,
+    files: list[FileInfo],
+    entry_points: list[EntryPoint],
+    resolver: JsResolver | None = None,
+) -> list[Flow]:
     """Traces for HTTP routes whose handler could be found, in Python, Java or Express."""
     from plumb.javaflow import JavaFiles, trace_java  # imports this module's types
 
@@ -317,7 +328,7 @@ def trace_flows(repo: Path, files: list[FileInfo], entry_points: list[EntryPoint
         ]
 
     routes = [e for e in entry_points if e.kind is EntryKind.HTTP]
-    python = _PythonFiles(repo, source("python", ".py"))
+    python = PythonFiles(repo, source("python", ".py"))
     java_paths = source("java", ".java")
     java = JavaFiles(repo, java_paths) if any(r.path.endswith(".java") for r in routes) else None
     flows: list[Flow] = []
@@ -338,7 +349,7 @@ def trace_flows(repo: Path, files: list[FileInfo], entry_points: list[EntryPoint
             for f in files
             if f.category == Category.SOURCE and f.language in {"javascript", "typescript"}
         }
-        flows.extend(trace_express(repo, paths, express))
+        flows.extend(trace_express(repo, paths, express, resolver or project_resolver(repo, files)))
     return flows
 
 

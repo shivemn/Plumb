@@ -771,7 +771,10 @@
         "history",
         "contribute",
         "activity",
-        "general"
+        "general",
+        "workspace",
+        "calls",
+        "rules"
       ],
       "title": "Topic",
       "type": "string"

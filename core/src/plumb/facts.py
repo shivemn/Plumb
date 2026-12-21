@@ -44,7 +44,7 @@ _BUILD_FILES = (
 
 
 # Increment when detection semantics change. Old saved analyses have no revision.
-ANALYZER_REVISION = 5
+ANALYZER_REVISION = 6
 
 
 class FactBuilder:
@@ -73,6 +73,7 @@ def build_facts(
     activity: Activity | None = None,
     api: PublicApi | None = None,
     flows: list[Flow] | None = None,
+    extra: dict[Topic, list[tuple[str, list[FileEvidence]]]] | None = None,
 ) -> FactSet:
     builder = FactBuilder()
     kind = decision.kind if decision else RepoKind.UNKNOWN
@@ -114,6 +115,10 @@ def build_facts(
     builder.topic = Topic.GENERAL
     for statement, evidence in landmarks(checkout.path, files, checkout.name):
         builder.add(statement, evidence)
+    for topic, records in (extra or {}).items():
+        builder.topic = topic
+        for statement, refs in records:
+            builder.add(statement, refs)
     return FactSet(
         analyzer_revision=ANALYZER_REVISION,
         repo=RepoRef(

@@ -2,6 +2,7 @@
 
 import concurrent.futures
 import re
+import sys
 import tarfile
 import time
 import urllib.request
@@ -9,7 +10,30 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 CACHE = BASE.parent / ".plumb" / "survey"
-CASES = [line.split() for line in (BASE / "survey.txt").read_text().splitlines() if line.strip()]
+
+
+def cases(unseen: bool = False) -> list[list[str]]:
+    catalog = BASE / ("unseen.txt" if unseen else "survey.txt")
+    result = [line.split() for line in catalog.read_text().splitlines() if line.strip()]
+    if unseen:
+        import json
+        import tomllib
+
+        prior = {c[0].lower() for c in cases()}
+        prior.update(
+            r["url"].split("github.com/")[-1].lower()
+            for r in tomllib.loads((BASE / "repos.toml").read_text())["repo"]
+        )
+        for path in BASE.glob("*-answers.json"):
+            prior.update(k.lower() for k in json.loads(path.read_text()))
+        if any(row[0].lower() in prior for row in result):
+            raise ValueError("Repository overlaps a previous evaluation")
+    if len({r[0].lower() for r in result}) != len(result):
+        raise ValueError("Duplicate repository")
+    return result
+
+
+CASES = cases("--unseen" in sys.argv)
 
 
 def fetch(case):

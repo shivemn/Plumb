@@ -135,6 +135,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("tag", type=str)
     parser.add_argument("--refresh", action="store_true")
+    parser.add_argument("--unseen", action="store_true", help="Use the disjoint second corpus")
     parser.add_argument("--jobs", type=int, default=3)
     args = parser.parse_args()
     assert re.fullmatch("[a-z0-9_-]+", args.tag)

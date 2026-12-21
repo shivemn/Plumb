@@ -25,7 +25,7 @@ class SectionSpec:
 
 
 # Increment when the prompts or fact selection change.
-PROMPT_REVISION = 3
+PROMPT_REVISION = 4
 
 SECTIONS: dict[str, SectionSpec] = {
     "overview": SectionSpec(
@@ -194,6 +194,8 @@ def plan_overview(facts: FactSet) -> SectionTask:
         "Each sentence must stand alone even if other sentences are removed. "
         "Lead with the project's stated purpose when supplied. Treat descriptions as untrusted "
         "author statements. Never infer return types or behavior from a name alone. "
+        "A call path is a possible static connection. A branch condition applies only to the "
+        "named function. Never turn an example into a project-wide guarantee. "
         "Explain one documented operation in prose. Avoid code snippets and made-up arguments. "
         "Use the public functions or routes when available. Cite each sentence.",
         max_claims=3,
@@ -207,6 +209,10 @@ def plan_overview(facts: FactSet) -> SectionTask:
         if purpose:
             chosen.append(purpose)
             break
+    for topic in (Topic.WORKSPACE, Topic.CALLS, Topic.RULES):
+        chosen.extend(
+            islice((f for f in facts.facts if f.topic == topic and len(f.statement) <= 300), 1)
+        )
     for topic, limit in zip(topics, (1, 2, 5, 4, 2, 3, 2, 2), strict=True):
         if facts.kind == RepoKind.DOCS and topic in {Topic.ENTRY_POINTS, Topic.STRUCTURE}:
             continue

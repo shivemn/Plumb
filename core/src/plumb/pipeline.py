@@ -17,13 +17,16 @@ from plumb.golang import analyze_go
 from plumb.graph import all_edges
 from plumb.history import History, is_shallow, mine
 from plumb.imports import Edge
+from plumb.insights import examples
 from plumb.inventory import Category, FileInfo, build_inventory
+from plumb.jsimports import project_resolver
 from plumb.kind import KindDecision, decide_kind
 from plumb.libapi import find_public_api, js_api
-from plumb.model import FactSet, RepoKind
+from plumb.model import FactSet, RepoKind, Topic
 from plumb.publicapi import PublicApi
 from plumb.source import Checkout, Limits, fetch
 from plumb.system import Clue, Migrations, System, find_migrations, find_settings, find_system
+from plumb.workspaces import discover
 
 
 @dataclass(frozen=True)
@@ -83,9 +86,12 @@ def analyse_repo(
         else mine(checkout.path, window_days=window_days, keep=first_party)
     )
     say("Finding services, routes and imports")
-    edges = all_edges(checkout.path, files)
+    workspace = discover(checkout.path, files)
+    resolver = project_resolver(checkout.path, files, workspace)
+    edges = all_edges(checkout.path, files, resolver)
     entry_points = find_entry_points(checkout.path, files)
-    go_edges, go_mains = analyze_go(checkout.path, files)
+    go_targets: dict[tuple[str, int, str], str] = {}
+    go_edges, go_mains = analyze_go(checkout.path, files, go_targets)
     edges.extend(go_edges)
     entry_points.extend(go_mains)
     deps = find_dependencies(checkout.path, files)
@@ -95,7 +101,9 @@ def analyse_repo(
     migrations = find_migrations(files)
     steps = find_steps(checkout.path, files)
     say("Tracing requests through the code")
-    flows = trace_flows(checkout.path, files, entry_points)
+    flows = trace_flows(checkout.path, files, entry_points, resolver)
+    say("Following calls and checking decisions")
+    calls, rules = examples(checkout.path, files, resolver, flows, edges, go_targets)
     api = None
     if decision.kind is RepoKind.LIBRARY:
         api = find_public_api(checkout.path, files, edges, checkout.name)
@@ -127,6 +135,7 @@ def analyse_repo(
         activity,
         api,
         flows,
+        extra={Topic.WORKSPACE: workspace.records, Topic.CALLS: calls, Topic.RULES: rules},
     )
     return Analysis(
         checkout,

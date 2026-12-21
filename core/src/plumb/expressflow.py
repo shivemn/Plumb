@@ -2,63 +2,21 @@
 
 from __future__ import annotations
 
-from functools import lru_cache
 from pathlib import Path
 
-from tree_sitter import Node
-
 from plumb.entrypoints import EntryPoint, py_text, walk
-from plumb.flow import MAX_STEPS, Flow, Step
-from plumb.jsimports import JsResolver, js_parser_for
+from plumb.flow import MAX_DEPTH, MAX_STEPS, Flow, Step
+from plumb.jsimports import JsResolver
+from plumb.jsmodules import Modules, body_nodes, shadowed
 
 
-def _functions(root: Node, exported: bool) -> dict[str, Node]:
-    names: dict[str, Node] = {}
-    for child in root.named_children:
-        if child.type == "export_statement":
-            declaration = child.child_by_field_name("declaration")
-            if not declaration:
-                continue
-            child = declaration
-        elif exported:
-            continue
-        if child.type == "function_declaration":
-            names[py_text(child.child_by_field_name("name"))] = child
-        elif child.type in {"lexical_declaration", "variable_declaration"}:
-            for item in child.named_children:
-                value = item.child_by_field_name("value")
-                if value and value.type in {"arrow_function", "function_expression"}:
-                    names[py_text(item.child_by_field_name("name"))] = value
-    return names
-
-
-def trace_express(repo: Path, paths: set[str], routes: list[EntryPoint]) -> list[Flow]:
-    resolver = JsResolver(paths, [])
-
-    @lru_cache(maxsize=32)
-    def root(path: str) -> Node:
-        return js_parser_for(path).parse((repo / path).read_bytes()).root_node
-
+def trace_express(
+    repo: Path, paths: set[str], routes: list[EntryPoint], resolver: JsResolver | None = None
+) -> list[Flow]:
+    modules = Modules(repo, paths, resolver or JsResolver(paths, []))
     flows: list[Flow] = []
     for path in sorted({r.path for r in routes}):
-        module = root(path)
-        local = _functions(module, False)
-        bindings: dict[str, tuple[str, Node]] = {k: (path, v) for k, v in local.items()}
-        for statement in module.named_children:
-            if statement.type != "import_statement":
-                continue
-            spec = py_text(statement.child_by_field_name("source")).strip("'\"")
-            target = resolver.resolve(path, spec)
-            if not target or target not in paths:
-                continue
-            exports = _functions(root(target), True)
-            for item in walk(statement):
-                if item.type != "import_specifier":
-                    continue
-                name = py_text(item.child_by_field_name("name"))
-                alias = py_text(item.child_by_field_name("alias")) or name
-                if name in exports:
-                    bindings[alias] = (target, exports[name])
+        module = modules.module(path).root
         for call in walk(module):
             if call.type != "call_expression":
                 continue
@@ -84,23 +42,41 @@ def trace_express(repo: Path, paths: set[str], routes: list[EntryPoint]) -> list
             handler = args.named_children[-1]
             location = path
             title = "inline handler"
-            if handler.type == "identifier" and py_text(handler) in bindings:
+            if handler.type in {"identifier", "member_expression"}:
                 title = py_text(handler)
-                location, handler = bindings[title]
+                hit = modules.resolve(path, title)
+                if not hit:
+                    continue
+                location, _, handler = hit
             elif handler.type not in {"arrow_function", "function_expression"}:
                 continue
             steps = [Step(location, handler.start_point.row + 1, title)]
-            if location == path:
-                seen: set[str] = set()
-                for child in walk(handler):
+            seen = {(location, handler.start_byte)}
+            queue = [(location, handler, 0, 0)]
+            while queue and len(steps) < MAX_STEPS:
+                source, fn, caller, depth = queue.pop(0)
+                if depth + 1 >= MAX_DEPTH:
+                    continue
+                nodes = body_nodes(fn)
+                blocked = shadowed(fn, nodes)
+                for child in nodes:
                     if child.type != "call_expression":
                         continue
                     name = py_text(child.child_by_field_name("function"))
-                    if name not in bindings or name in seen:
+                    if name.split(".")[0] in blocked:
                         continue
-                    source, definition = bindings[name]
-                    steps.append(Step(source, definition.start_point.row + 1, name, caller=0))
-                    seen.add(name)
+                    resolved = modules.resolve(source, name)
+                    if not resolved:
+                        continue
+                    target, symbol, definition = resolved
+                    key = (target, definition.start_byte)
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    steps.append(
+                        Step(target, definition.start_point.row + 1, symbol, caller=caller)
+                    )
+                    queue.append((target, definition, len(steps) - 1, depth + 1))
                     if len(steps) >= MAX_STEPS:
                         break
             flows.append(Flow(matching[0], tuple(steps), ()))
