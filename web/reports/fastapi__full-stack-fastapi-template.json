@@ -2850,7 +2850,8 @@
                   "line": 50,
                   "name": "context.configure"
                 }
-              ]
+              ],
+              "symbol": "alembic.context.configure"
             },
             {
               "imported": {
@@ -2868,7 +2869,8 @@
                   "line": 54,
                   "name": "context.begin_transaction"
                 }
-              ]
+              ],
+              "symbol": "alembic.context.begin_transaction"
             },
             {
               "imported": {
@@ -2886,7 +2888,8 @@
                   "line": 55,
                   "name": "context.run_migrations"
                 }
-              ]
+              ],
+              "symbol": "alembic.context.run_migrations"
             },
             {
               "imported": {
@@ -2904,7 +2907,8 @@
                   "line": 75,
                   "name": "context.configure"
                 }
-              ]
+              ],
+              "symbol": "alembic.context.configure"
             },
             {
               "imported": {
@@ -2922,7 +2926,8 @@
                   "line": 79,
                   "name": "context.begin_transaction"
                 }
-              ]
+              ],
+              "symbol": "alembic.context.begin_transaction"
             },
             {
               "imported": {
@@ -2940,7 +2945,8 @@
                   "line": 80,
                   "name": "context.run_migrations"
                 }
-              ]
+              ],
+              "symbol": "alembic.context.run_migrations"
             },
             {
               "imported": {
@@ -2953,7 +2959,8 @@
                   "line": 83,
                   "name": "context.is_offline_mode"
                 }
-              ]
+              ],
+              "symbol": "alembic.context.is_offline_mode"
             },
             {
               "imported": {
@@ -2971,7 +2978,8 @@
                   "line": 22,
                   "name": "op.alter_column"
                 }
-              ]
+              ],
+              "symbol": "alembic.op.alter_column"
             },
             {
               "imported": {
@@ -2989,7 +2997,8 @@
                   "line": 25,
                   "name": "op.drop_constraint"
                 }
-              ]
+              ],
+              "symbol": "alembic.op.drop_constraint"
             },
             {
               "imported": {
@@ -3007,7 +3016,8 @@
                   "line": 26,
                   "name": "op.create_foreign_key"
                 }
-              ]
+              ],
+              "symbol": "alembic.op.create_foreign_key"
             },
             {
               "imported": {
@@ -3025,7 +3035,8 @@
                   "line": 32,
                   "name": "op.drop_constraint"
                 }
-              ]
+              ],
+              "symbol": "alembic.op.drop_constraint"
             },
             {
               "imported": {
@@ -3043,7 +3054,8 @@
                   "line": 33,
                   "name": "op.create_foreign_key"
                 }
-              ]
+              ],
+              "symbol": "alembic.op.create_foreign_key"
             }
           ],
           "declaration": null
@@ -3072,7 +3084,8 @@
                   "line": 42,
                   "name": "emails.message.Message"
                 }
-              ]
+              ],
+              "symbol": "emails.message.Message"
             }
           ],
           "declaration": null
@@ -3096,7 +3109,8 @@
                   "line": 10,
                   "name": "APIRouter"
                 }
-              ]
+              ],
+              "symbol": "fastapi.APIRouter"
             },
             {
               "imported": {
@@ -3114,7 +3128,8 @@
                   "line": 55,
                   "name": "HTTPException"
                 }
-              ]
+              ],
+              "symbol": "fastapi.HTTPException"
             },
             {
               "imported": {
@@ -3132,7 +3147,8 @@
                   "line": 57,
                   "name": "HTTPException"
                 }
-              ]
+              ],
+              "symbol": "fastapi.HTTPException"
             },
             {
               "imported": {
@@ -3150,7 +3166,8 @@
                   "line": 88,
                   "name": "HTTPException"
                 }
-              ]
+              ],
+              "symbol": "fastapi.HTTPException"
             },
             {
               "imported": {
@@ -3168,7 +3185,8 @@
                   "line": 90,
                   "name": "HTTPException"
                 }
-              ]
+              ],
+              "symbol": "fastapi.HTTPException"
             },
             {
               "imported": {
@@ -3186,7 +3204,8 @@
                   "line": 108,
                   "name": "HTTPException"
                 }
-              ]
+              ],
+              "symbol": "fastapi.HTTPException"
             },
             {
               "imported": {
@@ -3204,7 +3223,8 @@
                   "line": 110,
                   "name": "HTTPException"
                 }
-              ]
+              ],
+              "symbol": "fastapi.HTTPException"
             },
             {
               "imported": {
@@ -3217,7 +3237,8 @@
                   "line": 20,
                   "name": "APIRouter"
                 }
-              ]
+              ],
+              "symbol": "fastapi.APIRouter"
             },
             {
               "imported": {
@@ -3235,7 +3256,8 @@
                   "line": 34,
                   "name": "HTTPException"
                 }
-              ]
+              ],
+              "symbol": "fastapi.HTTPException"
             },
             {
               "imported": {
@@ -3253,7 +3275,8 @@
                   "line": 36,
                   "name": "HTTPException"
                 }
-              ]
+              ],
+              "symbol": "fastapi.HTTPException"
             },
             {
               "imported": {
@@ -3271,7 +3294,8 @@
                   "line": 84,
                   "name": "HTTPException"
                 }
-              ]
+              ],
+              "symbol": "fastapi.HTTPException"
             },
             {
               "imported": {
@@ -3289,7 +3313,8 @@
                   "line": 88,
                   "name": "HTTPException"
                 }
-              ]
+              ],
+              "symbol": "fastapi.HTTPException"
             }
           ],
           "declaration": null
@@ -3323,7 +3348,8 @@
                   "line": 29,
                   "name": "Template"
                 }
-              ]
+              ],
+              "symbol": "jinja2.Template"
             }
           ],
           "declaration": null
@@ -3347,7 +3373,8 @@
                   "line": 11,
                   "name": "PasswordHash"
                 }
-              ]
+              ],
+              "symbol": "pwdlib.PasswordHash"
             },
             {
               "imported": {
@@ -3360,7 +3387,8 @@
                   "line": 13,
                   "name": "Argon2Hasher"
                 }
-              ]
+              ],
+              "symbol": "pwdlib.hashers.argon2.Argon2Hasher"
             },
             {
               "imported": {
@@ -3373,7 +3401,8 @@
                   "line": 14,
                   "name": "BcryptHasher"
                 }
-              ]
+              ],
+              "symbol": "pwdlib.hashers.bcrypt.BcryptHasher"
             }
           ],
           "declaration": null
@@ -3397,7 +3426,8 @@
                   "line": 33,
                   "name": "field_validator"
                 }
-              ]
+              ],
+              "symbol": "pydantic.field_validator"
             },
             {
               "imported": {
@@ -3410,7 +3440,8 @@
                   "line": 51,
                   "name": "model_validator"
                 }
-              ]
+              ],
+              "symbol": "pydantic.model_validator"
             },
             {
               "imported": {
@@ -3423,7 +3454,8 @@
                   "line": 79,
                   "name": "model_validator"
                 }
-              ]
+              ],
+              "symbol": "pydantic.model_validator"
             },
             {
               "imported": {
@@ -3475,7 +3507,8 @@
                   "line": 16,
                   "name": "SettingsConfigDict"
                 }
-              ]
+              ],
+              "symbol": "pydantic_settings.SettingsConfigDict"
             }
           ],
           "declaration": null
@@ -3504,7 +3537,8 @@
                   "line": 110,
                   "name": "jwt.encode"
                 }
-              ]
+              ],
+              "symbol": "jwt.encode"
             },
             {
               "imported": {
@@ -3522,7 +3556,8 @@
                   "line": 120,
                   "name": "jwt.decode"
                 }
-              ]
+              ],
+              "symbol": "jwt.decode"
             },
             {
               "imported": {
@@ -3540,7 +3575,8 @@
                   "line": 25,
                   "name": "jwt.encode"
                 }
-              ]
+              ],
+              "symbol": "jwt.encode"
             },
             {
               "imported": {
@@ -3558,7 +3594,8 @@
                   "line": 32,
                   "name": "jwt.decode"
                 }
-              ]
+              ],
+              "symbol": "jwt.decode"
             }
           ],
           "declaration": null
@@ -3582,7 +3619,8 @@
                   "line": 19,
                   "name": "sentry_sdk.init"
                 }
-              ]
+              ],
+              "symbol": "sentry_sdk.init"
             }
           ],
           "declaration": null
@@ -3611,7 +3649,8 @@
                   "line": 68,
                   "name": "engine_from_config"
                 }
-              ]
+              ],
+              "symbol": "sqlalchemy.engine_from_config"
             },
             {
               "imported": {
@@ -3629,7 +3668,8 @@
                   "line": 23,
                   "name": "sa.UUID"
                 }
-              ]
+              ],
+              "symbol": "sqlalchemy.UUID"
             },
             {
               "imported": {
@@ -3647,7 +3687,8 @@
                   "line": 35,
                   "name": "sa.UUID"
                 }
-              ]
+              ],
+              "symbol": "sqlalchemy.UUID"
             },
             {
               "imported": {
@@ -3665,7 +3706,8 @@
                   "line": 23,
                   "name": "sa.String"
                 }
-              ]
+              ],
+              "symbol": "sqlalchemy.String"
             },
             {
               "imported": {
@@ -3683,7 +3725,8 @@
                   "line": 24,
                   "name": "sa.String"
                 }
-              ]
+              ],
+              "symbol": "sqlalchemy.String"
             },
             {
               "imported": {
@@ -3701,7 +3744,8 @@
                   "line": 29,
                   "name": "sa.String"
                 }
-              ]
+              ],
+              "symbol": "sqlalchemy.String"
             },
             {
               "imported": {
@@ -3719,7 +3763,8 @@
                   "line": 30,
                   "name": "sa.String"
                 }
-              ]
+              ],
+              "symbol": "sqlalchemy.String"
             },
             {
               "imported": {
@@ -3737,7 +3782,8 @@
                   "line": 35,
                   "name": "sa.String"
                 }
-              ]
+              ],
+              "symbol": "sqlalchemy.String"
             },
             {
               "imported": {
@@ -3755,7 +3801,8 @@
                   "line": 36,
                   "name": "sa.String"
                 }
-              ]
+              ],
+              "symbol": "sqlalchemy.String"
             },
             {
               "imported": {
@@ -3773,7 +3820,8 @@
                   "line": 41,
                   "name": "sa.String"
                 }
-              ]
+              ],
+              "symbol": "sqlalchemy.String"
             },
             {
               "imported": {
@@ -3791,7 +3839,8 @@
                   "line": 42,
                   "name": "sa.String"
                 }
-              ]
+              ],
+              "symbol": "sqlalchemy.String"
             },
             {
               "imported": {
@@ -3809,7 +3858,8 @@
                   "line": 49,
                   "name": "sa.String"
                 }
-              ]
+              ],
+              "symbol": "sqlalchemy.String"
             }
           ],
           "declaration": null
@@ -3843,7 +3893,8 @@
                   "line": 35,
                   "name": "select"
                 }
-              ]
+              ],
+              "symbol": "sqlmodel.select"
             },
             {
               "imported": {
@@ -3861,7 +3912,27 @@
                   "line": 22,
                   "name": "select"
                 }
-              ]
+              ],
+              "symbol": "sqlmodel.select"
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/items.py",
+                "line": 5
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 14,
+                  "name": "read_items"
+                },
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 22,
+                  "name": "func.count"
+                }
+              ],
+              "symbol": "sqlmodel.func.count"
             },
             {
               "imported": {
@@ -3879,7 +3950,27 @@
                   "line": 25,
                   "name": "select"
                 }
-              ]
+              ],
+              "symbol": "sqlmodel.select"
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/items.py",
+                "line": 5
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 14,
+                  "name": "read_items"
+                },
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 25,
+                  "name": "col"
+                }
+              ],
+              "symbol": "sqlmodel.col"
             },
             {
               "imported": {
@@ -3897,7 +3988,27 @@
                   "line": 30,
                   "name": "select"
                 }
-              ]
+              ],
+              "symbol": "sqlmodel.select"
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/items.py",
+                "line": 5
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 14,
+                  "name": "read_items"
+                },
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 30,
+                  "name": "func.count"
+                }
+              ],
+              "symbol": "sqlmodel.func.count"
             },
             {
               "imported": {
@@ -3915,7 +4026,8 @@
                   "line": 36,
                   "name": "select"
                 }
-              ]
+              ],
+              "symbol": "sqlmodel.select"
             },
             {
               "imported": {
@@ -3933,7 +4045,8 @@
                   "line": 38,
                   "name": "col"
                 }
-              ]
+              ],
+              "symbol": "sqlmodel.col"
             },
             {
               "imported": {
@@ -3951,7 +4064,27 @@
                   "line": 42,
                   "name": "select"
                 }
-              ]
+              ],
+              "symbol": "sqlmodel.select"
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/users.py",
+                "line": 5
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/users.py",
+                  "line": 37,
+                  "name": "read_users"
+                },
+                {
+                  "path": "backend/app/api/routes/users.py",
+                  "line": 42,
+                  "name": "func.count"
+                }
+              ],
+              "symbol": "sqlmodel.func.count"
             },
             {
               "imported": {
@@ -3969,64 +4102,8 @@
                   "line": 46,
                   "name": "select"
                 }
-              ]
-            },
-            {
-              "imported": {
-                "path": "backend/app/api/routes/users.py",
-                "line": 5
-              },
-              "steps": [
-                {
-                  "path": "backend/app/api/routes/users.py",
-                  "line": 215,
-                  "name": "delete_user"
-                },
-                {
-                  "path": "backend/app/api/routes/users.py",
-                  "line": 228,
-                  "name": "delete"
-                }
-              ]
-            },
-            {
-              "imported": {
-                "path": "backend/app/models.py",
-                "line": 5
-              },
-              "steps": [
-                {
-                  "path": "backend/app/models.py",
-                  "line": 14,
-                  "name": "Field"
-                }
-              ]
-            },
-            {
-              "imported": {
-                "path": "backend/app/models.py",
-                "line": 5
-              },
-              "steps": [
-                {
-                  "path": "backend/app/models.py",
-                  "line": 17,
-                  "name": "Field"
-                }
-              ]
-            },
-            {
-              "imported": {
-                "path": "backend/app/models.py",
-                "line": 5
-              },
-              "steps": [
-                {
-                  "path": "backend/app/models.py",
-                  "line": 22,
-                  "name": "Field"
-                }
-              ]
+              ],
+              "symbol": "sqlmodel.select"
             }
           ],
           "declaration": null
@@ -4068,7 +4145,8 @@
                   "line": 16,
                   "name": "typer.Typer"
                 }
-              ]
+              ],
+              "symbol": "typer.Typer"
             }
           ],
           "declaration": null
@@ -4092,7 +4170,8 @@
                   "line": 3,
                   "name": "defineConfig"
                 }
-              ]
+              ],
+              "symbol": "@hey-api/openapi-ts.defineConfig"
             }
           ],
           "declaration": {
@@ -4119,7 +4198,8 @@
                   "line": 14,
                   "name": "defineConfig"
                 }
-              ]
+              ],
+              "symbol": "@playwright/test.defineConfig"
             }
           ],
           "declaration": {
@@ -4227,7 +4307,8 @@
                   "line": 22,
                   "name": "axios.create"
                 }
-              ]
+              ],
+              "symbol": "axios.create"
             },
             {
               "imported": {

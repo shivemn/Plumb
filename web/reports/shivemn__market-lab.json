@@ -2427,7 +2427,8 @@
                   "line": 3,
                   "name": "defineConfig"
                 }
-              ]
+              ],
+              "symbol": "@neon/config/v1.defineConfig"
             }
           ],
           "declaration": {
@@ -2496,7 +2497,8 @@
                   "line": 6,
                   "name": "react"
                 }
-              ]
+              ],
+              "symbol": "@vitejs/plugin-react"
             }
           ],
           "declaration": {
@@ -2529,7 +2531,8 @@
                   "line": 21,
                   "name": "useState"
                 }
-              ]
+              ],
+              "symbol": "react.useState"
             },
             {
               "imported": {
@@ -2547,7 +2550,8 @@
                   "line": 22,
                   "name": "useState"
                 }
-              ]
+              ],
+              "symbol": "react.useState"
             },
             {
               "imported": {
@@ -2565,7 +2569,8 @@
                   "line": 23,
                   "name": "useState"
                 }
-              ]
+              ],
+              "symbol": "react.useState"
             },
             {
               "imported": {
@@ -2583,7 +2588,8 @@
                   "line": 25,
                   "name": "useState"
                 }
-              ]
+              ],
+              "symbol": "react.useState"
             },
             {
               "imported": {
@@ -2601,7 +2607,8 @@
                   "line": 27,
                   "name": "useEffect"
                 }
-              ]
+              ],
+              "symbol": "react.useEffect"
             },
             {
               "imported": {
@@ -2619,7 +2626,8 @@
                   "line": 50,
                   "name": "useMemo"
                 }
-              ]
+              ],
+              "symbol": "react.useMemo"
             },
             {
               "imported": {
@@ -2637,7 +2645,8 @@
                   "line": 51,
                   "name": "useMemo"
                 }
-              ]
+              ],
+              "symbol": "react.useMemo"
             },
             {
               "imported": {
@@ -2655,7 +2664,8 @@
                   "line": 53,
                   "name": "useMemo"
                 }
-              ]
+              ],
+              "symbol": "react.useMemo"
             },
             {
               "imported": {
@@ -2673,7 +2683,8 @@
                   "line": 54,
                   "name": "useMemo"
                 }
-              ]
+              ],
+              "symbol": "react.useMemo"
             },
             {
               "imported": {
@@ -2691,7 +2702,8 @@
                   "line": 55,
                   "name": "useMemo"
                 }
-              ]
+              ],
+              "symbol": "react.useMemo"
             },
             {
               "imported": {
@@ -2709,7 +2721,8 @@
                   "line": 58,
                   "name": "useMemo"
                 }
-              ]
+              ],
+              "symbol": "react.useMemo"
             },
             {
               "imported": {
@@ -2727,7 +2740,8 @@
                   "line": 59,
                   "name": "useMemo"
                 }
-              ]
+              ],
+              "symbol": "react.useMemo"
             }
           ],
           "declaration": {
@@ -2755,7 +2769,8 @@
                   "line": 14,
                   "name": "createRoot"
                 }
-              ]
+              ],
+              "symbol": "react-dom/client.createRoot"
             }
           ],
           "declaration": {
@@ -2797,7 +2812,8 @@
                   "line": 5,
                   "name": "defineConfig"
                 }
-              ]
+              ],
+              "symbol": "vite.defineConfig"
             }
           ],
           "declaration": {

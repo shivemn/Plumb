@@ -74,6 +74,7 @@ def test_js_scope_and_ambiguity(analyze: Callable[[dict[str, str]], PackageInven
     assert len(outer.sites) == 2 and len(inner.sites) == 1
     assert inner.manifests == ["apps/other/package.json"]
     assert inner.sites[0].steps[-1].name == "helper.render"
+    assert {s.symbol for s in outer.sites} == {"@org/tool/client.get", "@org/tool.parse"}
     assert any([s.name for s in site.steps] == ["main", "run", "find"] for site in outer.sites)
     assert {s.steps[-1].name for s in outer.sites} == {"read", "find"}
     assert next(p for p in inv.pins if p.name == "@org/tool").parents == ["wrapper"]
@@ -130,3 +131,69 @@ def test_same_file_and_cycle(analyze: Callable[[dict[str, str]], PackageInventor
     )
     trace = inventory.traces[0]
     assert [s.name for s in trace.sites[0].steps] == ["run", "build", "demo.parse"]
+
+
+def test_more_languages(analyze: Callable[[dict[str, str]], PackageInventory]) -> None:
+    inv = analyze(
+        {
+            "gradle.lockfile": "com.google.code.gson:gson:1.2.3=runtimeClasspath",
+            "src/Main.java": "import com.google.gson.Gson;\n"
+            "class Main { void run(){ Gson json = new Gson(); json.fromJson(data); }\n"
+            'void skip(Gson other){ String text="json.ignore()"; } }',
+            "packages.lock.json": '{"dependencies":{"net8.0":{"Demo.Json":{"resolved":"2.0.0"}}}}',
+            "src/Program.cs": "using Demo.Json;\n"
+            "class App { void Run(){ Console.WriteLine(1); Codec.Parse(input); } }",
+            "Cargo.toml": '[dependencies]\nexample-lib = "=1.2.3"',
+            "src/lib.rs": "use example_lib::{io::read as parse, Client};\n"
+            "fn start(){run();}\nfn run(){parse(); let c=Client::new(); c.send(); }\n"
+            "fn skip(){let parse=local; parse();} // parse()",
+            "composer.lock": '{"packages":[{"name":"team/tools","version":"1.2.3",'
+            '"autoload":{"psr-4":{"Vendor\\\\Sdk\\\\":"src/"}}}]}',
+            "src/Run.php": "<?php use Vendor\\Sdk\\Client as Api;\n"
+            "function run(){ Api::send(); $c=new Api(); $c->read(); }",
+            "Gemfile.lock": "GEM\n  specs:\n    demo_sdk (1.2.3)\n",
+            "src/run.rb": "require 'demo_sdk'\ndef run\n DemoSdk::Client.read(input)\nend\n"
+            "# DemoSdk.ignored()\n",
+        }
+    )
+    calls = {t.ecosystem: {s.symbol for s in t.sites if s.steps} for t in inv.traces}
+    assert calls == {
+        "Maven": {"com.google.gson.Gson.new", "com.google.gson.Gson.fromJson"},
+        "NuGet": {"Demo.Json.Codec.Parse"},
+        "crates.io": {"example_lib.io.read", "example_lib.Client.new", "example_lib.Client.send"},
+        "Packagist": {"Vendor.Sdk.Client.send", "Vendor.Sdk.Client.new", "Vendor.Sdk.Client.read"},
+        "RubyGems": {"DemoSdk.Client.read"},
+    }
+    cs = next(t for t in inv.traces if t.ecosystem == "NuGet")
+    assert cs.sites[0].inferred
+    rust = next(t for t in inv.traces if t.ecosystem == "crates.io")
+    assert len(rust.sites) == 3
+    assert [s.name for s in rust.sites[0].steps] == ["start", "run", "parse"]
+
+
+def test_aliases_and_local_symbols(analyze: Callable[[dict[str, str]], PackageInventory]) -> None:
+    inv = analyze(
+        {
+            "gradle.lockfile": "org.demo:tools:1.2.3=runtimeClasspath",
+            "Main.java": "import static org.demo.tools.Api.parse;\nclass A{ void run(){parse();}}",
+            "packages.lock.json": '{"dependencies":{"net8.0":{"Demo.Json":{"resolved":"2.0.0"}}}}',
+            "Program.cs": "using D = Demo.Json.Parser;\nclass Main{ void Run(){D.Load();} }",
+            "Cargo.toml": '[dependencies]\ndemo = "=1.2.3"',
+            "src/main.rs": "fn main(){demo::parse();} // demo::ignore()",
+            "requirements.txt": "demo==1.2.3",
+            "src/main.py": "from demo.io import load as parse\nparse()",
+            "go.mod": "module sample.org/example\ngo 1.23\nrequire example.org/client v1.2.3\n",
+            "main.go": 'package main\nimport api "example.org/client/http"\nfunc f(){api.Load()}',
+            "Gemfile.lock": "GEM\n  specs:\n    demo (1.2.3)\n",
+            "lib/app.rb": "require 'demo'\nclass Demo\nend\nDemo.load()",
+        }
+    )
+    calls = {t.ecosystem: [s.symbol for s in t.sites if s.steps] for t in inv.traces}
+    assert calls == {
+        "Maven": ["org.demo.tools.Api.parse"],
+        "NuGet": ["Demo.Json.Parser.Load"],
+        "crates.io": ["demo.parse"],
+        "PyPI": ["demo.io.load"],
+        "Go": ["example.org/client/http.Load"],
+        "RubyGems": [],
+    }

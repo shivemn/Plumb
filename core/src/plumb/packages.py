@@ -238,13 +238,21 @@ def _parents(file: str, data: dict[str, object], parents: dict[str, set[str]]) -
                     add(child, _str(_obj(raw).get("name")))
 
 
-def _rows(file: str, text: str, parents: dict[str, set[str]]) -> Iterator[Row]:
+def _rows(
+    file: str, text: str, parents: dict[str, set[str]], namespaces: dict[str, list[str]]
+) -> Iterator[Row]:
     if file.endswith(".json") or file in {"composer.lock", "Pipfile.lock"}:
         data: object = json.loads(text)
         if not isinstance(data, dict):
             raise ValueError("expected object")
         payload = cast(dict[str, object], data)
         _parents(file, payload, parents)
+        if file == "composer.lock":
+            for key in ("packages", "packages-dev"):
+                for item in _list(payload.get(key)):
+                    pkg = _obj(item)
+                    psr = _obj(_obj(pkg.get("autoload")).get("psr-4"))
+                    namespaces[_str(pkg.get("name"))] = [s for s in psr if 0 < len(s) <= 200][:12]
         yield from _json(file, payload)
     elif file.endswith(".toml") or file in {"uv.lock", "poetry.lock", "Cargo.lock"}:
         payload = tomllib.loads(text)
@@ -375,7 +383,8 @@ def package_inventory(root: Path, files: Iterable[FileInfo]) -> PackageInventory
         try:
             text = (root / path).read_text(encoding="utf-8-sig")
             parents: dict[str, set[str]] = {}
-            for row in _rows(PurePosixPath(path).name, text, parents):
+            namespaces: dict[str, list[str]] = {}
+            for row in _rows(PurePosixPath(path).name, text, parents, namespaces):
                 pin = _pin(row, path, not manifest)
                 if not pin:
                     unresolved += 1
@@ -386,6 +395,8 @@ def package_inventory(root: Path, files: Iterable[FileInfo]) -> PackageInventory
                     truncated = True
                     break
                 seen.add(row)
+                if pin.name in namespaces:
+                    pin = pin.model_copy(update={"namespaces": namespaces[pin.name]})
                 names = parents.get(pin.name)
                 pins.append(pin.model_copy(update={"parents": sorted(names)}) if names else pin)
             if not manifest and not seen:

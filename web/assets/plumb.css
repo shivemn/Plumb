@@ -1094,3 +1094,7 @@ main.report #top-summary { border:none; background:none; padding:0 2px; margin:0
 .release-list .usage-details { margin:4px 0 }
 .release-list .usage-details a { display:inline; margin:0 }
 .usage-details[open] .source-evidence ol { max-height:none }
+
+.function-evidence { margin:2px 0 12px; color:var(--muted); font-size:13px; overflow-wrap:anywhere }
+.function-evidence a { display:block; font:12px/1.6 var(--mono) }
+.advisory-links:has(.function-evidence) { display:block }

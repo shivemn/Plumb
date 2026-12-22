@@ -2402,7 +2402,8 @@
                   "line": 123,
                   "name": "FastAPI"
                 }
-              ]
+              ],
+              "symbol": "fastapi.FastAPI"
             },
             {
               "imported": {
@@ -2420,7 +2421,8 @@
                   "line": 144,
                   "name": "HTTPException"
                 }
-              ]
+              ],
+              "symbol": "fastapi.HTTPException"
             },
             {
               "imported": {
@@ -2438,7 +2440,8 @@
                   "line": 146,
                   "name": "HTTPException"
                 }
-              ]
+              ],
+              "symbol": "fastapi.HTTPException"
             },
             {
               "imported": {
@@ -2456,7 +2459,8 @@
                   "line": 172,
                   "name": "HTTPException"
                 }
-              ]
+              ],
+              "symbol": "fastapi.HTTPException"
             },
             {
               "imported": {
@@ -2474,7 +2478,8 @@
                   "line": 178,
                   "name": "HTTPException"
                 }
-              ]
+              ],
+              "symbol": "fastapi.HTTPException"
             },
             {
               "imported": {
@@ -2492,7 +2497,8 @@
                   "line": 183,
                   "name": "HTTPException"
                 }
-              ]
+              ],
+              "symbol": "fastapi.HTTPException"
             },
             {
               "imported": {
@@ -2510,7 +2516,8 @@
                   "line": 188,
                   "name": "HTTPException"
                 }
-              ]
+              ],
+              "symbol": "fastapi.HTTPException"
             },
             {
               "imported": {
@@ -2528,7 +2535,8 @@
                   "line": 200,
                   "name": "HTTPException"
                 }
-              ]
+              ],
+              "symbol": "fastapi.HTTPException"
             },
             {
               "imported": {
@@ -2546,7 +2554,8 @@
                   "line": 205,
                   "name": "Response"
                 }
-              ]
+              ],
+              "symbol": "fastapi.Response"
             },
             {
               "imported": {
@@ -2564,7 +2573,8 @@
                   "line": 211,
                   "name": "HTTPException"
                 }
-              ]
+              ],
+              "symbol": "fastapi.HTTPException"
             },
             {
               "imported": {
@@ -2582,7 +2592,8 @@
                   "line": 212,
                   "name": "Response"
                 }
-              ]
+              ],
+              "symbol": "fastapi.Response"
             },
             {
               "imported": {
@@ -2600,7 +2611,8 @@
                   "line": 227,
                   "name": "HTTPException"
                 }
-              ]
+              ],
+              "symbol": "fastapi.HTTPException"
             }
           ],
           "declaration": {
@@ -2632,7 +2644,8 @@
                   "line": 57,
                   "name": "httpx.post"
                 }
-              ]
+              ],
+              "symbol": "httpx.post"
             },
             {
               "imported": {
@@ -2671,7 +2684,8 @@
                   "line": 33,
                   "name": "nx.DiGraph"
                 }
-              ]
+              ],
+              "symbol": "networkx.DiGraph"
             }
           ],
           "declaration": {
@@ -2719,7 +2733,8 @@
                   "line": 66,
                   "name": "Field"
                 }
-              ]
+              ],
+              "symbol": "pydantic.Field"
             },
             {
               "imported": {
@@ -2732,7 +2747,8 @@
                   "line": 67,
                   "name": "Field"
                 }
-              ]
+              ],
+              "symbol": "pydantic.Field"
             },
             {
               "imported": {
@@ -2745,7 +2761,8 @@
                   "line": 87,
                   "name": "Field"
                 }
-              ]
+              ],
+              "symbol": "pydantic.Field"
             },
             {
               "imported": {
@@ -2758,7 +2775,8 @@
                   "line": 88,
                   "name": "Field"
                 }
-              ]
+              ],
+              "symbol": "pydantic.Field"
             },
             {
               "imported": {
@@ -2771,7 +2789,8 @@
                   "line": 92,
                   "name": "Field"
                 }
-              ]
+              ],
+              "symbol": "pydantic.Field"
             },
             {
               "imported": {
@@ -2784,7 +2803,8 @@
                   "line": 93,
                   "name": "Field"
                 }
-              ]
+              ],
+              "symbol": "pydantic.Field"
             },
             {
               "imported": {
@@ -2797,7 +2817,8 @@
                   "line": 94,
                   "name": "Field"
                 }
-              ]
+              ],
+              "symbol": "pydantic.Field"
             },
             {
               "imported": {
@@ -2810,7 +2831,8 @@
                   "line": 17,
                   "name": "ConfigDict"
                 }
-              ]
+              ],
+              "symbol": "pydantic.ConfigDict"
             },
             {
               "imported": {
@@ -2823,7 +2845,8 @@
                   "line": 55,
                   "name": "Field"
                 }
-              ]
+              ],
+              "symbol": "pydantic.Field"
             },
             {
               "imported": {
@@ -2836,7 +2859,8 @@
                   "line": 56,
                   "name": "Field"
                 }
-              ]
+              ],
+              "symbol": "pydantic.Field"
             },
             {
               "imported": {
@@ -2849,7 +2873,8 @@
                   "line": 57,
                   "name": "Field"
                 }
-              ]
+              ],
+              "symbol": "pydantic.Field"
             },
             {
               "imported": {
@@ -2888,7 +2913,8 @@
                   "line": 64,
                   "name": "yaml.compose"
                 }
-              ]
+              ],
+              "symbol": "yaml.compose"
             },
             {
               "imported": {
@@ -2911,7 +2937,8 @@
                   "line": 39,
                   "name": "yaml.compose"
                 }
-              ]
+              ],
+              "symbol": "yaml.compose"
             },
             {
               "imported": {
@@ -2929,7 +2956,8 @@
                   "line": 85,
                   "name": "yaml.compose_all"
                 }
-              ]
+              ],
+              "symbol": "yaml.compose_all"
             },
             {
               "imported": {
@@ -2962,7 +2990,8 @@
                   "line": 102,
                   "name": "yaml.compose"
                 }
-              ]
+              ],
+              "symbol": "yaml.compose"
             }
           ],
           "declaration": {
@@ -3009,7 +3038,42 @@
                   "line": 58,
                   "name": "Parser"
                 }
-              ]
+              ],
+              "symbol": "tree_sitter.Parser"
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/entrypoints.py",
+                "line": 23
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/pipeline.py",
+                  "line": 87,
+                  "name": "analyse_repo"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 526,
+                  "name": "find_entry_points"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 100,
+                  "name": "python_entry_points"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 57,
+                  "name": "_python_parser"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 58,
+                  "name": "Language"
+                }
+              ],
+              "symbol": "tree_sitter.Language"
             },
             {
               "imported": {
@@ -3042,7 +3106,42 @@
                   "line": 243,
                   "name": "Parser"
                 }
-              ]
+              ],
+              "symbol": "tree_sitter.Parser"
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/entrypoints.py",
+                "line": 23
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/pipeline.py",
+                  "line": 87,
+                  "name": "analyse_repo"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 528,
+                  "name": "find_entry_points"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 305,
+                  "name": "java_entry_points"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 242,
+                  "name": "_java_parser"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 243,
+                  "name": "Language"
+                }
+              ],
+              "symbol": "tree_sitter.Language"
             },
             {
               "imported": {
@@ -3070,7 +3169,37 @@
                   "line": 23,
                   "name": "Parser"
                 }
-              ]
+              ],
+              "symbol": "tree_sitter.Parser"
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/golang.py",
+                "line": 10
+              },
+              "steps": [
+                {
+                  "path": "eval/run.py",
+                  "line": 68,
+                  "name": "main"
+                },
+                {
+                  "path": "core/src/plumb/pipeline.py",
+                  "line": 88,
+                  "name": "analyse_repo"
+                },
+                {
+                  "path": "core/src/plumb/golang.py",
+                  "line": 17,
+                  "name": "analyze_go"
+                },
+                {
+                  "path": "core/src/plumb/golang.py",
+                  "line": 23,
+                  "name": "Language"
+                }
+              ],
+              "symbol": "tree_sitter.Language"
             },
             {
               "imported": {
@@ -3103,7 +3232,8 @@
                   "line": 44,
                   "name": "Parser"
                 }
-              ]
+              ],
+              "symbol": "tree_sitter.Parser"
             },
             {
               "imported": {
@@ -3118,114 +3248,26 @@
                 },
                 {
                   "path": "core/src/plumb/imports.py",
-                  "line": 227,
-                  "name": "java_edges"
+                  "line": 177,
+                  "name": "python_edges"
                 },
                 {
                   "path": "core/src/plumb/imports.py",
-                  "line": 194,
-                  "name": "read_java"
+                  "line": 63,
+                  "name": "python_imports"
                 },
                 {
                   "path": "core/src/plumb/imports.py",
-                  "line": 48,
-                  "name": "_java_parser"
+                  "line": 43,
+                  "name": "_python_parser"
                 },
                 {
                   "path": "core/src/plumb/imports.py",
-                  "line": 49,
-                  "name": "Parser"
-                }
-              ]
-            },
-            {
-              "imported": {
-                "path": "core/src/plumb/javaflow.py",
-                "line": 22
-              },
-              "steps": [
-                {
-                  "path": "core/src/plumb/javaflow.py",
-                  "line": 97,
-                  "name": "tree"
-                },
-                {
-                  "path": "core/src/plumb/javaflow.py",
-                  "line": 47,
-                  "name": "_java_parser"
-                },
-                {
-                  "path": "core/src/plumb/javaflow.py",
-                  "line": 48,
-                  "name": "Parser"
-                }
-              ]
-            },
-            {
-              "imported": {
-                "path": "core/src/plumb/jsimports.py",
-                "line": 22
-              },
-              "steps": [
-                {
-                  "path": "core/src/plumb/jsimports.py",
-                  "line": 113,
-                  "name": "component_imports"
-                },
-                {
-                  "path": "core/src/plumb/jsimports.py",
-                  "line": 72,
-                  "name": "js_imports"
-                },
-                {
-                  "path": "core/src/plumb/jsimports.py",
-                  "line": 53,
-                  "name": "js_parser_for"
-                },
-                {
-                  "path": "core/src/plumb/jsimports.py",
-                  "line": 42,
-                  "name": "_parser"
-                },
-                {
-                  "path": "core/src/plumb/jsimports.py",
                   "line": 44,
-                  "name": "Parser"
+                  "name": "Language"
                 }
-              ]
-            },
-            {
-              "imported": {
-                "path": "core/src/plumb/jsimports.py",
-                "line": 22
-              },
-              "steps": [
-                {
-                  "path": "core/src/plumb/jsimports.py",
-                  "line": 113,
-                  "name": "component_imports"
-                },
-                {
-                  "path": "core/src/plumb/jsimports.py",
-                  "line": 72,
-                  "name": "js_imports"
-                },
-                {
-                  "path": "core/src/plumb/jsimports.py",
-                  "line": 53,
-                  "name": "js_parser_for"
-                },
-                {
-                  "path": "core/src/plumb/jsimports.py",
-                  "line": 42,
-                  "name": "_parser"
-                },
-                {
-                  "path": "core/src/plumb/jsimports.py",
-                  "line": 46,
-                  "name": "Parser"
-                }
-              ]
+              ],
+              "symbol": "tree_sitter.Language"
             },
             {
               "imported": {
@@ -3295,7 +3337,8 @@
                   "line": 23,
                   "name": "tree_sitter_go.language"
                 }
-              ]
+              ],
+              "symbol": "tree_sitter_go.language"
             }
           ],
           "declaration": {
@@ -3342,7 +3385,8 @@
                   "line": 243,
                   "name": "tree_sitter_java.language"
                 }
-              ]
+              ],
+              "symbol": "tree_sitter_java.language"
             },
             {
               "imported": {
@@ -3375,7 +3419,8 @@
                   "line": 49,
                   "name": "tree_sitter_java.language"
                 }
-              ]
+              ],
+              "symbol": "tree_sitter_java.language"
             },
             {
               "imported": {
@@ -3398,7 +3443,8 @@
                   "line": 48,
                   "name": "tree_sitter_java.language"
                 }
-              ]
+              ],
+              "symbol": "tree_sitter_java.language"
             },
             {
               "imported": {
@@ -3426,7 +3472,8 @@
                   "line": 51,
                   "name": "tree_sitter_java.language"
                 }
-              ]
+              ],
+              "symbol": "tree_sitter_java.language"
             }
           ],
           "declaration": {
@@ -3473,7 +3520,8 @@
                   "line": 47,
                   "name": "tree_sitter_javascript.language"
                 }
-              ]
+              ],
+              "symbol": "tree_sitter_javascript.language"
             }
           ],
           "declaration": {
@@ -3520,7 +3568,8 @@
                   "line": 58,
                   "name": "tree_sitter_python.language"
                 }
-              ]
+              ],
+              "symbol": "tree_sitter_python.language"
             },
             {
               "imported": {
@@ -3553,7 +3602,8 @@
                   "line": 44,
                   "name": "tree_sitter_python.language"
                 }
-              ]
+              ],
+              "symbol": "tree_sitter_python.language"
             }
           ],
           "declaration": {
@@ -3600,7 +3650,8 @@
                   "line": 44,
                   "name": "tree_sitter_typescript.language_tsx"
                 }
-              ]
+              ],
+              "symbol": "tree_sitter_typescript.language_tsx"
             },
             {
               "imported": {
@@ -3633,7 +3684,8 @@
                   "line": 46,
                   "name": "tree_sitter_typescript.language_typescript"
                 }
-              ]
+              ],
+              "symbol": "tree_sitter_typescript.language_typescript"
             }
           ],
           "declaration": {
@@ -3660,7 +3712,8 @@
                   "line": 24,
                   "name": "typer.Typer"
                 }
-              ]
+              ],
+              "symbol": "typer.Typer"
             },
             {
               "imported": {
@@ -3678,7 +3731,8 @@
                   "line": 29,
                   "name": "typer.echo"
                 }
-              ]
+              ],
+              "symbol": "typer.echo"
             },
             {
               "imported": {
@@ -3696,7 +3750,8 @@
                   "line": 30,
                   "name": "typer.Exit"
                 }
-              ]
+              ],
+              "symbol": "typer.Exit"
             },
             {
               "imported": {
@@ -3719,7 +3774,8 @@
                   "line": 123,
                   "name": "typer.echo"
                 }
-              ]
+              ],
+              "symbol": "typer.echo"
             },
             {
               "imported": {
@@ -3742,7 +3798,8 @@
                   "line": 124,
                   "name": "typer.Exit"
                 }
-              ]
+              ],
+              "symbol": "typer.Exit"
             },
             {
               "imported": {
@@ -3765,7 +3822,8 @@
                   "line": 129,
                   "name": "typer.echo"
                 }
-              ]
+              ],
+              "symbol": "typer.echo"
             },
             {
               "imported": {
@@ -3788,7 +3846,8 @@
                   "line": 131,
                   "name": "typer.echo"
                 }
-              ]
+              ],
+              "symbol": "typer.echo"
             },
             {
               "imported": {
@@ -3801,7 +3860,8 @@
                   "line": 319,
                   "name": "typer.Typer"
                 }
-              ]
+              ],
+              "symbol": "typer.Typer"
             }
           ],
           "declaration": {

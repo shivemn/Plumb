@@ -96,13 +96,45 @@ paths, symbols and test names stay out of OSV requests.
   covers npm locks, uv, Poetry, Cargo and Composer.
 - **No import observed** and **Not traced** do not rule out use.
 
-Source tracing covers common top-level Python, JavaScript, TypeScript and
-Go imports. It uses the nearest matching project folder and the same source
+### Function checks
+
+After a version match Plumb compares the saved call targets locally with
+each advisory's package-specific function metadata. The comparison uses
+the original qualified name when an import was renamed. OSV receives no
+additional requests for this step. See the [OSV schema](https://ossf.github.io/osv-schema/),
+[Go symbols](https://go.dev/security/vuln/database#schema) and
+[RustSec function paths](https://docs.rs/rustsec/latest/src/rustsec/osv/advisory.rs.html).
+
+- **Listed function called** links to a static call matching a structured
+  symbol. Verify the overload, platform, caller and input conditions.
+- **Possible listed call** uses a namespace inferred from a broad import.
+  Verify the binding in your build before attributing it to the package.
+- **Call mentioned in text** links to a qualified identifier quoted in the
+  advisory. This can describe a workaround, so review the original record.
+- **No listed call observed** applies only to the retained examples.
+  **No function information** means there was no usable list or matching
+  qualified reference. Neither result clears the version warning.
+
+| Language | Version evidence | Common source evidence |
+| --- | --- | --- |
+| Java | Maven or Gradle | Class imports, static imports, constructors and methods |
+| C# | NuGet packages.lock.json | Namespace imports, aliases, static calls and constructors |
+| Rust | Cargo.lock or exact Cargo.toml pins | Crate paths, grouped imports and aliases |
+| PHP | Composer | PSR-4 prefixes from composer.lock, class and function imports |
+| Ruby | Gemfile.lock | Literal require statements and matching constants |
+| Python, JavaScript, TypeScript, Go | Python pins, npm ecosystem pins or go.mod | Import aliases and qualified calls |
+
+Package names and code namespaces can differ. Plumb uses conventions and
+selected mappings, skips ambiguous bindings and marks broad namespace
+inferences. The new languages support same-file wrapper examples when
+the caller and callee can be identified. Cross-file callers remain limited
+to the existing Python, JavaScript, TypeScript and Go resolvers.
+Source tracing uses the nearest matching project folder and the same source
 sample as the call examples. It retains up to 12 sites per package group
 and 600 overall. Import-to-distribution aliases are best effort. Dynamic
 imports, callbacks, re-exports, platform markers and runtime dispatch can
-leave gaps. This is package use evidence, not proof that a particular
-vulnerable operation runs. Other ecosystems retain version checks.
+leave gaps. Plumb never executes the analyzed project. A static name match
+cannot establish whether the affected behavior runs in a deployment.
 
 ## What the dependency check covers
 

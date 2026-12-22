@@ -1,7 +1,7 @@
 // All source evidence stays in the report. OSV only receives public package coordinates.
 import {githubFile, h, plural} from "./common.js";
 
-const supported = new Set(["npm", "PyPI", "Go"]);
+const supported = new Set(["npm", "PyPI", "Go", "Maven", "NuGet", "Packagist", "RubyGems", "crates.io"]);
 
 export function usageFor(inventory,pin) {
   const paths=new Set(pin.sources.map(s=>s.path));
@@ -11,7 +11,8 @@ export function usageFor(inventory,pin) {
   const sites=traces.flatMap(t=>t.sites);
   const calls=sites.filter(s=>s.steps.length);
   const ambiguous=traces.some(t=>t.ambiguous);
-  const label=ambiguous ? "Version uncertain" : calls.length ? "Direct call" :
+  const label=ambiguous ? "Version uncertain" : calls.length ?
+    calls.every(site=>site.inferred) ? "Possible call" : "Direct call" :
     sites.length ? "Import only" : parents.length ? "Lockfile parent found" :
     !inventory.scanned || !supported.has(pin.ecosystem) ? "Not traced" : "No import observed";
   return {traces,parents,sites,calls,ambiguous,label};
@@ -26,7 +27,8 @@ function link(ctx,place,label) {
 function traceRow(ctx,site) {
   const last=site.steps.at(-1);
   return h("li",{},
-    h("div",{class:"import-site"},"Import ",link(ctx,site.imported)),
+    h("div",{class:"import-site"},site.qualified?"Qualified call ":"Import ",link(ctx,site.imported)),
+    site.symbol ? h("div",{class:"note",text:(site.inferred?"Possible target · ":"Target · ")+site.symbol}) : null,
     last ? h("div",{class:"call-steps"},site.steps.map((s,i)=>[
       i ? h("span",{"aria-hidden":"true",text:" → "}) : null,
       link(ctx,s,(s.path!==site.steps[i-1]?.path && s.path!==site.imported.path
@@ -38,7 +40,7 @@ export function sourceEvidence(ctx,pin,use) {
   const inventory=ctx.views.packages;
   const info=use.ambiguous ?
     "Multiple versions share this project. Confirm which release resolves at each import before attributing a match." :
-    use.calls.length ? "Static calls to the package. These links do not establish that the affected behavior runs." :
+    use.calls.length ? "Static call sites cannot establish runtime exposure. Verify overloads and inputs." :
     use.sites.length ? "An import can load code even when no direct call is visible." :
     use.label==="Not traced" ? "No supported source trace for this dependency in this report." :
     "No direct import found in the scanned files. Dynamic, generated or indirect use may be missing.";
@@ -52,13 +54,15 @@ export function sourceEvidence(ctx,pin,use) {
   const last=use.calls[0]?.steps.at(-1);
   return h("div",{class:"source-evidence"},
     h("p",{class:"note",text:info}),
+    use.sites.length && ["Maven","NuGet","RubyGems","Packagist"].includes(pin.ecosystem)
+      ? h("p",{class:"note",text:"Package inferred from imports and namespaces. Verify the binding in your build."}) : null,
     use.parents.length ? h("p",{},"Lockfile parents by package name · ",
       use.parents.map((p,i)=>[i?", ":"",h("code",{text:p})]),
       ". Check which parent selects this version before updating it.") : null,
     declarations.length ? h("p",{},"Direct declaration · ",
       declarations.map((d,i)=>[i?", ":"",link(ctx,d)])) : null,
     use.sites.length ? h("details",{class:"trace-files",open:use.sites.length<=3},
-      h("summary",{text:plural(paths.size,"importing file")+" · "+plural(use.calls.length,"call site")}),
+      h("summary",{text:plural(paths.size,"source file")+" · "+plural(use.calls.length,"call site")}),
       h("ol",{},use.sites.map(s=>traceRow(ctx,s)))) : null,
     last ? h("p",{},"After updating, verify ",link(ctx,last,last.name+" in "+last.path),
       new Set(targets).size>1 ? " and the other calls shown above." : ".") : null,

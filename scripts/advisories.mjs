@@ -1,7 +1,7 @@
 // Pure fixture tests for OSV query ordering, aliases, remediation and failure states.
 import {usageFor, remediation} from "../web/assets/usage.js";
 import assert from "node:assert/strict";
-import {checkVersions, releases} from "../web/assets/advisories.js";
+import {affectedFunctions, checkVersions, releases} from "../web/assets/advisories.js";
 
 const pin={ecosystem:"npm", name:"demo",version:"1.0.0",path:"package-lock.json",locked:true};
 const other={...pin,ecosystem:"PyPI",path:"requirements.txt",locked:false};
@@ -21,6 +21,35 @@ const uncertain=usageFor({traces:[{...scoped,ambiguous:true}]},pins[0]);
 assert.equal(uncertain.label,"Version uncertain");
 assert.match(remediation(pins[0],"2.0.0",uncertain),/Resolve the version/);
 assert.equal(usageFor({traces:[{...scoped,sites:[{steps:[]}]}]},pins[0]).label,"Import only");
+function compare(ecosystem,name,metadata,symbol,extra={}) {
+  const pkg={ecosystem,name};
+  const doc={affected:[{package:pkg,ecosystem_specific:metadata}],...extra};
+  return affectedFunctions(doc,{...pkg,version:"1.0.0"},{calls:[{symbol}]});
+}
+const goMeta={imports:[{path:"example.org/lib/io",symbols:["Read"]}]};
+assert.equal(compare("Go","example.org/lib",goMeta,"example.org/lib/io.Read").hits.length,1);
+assert.equal(compare("Go","example.org/lib",goMeta,"example.org/lib/other.Read").hits.length,0);
+assert.equal(compare("Go","example.org/lib",goMeta,undefined).label,"No resolved call to compare");
+const rustMeta={affects:{functions:["example_lib::io::read"]}};
+assert.equal(compare("crates.io","example-lib",rustMeta,"example_lib.io.read").hits.length,1);
+assert.equal(compare("crates.io","example-lib",rustMeta,"example_lib.io.Read").hits.length,0);
+for (const [eco,symbol] of [["Maven","org.demo.Parser.read"],["NuGet","Demo.Json.Parse"],
+    ["Packagist","Vendor.Tools.Reader.load"],["RubyGems","Demo.Client.fetch"]]) {
+  const metadata={affected_functions:[symbol]};
+  assert.equal(compare(eco,"demo",metadata,symbol).hits.length,1);
+  assert.equal(compare(eco,"demo",metadata,symbol+"More").hits.length,0);
+  const hint=compare(eco,"demo",{},symbol,{details:"Review "+String.fromCharCode(96)+symbol+"()"+String.fromCharCode(96)});
+  assert(hint.hint && !hint.listed);
+  assert.equal(compare(eco,"demo",{},symbol,{details:"Review read()"}).hits.length,0);
+  assert.equal(compare(eco,"demo",metadata,symbol,{affected:[]}).hits.length,0);
+}
+const sample={package:{name:"demo",ecosystem:"npm"},ecosystem_specific:{affected_functions:["demo.load"]}};
+const matchCall={calls:[{symbol:"demo.load",inferred:true}]};
+assert.equal(affectedFunctions({affected:[sample]},pin,matchCall).label,"Possible listed call");
+assert.equal(affectedFunctions({affected:[sample,sample]},pin,matchCall).hits.length,0);
+assert.equal(affectedFunctions({affected:[sample]},pin,{...matchCall,ambiguous:true}).hits.length,0);
+assert.equal(affectedFunctions({affected:[{...sample,versions:["0.1.0"]}]},pin,matchCall).hits.length,0);
+assert.equal(affectedFunctions({affected:[sample]},other,matchCall).hits.length,0);
 const issue={id:"GHSA-test-test-test"};
 const record={...issue, affected:[
   {package:{name:"demo",ecosystem:"PyPI"},ranges:[{type:"ECOSYSTEM",events:[{fixed:"1.0.1"}]}]},

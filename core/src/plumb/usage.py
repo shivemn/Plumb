@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
-from dataclasses import dataclass
 from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
 
@@ -17,6 +16,7 @@ from plumb.imports import Edge, python_tree_imports
 from plumb.inventory import Category, FileInfo
 from plumb.jsimports import JsResolver
 from plumb.jsmodules import FUNCTIONS, body_nodes, shadowed
+from plumb.language_usage import ECOSYSTEMS, Binding, Key, Namespaces, trace
 from plumb.model import (
     Ecosystem,
     PackageInventory,
@@ -30,7 +30,6 @@ from plumb.model import (
 if TYPE_CHECKING:
     from plumb.insights import Link
 
-type Key = tuple[Ecosystem, str, str]  # ecosystem, dependency, project directory
 type Function = tuple[str, int, str]
 MAX_SITES = 600
 MAX_PER_GROUP = 12
@@ -51,42 +50,36 @@ PY_MODULES = {
 }
 
 
-@dataclass(frozen=True)
-class Binding:
-    group: Key
-    line: int
-    local: str
-
-
-def _js_names(node: Node) -> list[str]:
-    result: list[str] = []
+def _js_names(node: Node) -> list[tuple[str, str]]:
+    result: list[tuple[str, str]] = []
     for item in walk(node):
         if item.type == "import_specifier" and not re.match(r"type\s", text(item)):
-            result.append(
-                text(item.child_by_field_name("alias") or item.child_by_field_name("name"))
-            )
+            name = text(item.child_by_field_name("name"))
+            result.append((text(item.child_by_field_name("alias")) or name, name))
         if (
             item.type == "identifier"
             and item.parent
             and item.parent.type in {"namespace_import", "import_clause"}
         ):
-            result.append(text(item))
+            result.append((text(item), ""))
     return result
 
 
-def _local_names(node: Node | None) -> list[str]:
+def _local_names(node: Node | None) -> list[tuple[str, str]]:
     if not node:
         return []
     if node.type == "identifier":
-        return [text(node)]
+        return [(text(node), "")]
     if node.type != "object_pattern":
         return []
-    names: list[str] = []
+    names: list[tuple[str, str]] = []
     for child in node.named_children:
         if child.type == "shorthand_property_identifier_pattern":
-            names.append(text(child))
+            names.append((text(child), text(child)))
         elif child.type == "pair_pattern":
-            names.append(text(child.child_by_field_name("value")))
+            names.append(
+                (text(child.child_by_field_name("value")), text(child.child_by_field_name("key")))
+            )
     return names
 
 
@@ -121,6 +114,9 @@ class UsageIndex:
         self.groups: dict[Key, list[PackagePin]] = defaultdict(list)
         for pin in inventory.pins:
             self.groups[pin.ecosystem, pin.name, str(PurePosixPath(pin.path).parent)].append(pin)
+        self.registry = Namespaces(self.groups)
+        ecosystems_present = {p.ecosystem for p in inventory.pins}
+        self.languages = {lang for lang, eco in ECOSYSTEMS.items() if eco in ecosystems_present}
         self.declarations: dict[Key, Place] = {}
         ecosystems: dict[str, Ecosystem] = {"npm": "npm", "python": "PyPI", "maven": "Maven"}
         for dep in deps:
@@ -131,10 +127,12 @@ class UsageIndex:
                     self.declarations.setdefault(key, Place(path=dep.path, line=dep.line))
         self.internal = {(e.source, e.line) for e in edges}
         self.sources = {
-            f.path for f in files if f.language in LANGUAGES and f.category == Category.SOURCE
+            f.path
+            for f in files
+            if f.language in LANGUAGES | self.languages and f.category == Category.SOURCE
         }
         self.scanned = 0
-        self.sites: dict[Key, dict[tuple[str, int], UsageSite]] = defaultdict(dict)
+        self.sites: dict[Key, dict[tuple[str, int, str], UsageSite]] = defaultdict(dict)
         self.incoming: dict[Function, list[tuple[Function, int]]] = defaultdict(list)
         self.count = 0
         self.limited = False
@@ -160,9 +158,12 @@ class UsageIndex:
             if not group:
                 continue
             names = imp.local_names or imp.names or (module,)
-            result.extend(
-                Binding(group, imp.line, local) for local in names if local.isidentifier()
-            )
+            for i, local in enumerate(names):
+                target = imp.module if imp.local_names else module
+                if imp.names:
+                    target = imp.module + "." + imp.names[i]
+                if local.isidentifier():
+                    result.append(Binding(group, imp.line, local, target))
         return result
 
     def _javascript(self, path: str, root: Node, resolver: JsResolver) -> list[Binding]:
@@ -201,7 +202,7 @@ class UsageIndex:
         path: str,
         node: Node,
         spec: str,
-        names: list[str],
+        names: list[tuple[str, str]],
         resolver: JsResolver,
     ) -> None:
         if not spec or spec.startswith((".", "/", "node:", "#")) or resolver.resolve(path, spec):
@@ -210,7 +211,10 @@ class UsageIndex:
         group = self._nearest(path, "npm", package)
         if group:
             result.extend(
-                Binding(group, node.start_point.row + 1, name) for name in (names or [""])
+                Binding(
+                    group, node.start_point.row + 1, name, spec + ("." + symbol if symbol else "")
+                )
+                for name, symbol in (names or [("", "")])
             )
 
     def _go(self, path: str, root: Node) -> list[Binding]:
@@ -235,28 +239,41 @@ class UsageIndex:
                                 group,
                                 item.start_point.row + 1,
                                 local if local not in {"_", "."} else "",
+                                spec,
                             )
                         )
                         break
                     module = module.rpartition("/")[0]
         return result
 
-    def _record(self, b: Binding, path: str, steps: list[UsageStep]) -> None:
+    def _record(
+        self, b: Binding, path: str, steps: list[UsageStep], symbol: str | None = None
+    ) -> None:
         sites = self.sites[b.group]
         # Keep one import-only row per file until calls give stronger evidence.
-        if steps and (path, 0) in sites:
-            del sites[path, 0]
+        if steps and (path, 0, "") in sites:
+            del sites[path, 0, ""]
             self.count -= 1
-        key = (path, steps[-1].line if steps else 0)
+        key = (path, steps[-1].line if steps else 0, symbol or "")
         if key in sites:
             return
         if self.count >= MAX_SITES or len(sites) >= MAX_PER_GROUP:
             self.limited = True
             return
-        sites[key] = UsageSite(imported=Place(path=path, line=b.line), steps=steps)
+        sites[key] = UsageSite(
+            imported=Place(path=path, line=b.line),
+            steps=steps,
+            symbol=symbol,
+            qualified=b.qualified,
+            inferred=b.local in {"*", "!"},
+        )
         self.count += 1
 
     def scan(self, info: FileInfo, root: Node, resolver: JsResolver) -> None:
+        if info.language in self.languages:
+            self.scanned += 1
+            self._extra(info.path, info.language or "", root)
+            return
         if info.language not in LANGUAGES:
             return
         self.scanned += 1
@@ -354,7 +371,33 @@ class UsageIndex:
             if not fn and info.language == "python" and line < bound.line:
                 continue
             frames.append(UsageStep(path=path, line=line, name=callee))
-            self._record(bound, path, frames)
+            symbol = bound.target + callee[len(name) :]
+            self._record(bound, path, frames, symbol)
+
+    def _extra(self, path: str, language: str, root: Node) -> None:
+        imports, calls = trace(root, path, language, self.registry)
+        for b in imports:
+            self._record(b, path, [])
+        definitions: dict[str, Function | None] = {}
+        for fn in walk(root):
+            if fn.type in {"method_declaration", "function_definition", "method", "function_item"}:
+                name = _symbol(fn)
+                definitions[name] = (
+                    (path, fn.start_point.row + 1, name) if name not in definitions else None
+                )
+        for call in calls:
+            line = call.node.start_point.row + 1
+            scope = call.scope
+            steps: list[UsageStep] = []
+            if scope:
+                caller = (path, scope.start_point.row + 1, _symbol(scope))
+                target = definitions.get(call.name)
+                if not call.binding and target and caller[2] != "(callback)":
+                    self.incoming[target].append((caller, line))
+                steps.append(UsageStep(path=path, line=caller[1], name=caller[2]))
+            if call.binding:
+                steps.append(UsageStep(path=path, line=line, name=call.name))
+                self._record(call.binding, path, steps, call.symbol)
 
     def connect(self, links: list[Link]) -> None:
         # Join by definition file, line and symbol. Never infer callers from spelling alone.
@@ -381,7 +424,7 @@ class UsageIndex:
             current, line = previous
             visited.add(current)
             prefix.insert(0, UsageStep(path=current[0], line=line, name=current[2]))
-        return UsageSite(imported=site.imported, steps=prefix + site.steps)
+        return site.model_copy(update={"steps": prefix + site.steps})
 
     def result(self) -> PackageInventory:
         traces: list[PackageTrace] = []

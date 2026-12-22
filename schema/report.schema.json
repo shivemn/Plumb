@@ -576,6 +576,13 @@
           },
           "title": "Parents",
           "type": "array"
+        },
+        "namespaces": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Namespaces",
+          "type": "array"
         }
       },
       "required": [
@@ -950,6 +957,28 @@
           },
           "title": "Steps",
           "type": "array"
+        },
+        "symbol": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Symbol"
+        },
+        "qualified": {
+          "default": false,
+          "title": "Qualified",
+          "type": "boolean"
+        },
+        "inferred": {
+          "default": false,
+          "title": "Inferred",
+          "type": "boolean"
         }
       },
       "required": [

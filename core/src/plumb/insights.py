@@ -18,6 +18,7 @@ from plumb.imports import Edge
 from plumb.inventory import Category, FileInfo
 from plumb.jsimports import JsResolver
 from plumb.jsmodules import Modules, body_nodes, shadowed
+from plumb.language_usage import ECOSYSTEMS, extra_parsers
 from plumb.model import FileEvidence
 from plumb.usage import UsageIndex
 from plumb.workspaces import Record
@@ -193,6 +194,10 @@ def examples(
 ) -> tuple[list[Record], list[Record]]:
     """One analysis-local index. The byte and file budgets limit additional parsing."""
     supported = {"javascript", "typescript", "python", "java", "go"}
+    enabled: set[str] = set()
+    if usage and usage.enabled:
+        enabled = usage.languages
+        supported.update(enabled)
     sources = [
         f
         for f in files
@@ -210,6 +215,8 @@ def examples(
         "go": Parser(Language(tree_sitter_go.language())),
         "java": Parser(Language(tree_sitter_java.language())),
     }
+    if enabled - {"java"}:
+        parsers.update(extra_parsers())
     focus = {step.path for flow in flows for step in flow.steps}
     targets = {e.target for e in edges}
     # Each Go edge is already resolved to a unique qualified package function.
@@ -252,6 +259,9 @@ def examples(
                 bindings = _python_targets(py, path)
             else:
                 root = parsers[language].parse((repo / path).read_bytes()).root_node
+            if language in ECOSYSTEMS and language != "java" and usage:
+                usage.scan(info, root, resolver)
+                continue
             for fn in walk(root):
                 if fn.type in {"function_definition", "function_declaration", "method_declaration"}:
                     functions.append((text(fn.child_by_field_name("name")), fn))

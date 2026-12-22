@@ -149,22 +149,114 @@ function guidance(m,use) {
   return target + " " + remediation(pin,upgrade,use) + " Run tests and recheck the new commit.";
 }
 
+// Compare advisory symbols locally, after the package version check.
+// A textual reference is only a review hint. It could even describe the workaround.
+function normalize(value) {
+  if (typeof value!=="string" || value.length>300) return "";
+  const symbol=value.trim().replace(/\(\)$/,"").replace(/^\\/,"")
+    .replace(/::|->|\\|#/g,".");
+  return /^[\w@$/-]+(?:\.[\w$/-]+)*$/.test(symbol) ? symbol : "";
+}
+
+const list=value=>Array.isArray(value)?value.slice(0,200):[];
+
+function names(item,eco) {
+  const symbols=new Set();
+  const data=item.ecosystem_specific;
+  const add=value=>{
+    const symbol=normalize(value);
+    if(symbol && symbols.size<300) symbols.add(symbol);
+  };
+  if(eco==="Go") {
+    for(const entry of list(data?.imports)) {
+      if(typeof entry?.path!=="string" || entry.path.length>200) continue;
+      for(const name of list(entry.symbols)) {
+        if(typeof name==="string" && name.length<100) add(entry.path+"."+name);
+      }
+    }
+  }
+  if(eco==="crates.io") {
+    for(const name of list(data?.affects?.functions)) add(name);
+  }
+  for(const field of [data?.affected_functions,item.database_specific?.affected_functions]) {
+    for(const name of list(field)) add(name);
+  }
+  return symbols;
+}
+
+export function affectedFunctions(doc,pin,use) {
+  const affected=(Array.isArray(doc.affected)?doc.affected:[]).filter(a=>a?.package?.ecosystem===pin.ecosystem &&
+    typeof a.package.name==="string" && normal(pin.ecosystem,a.package.name)===normal(pin.ecosystem,pin.name));
+  const unknown={label:"No function information",hits:[]};
+  if(doc.missing) return {...unknown,label:"Advisory details unavailable"};
+  if(!affected.length) return unknown;
+  // A package-level query doesn't tell us which of several affected entries matched.
+  if(affected.length!==1 || use.ambiguous) return {...unknown,label:"Function attribution uncertain"};
+  const item=affected[0];
+  if(Array.isArray(item.versions) && item.versions.length && !item.versions.includes(pin.version) &&
+      !item.ranges?.length) return {...unknown,label:"Function attribution uncertain"};
+  const symbols=names(item,pin.ecosystem);
+  const known=use.calls.filter(s=>s.symbol);
+  if(symbols.size) {
+    const hits=known.filter(s=>symbols.has(s.symbol));
+    const label=hits.length ? hits.every(s=>s.inferred) ? "Possible listed call" : "Listed function called" :
+      known.length ? "No listed call observed" : "No resolved call to compare";
+    return {label,hits,listed:[...symbols].slice(0,5)};
+  }
+  if(doc.affected.length!==1 || !known.length) return unknown;
+  // Only consider explicitly qualified identifiers, never bare verbs or code blocks.
+  const description=[doc.summary,doc.details].filter(s=>typeof s==="string")
+    .map(s=>s.slice(0,16000)).join("\n").replace(/```[\s\S]*?```/g,"");
+  const mentions=new Set();
+  for(const match of description.matchAll(/`([^`\n]{1,300})`/g)) {
+    const name=normalize(match[1]);
+    if(name.includes(".")) mentions.add(name);
+  }
+  const hits=known.filter(s=>mentions.has(s.symbol) ||
+    (s.symbol.split(".").length>2 && mentions.has(s.symbol.split(".").slice(-2).join("."))));
+  return hits.length ? {label:"Call mentioned in text",hits,hint:true} : unknown;
+}
+
+function functionEvidence(ctx,check) {
+  return h("div",{class:"function-evidence"},
+    h("strong",{text:check.label}),
+    check.hint ? h("span",{text:" · Review the context. A mention may describe a workaround."}) : null,
+    check.hits.some(s=>s.inferred) ? h("span",{text:" · Confirm inferred namespaces."}) : null,
+    !check.hits.length && check.listed ? h("span",{text:" · "+check.listed.join(", ")}) : null,
+    check.hits.slice(0,6).map(site=>{
+      const last=site.steps.at(-1);
+      return h("a",{href:githubFile(ctx.repo,last.path,last.line),
+        text:site.symbol+" · "+last.path+" L"+last.line});
+    }));
+}
+
 function result(ctx,m) {
   const {pin,active} = m;
   const use=usageFor(ctx.views.packages,pin);
   const docs = h("div",{class:"advisory-links"});
+  const matchedCalls=new Set();
   for (const doc of active) {
+    const check=affectedFunctions(doc,pin,use);
+    if (check.listed) for (const site of check.hits) matchedCalls.add(site);
     const cve = doc.aliases?.find?.(s=>typeof s==="string" && s.startsWith("CVE-"));
     const title = doc.summary || cve;
     docs.append(h("a",{href:"https://osv.dev/vulnerability/"+encodeURIComponent(doc.id),
       text:doc.id+(title ? " · "+String(title).slice(0,160) : "")+" ↗"}));
+    docs.append(functionEvidence(ctx,check));
+  }
+  const listed=[...matchedCalls].some(s=>!s.inferred);
+  // Point the verification step at the relevant call even if other methods appeared first.
+  if (matchedCalls.size) {
+    const rank=s=>matchedCalls.has(s)?(s.inferred?1:0):2;
+    use.calls.sort((a,b)=>rank(a)-rank(b));
+    use.sites.sort((a,b)=>rank(a)-rank(b));
   }
   const links = pin.sources.map(source=>h("a",{href:githubFile(ctx.repo,source.path),
     text:(source.locked?"Locked · ":"Declared · ")+source.path}));
   return h("details",{class:"package-match"},
     h("summary",{},h("strong",{text:pin.name+" "+pin.version}),
       h("span",{text:pin.ecosystem+" · "+active.length+(m.partial?"+":"")+" records"}),
-      h("span",{class:"usage-label",text:use.label}),
+      h("span",{class:"usage-label",text:listed?"Listed function called":matchedCalls.size?"Possible listed call":use.label}),
       h("span",{class:"upgrade",text:m.upgrade?"Review "+m.upgrade:"Review manually"})),
     h("div",{class:"package-sources"},links), h("p",{text:guidance(m,use)}),sourceEvidence(ctx,pin,use),docs);
 }

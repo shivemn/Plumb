@@ -71,6 +71,7 @@ try {
       }
       return route.fulfill({headers,json:{id:"GHSA-aaaa-bbbb-cccc", summary:"Mock dependency advisory",
         affected:[{package:{name:"sample",ecosystem:"npm"},
+          ecosystem_specific:{affected_functions:["sample.read"]},
           ranges:[{type:"SEMVER",events:[{introduced:"0"},{fixed:"1.0.1"}]}]}]}});
     }
     if (u.hostname === "api.github.com") {
@@ -125,7 +126,9 @@ try {
         path:"package-lock.json",locked:true}],unresolved:1,skipped:0,truncated:false,
         scanned:2,traces:[{ecosystem:"npm",name:"sample",manifests:["package-lock.json"],
           declaration:{path:"package.json",line:7},ambiguous:false,sites:[
-            {imported:{path:"lib.js",line:2},steps:[{path:"app.js",line:8,name:"main"},
+            {imported:{path:"other.js",line:1},symbol:"sample.other",
+              steps:[{path:"other.js",line:2,name:"sample.other"}]},
+            {imported:{path:"lib.js",line:2},symbol:"sample.read",steps:[{path:"app.js",line:8,name:"main"},
              {path:"lib.js",line:6,name:"run"},{path:"lib.js",line:7,name:"sample.read"}]}
           ]}]};
       const analysis={...saved,views:{...saved.views,packages}};
@@ -304,9 +307,15 @@ try {
   await page.locator(".package-match > summary").click();
   await page.getByText(/Review an upgrade to 1.0.1/).waitFor();
   assert((await page.locator(".package-sources a").getAttribute("href")).includes(saved.repo.commit));
-  assert.equal(await page.locator(".advisory-links a").count(),1);
+  assert.equal(await page.locator(".advisory-links > a").count(),1);
+  assert.equal(await page.locator(".package-match .usage-label").innerText(),"Listed function called");
+  const affectedCall=page.locator(".function-evidence a");
+  assert((await affectedCall.getAttribute("href")).endsWith("/lib.js#L7"));
+  assert.match(await affectedCall.innerText(),/sample.read/);
   await page.getByText("Matched · sample 1.0.0").waitFor();
-  const trace=page.locator(".package-match .call-steps a");
+  const trace=page.locator(".package-match .call-steps").first().locator("a");
+  const verify=page.locator(".package-match .source-evidence p").filter({hasText:"After updating"}).locator("a");
+  assert((await verify.getAttribute("href")).endsWith("/lib.js#L7"));
   assert.equal(await trace.count(),3);
   assert.match(await trace.first().innerText(),/app\.js.*main/);
   assert((await trace.first().getAttribute("href")).endsWith("/app.js#L8"));
@@ -319,7 +328,7 @@ try {
   // The details toggle event mounts the evidence asynchronously.
   const inventorySteps=page.locator(".release-list .call-steps a");
   await inventorySteps.first().waitFor();
-  assert.equal(await inventorySteps.count(),3);
+  assert.equal(await inventorySteps.count(),4);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   const liveURL = page.url();
   job.report_url = "/report";

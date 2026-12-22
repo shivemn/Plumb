@@ -266,6 +266,7 @@ class PackagePin(Strict):
     path: str
     locked: bool
     parents: list[str] = Field(default_factory=list[str])
+    namespaces: list[str] = Field(default_factory=list[str])
 
 
 class UsageStep(Strict):
@@ -277,6 +278,9 @@ class UsageStep(Strict):
 class UsageSite(Strict):
     imported: Place
     steps: list[UsageStep]
+    symbol: str | None = None
+    qualified: bool = False
+    inferred: bool = False
 
 
 class PackageTrace(Strict):
