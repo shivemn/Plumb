@@ -27,6 +27,7 @@ from plumb.packages import package_inventory
 from plumb.publicapi import PublicApi
 from plumb.source import Checkout, Limits, fetch
 from plumb.system import Clue, Migrations, System, find_migrations, find_settings, find_system
+from plumb.usage import UsageIndex
 from plumb.workspaces import discover
 
 
@@ -106,7 +107,9 @@ def analyse_repo(
     say("Tracing requests through the code")
     flows = trace_flows(checkout.path, files, entry_points, resolver)
     say("Following calls and checking decisions")
-    calls, rules = examples(checkout.path, files, resolver, flows, edges, go_targets)
+    packages = package_inventory(checkout.path, inventory)
+    usage = UsageIndex(packages, deps, files, edges)
+    calls, rules = examples(checkout.path, files, resolver, flows, edges, go_targets, usage)
     api = None
     if decision.kind is RepoKind.LIBRARY:
         api = find_public_api(checkout.path, files, edges, checkout.name)
@@ -155,5 +158,5 @@ def analyse_repo(
         api,
         flows,
         oversized=oversized,
-        packages=package_inventory(checkout.path, inventory),
+        packages=usage.result(),
     )

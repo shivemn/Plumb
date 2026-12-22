@@ -189,14 +189,67 @@ def _go(text: str) -> Iterator[Row]:
         yield "Go", name, "" if name in replaced else version.removeprefix("v")
 
 
-def _rows(file: str, text: str) -> Iterator[Row]:
+def _parents(file: str, data: dict[str, object], parents: dict[str, set[str]]) -> None:
+    """Declared parent names, not proof that a particular branch executes."""
+
+    def add(child: str, parent: str) -> None:
+        if not _NAME.fullmatch(child) or not _NAME.fullmatch(parent) or child == parent:
+            return
+        if file in {"uv.lock", "poetry.lock"}:
+            child = re.sub(r"[-_.]+", "-", child).lower()
+            parent = re.sub(r"[-_.]+", "-", parent).lower()
+        values = parents.setdefault(child, set())
+        if len(values) < 6:
+            values.add(parent)
+
+    if file in {"package-lock.json", "npm-shrinkwrap.json"}:
+        for key, raw in _obj(data.get("packages")).items():
+            if "node_modules/" not in key:
+                continue
+            pkg = _obj(raw)
+            parent = _str(pkg.get("name")) or key.rsplit("node_modules/", 1)[-1]
+            for child in _obj(pkg.get("dependencies")):
+                add(child, parent)
+        if "packages" not in data:
+            stack = list(_obj(data.get("dependencies")).items())
+            while stack:
+                parent, raw = stack.pop()
+                for child in _obj(_obj(raw).get("requires")):
+                    add(child, parent)
+                stack.extend(_obj(_obj(raw).get("dependencies")).items())
+    elif file in {"uv.lock", "poetry.lock", "Cargo.lock"}:
+        for raw in _list(data.get("package")):
+            package = _obj(raw)
+            source = package.get("source")
+            if file == "uv.lock" and "registry" not in _obj(source):
+                continue
+            if file == "Cargo.lock" and not source:
+                continue
+            parent = _str(package.get("name"))
+            deps = package.get("dependencies")
+            for dep in _list(deps):
+                add(_str(_obj(dep).get("name")) or _str(dep).partition(" ")[0], parent)
+            for dep in _obj(deps):
+                add(dep, parent)
+    elif file == "composer.lock":
+        for group in ("packages", "packages-dev"):
+            for raw in _list(data.get(group)):
+                for child in _obj(_obj(raw).get("require")):
+                    add(child, _str(_obj(raw).get("name")))
+
+
+def _rows(file: str, text: str, parents: dict[str, set[str]]) -> Iterator[Row]:
     if file.endswith(".json") or file in {"composer.lock", "Pipfile.lock"}:
         data: object = json.loads(text)
         if not isinstance(data, dict):
             raise ValueError("expected object")
-        yield from _json(file, cast(dict[str, object], data))
+        payload = cast(dict[str, object], data)
+        _parents(file, payload, parents)
+        yield from _json(file, payload)
     elif file.endswith(".toml") or file in {"uv.lock", "poetry.lock", "Cargo.lock"}:
-        yield from _toml(file, tomllib.loads(text))
+        payload = tomllib.loads(text)
+        _parents(file, payload, parents)
+        yield from _toml(file, payload)
     elif file == "go.mod":
         yield from _go(text)
     elif file == "pom.xml":
@@ -321,7 +374,8 @@ def package_inventory(root: Path, files: Iterable[FileInfo]) -> PackageInventory
         seen: set[Row] = set()
         try:
             text = (root / path).read_text(encoding="utf-8-sig")
-            for row in _rows(PurePosixPath(path).name, text):
+            parents: dict[str, set[str]] = {}
+            for row in _rows(PurePosixPath(path).name, text, parents):
                 pin = _pin(row, path, not manifest)
                 if not pin:
                     unresolved += 1
@@ -332,7 +386,8 @@ def package_inventory(root: Path, files: Iterable[FileInfo]) -> PackageInventory
                     truncated = True
                     break
                 seen.add(row)
-                pins.append(pin)
+                names = parents.get(pin.name)
+                pins.append(pin.model_copy(update={"parents": sorted(names)}) if names else pin)
             if not manifest and not seen:
                 skipped += 1
         except (OSError, ValueError, OverflowError, RecursionError):

@@ -265,9 +265,33 @@ class PackagePin(Strict):
     version: str
     path: str
     locked: bool
+    parents: list[str] = Field(default_factory=list[str])
+
+
+class UsageStep(Strict):
+    path: str
+    line: int
+    name: str
+
+
+class UsageSite(Strict):
+    imported: Place
+    steps: list[UsageStep]
+
+
+class PackageTrace(Strict):
+    ecosystem: Ecosystem
+    name: str
+    manifests: list[str]
+    ambiguous: bool
+    sites: list[UsageSite]
+    declaration: Place | None = None
 
 
 class PackageInventory(Strict):
+    traces: list[PackageTrace] = Field(default_factory=list[PackageTrace])
+    scanned: int | None = None
+    limited: bool = False
     pins: list[PackagePin]
     unresolved: int
     skipped: int

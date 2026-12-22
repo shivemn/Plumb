@@ -1865,517 +1865,758 @@
  ],
  "views": {
     "packages": {
+      "traces": [],
+      "scanned": 17,
+      "limited": false,
       "pins": [
         {
           "ecosystem": "PyPI",
           "name": "alabaster",
           "version": "1.0.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "sphinx"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "anyio",
           "version": "4.13.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "httpx",
+            "starlette",
+            "watchfiles"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "babel",
           "version": "2.18.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "sphinx"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "cachetools",
           "version": "7.0.5",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "tox"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "certifi",
           "version": "2026.2.25",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "httpcore",
+            "httpx",
+            "requests"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "cfgv",
           "version": "3.5.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pre-commit"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "charset-normalizer",
           "version": "3.4.7",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "requests"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "colorama",
           "version": "0.4.6",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pytest",
+            "sphinx",
+            "sphinx-autobuild",
+            "tox"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "distlib",
           "version": "0.4.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "virtualenv"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "docutils",
           "version": "0.22.4",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "myst-parser",
+            "sphinx",
+            "sphinx-tabs"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "execnet",
           "version": "2.1.2",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pytest-xdist"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "filelock",
           "version": "3.25.2",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "python-discovery",
+            "tox",
+            "virtualenv"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "gha-update",
           "version": "0.2.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "h11",
           "version": "0.16.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "httpcore",
+            "uvicorn"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "httpcore",
           "version": "1.0.9",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "httpx"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "httpx",
           "version": "0.28.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "gha-update"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "identify",
           "version": "2.6.18",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pre-commit"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "idna",
           "version": "3.11",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "anyio",
+            "httpx",
+            "requests"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "imagesize",
           "version": "2.0.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "sphinx"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "iniconfig",
           "version": "2.3.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pytest"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "jinja2",
           "version": "3.1.6",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "myst-parser",
+            "sphinx"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "librt",
           "version": "0.8.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "mypy"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "markdown-it-py",
           "version": "4.0.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "mdit-py-plugins",
+            "myst-parser"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "markupsafe",
           "version": "3.0.3",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "jinja2"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "mdit-py-plugins",
           "version": "0.5.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "myst-parser"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "mdurl",
           "version": "0.1.2",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "markdown-it-py"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "mypy",
           "version": "1.20.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "mypy-extensions",
           "version": "1.1.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "mypy"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "myst-parser",
           "version": "5.0.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "nodeenv",
           "version": "1.10.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pre-commit",
+            "pyright"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "packaging",
           "version": "26.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pallets-sphinx-themes",
+            "pyproject-api",
+            "pytest",
+            "sphinx",
+            "tox",
+            "tox-uv-bare"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "pallets-sphinx-themes",
           "version": "2.5.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "pathspec",
           "version": "1.0.4",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "mypy"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "platformdirs",
           "version": "4.9.4",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "python-discovery",
+            "tox",
+            "virtualenv"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "pluggy",
           "version": "1.6.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pytest",
+            "tox"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "pre-commit",
           "version": "4.5.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pre-commit-uv"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "pre-commit-uv",
           "version": "4.2.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "pygments",
           "version": "2.20.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pytest",
+            "sphinx",
+            "sphinx-tabs"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "pyproject-api",
           "version": "1.10.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "tox"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "pyright",
           "version": "1.1.408",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "pytest",
           "version": "9.0.2",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pytest-randomly",
+            "pytest-xdist"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "pytest-randomly",
           "version": "4.0.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "pytest-xdist",
           "version": "3.8.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "python-discovery",
           "version": "1.2.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "tox",
+            "virtualenv"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "pyyaml",
           "version": "6.0.3",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "myst-parser",
+            "pre-commit"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "requests",
           "version": "2.33.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "sphinx"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "roman-numerals",
           "version": "4.1.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "sphinx"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "ruff",
           "version": "0.15.9",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "snowballstemmer",
           "version": "3.0.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "sphinx"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "sphinx",
           "version": "9.0.4",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "myst-parser",
+            "pallets-sphinx-themes",
+            "sphinx-autobuild",
+            "sphinx-notfound-page",
+            "sphinx-tabs",
+            "sphinxcontrib-log-cabinet"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "sphinx",
           "version": "9.1.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "myst-parser",
+            "pallets-sphinx-themes",
+            "sphinx-autobuild",
+            "sphinx-notfound-page",
+            "sphinx-tabs",
+            "sphinxcontrib-log-cabinet"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "sphinx-autobuild",
           "version": "2025.8.25",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "sphinx-notfound-page",
           "version": "1.1.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pallets-sphinx-themes"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "sphinx-tabs",
           "version": "3.5.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "sphinxcontrib-applehelp",
           "version": "2.0.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "sphinx"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "sphinxcontrib-devhelp",
           "version": "2.0.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "sphinx"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "sphinxcontrib-htmlhelp",
           "version": "2.1.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "sphinx"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "sphinxcontrib-jsmath",
           "version": "1.0.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "sphinx"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "sphinxcontrib-log-cabinet",
           "version": "1.0.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "sphinxcontrib-qthelp",
           "version": "2.0.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "sphinx"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "sphinxcontrib-serializinghtml",
           "version": "2.0.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "sphinx"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "starlette",
           "version": "1.0.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "sphinx-autobuild"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "tomli-w",
           "version": "1.2.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "tox"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "tox",
           "version": "4.52.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "tox-uv-bare"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "tox-uv",
           "version": "1.34.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "tox-uv-bare",
           "version": "1.34.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "tox-uv"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "typing-extensions",
           "version": "4.15.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "anyio",
+            "mypy",
+            "pyright",
+            "starlette"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "urllib3",
           "version": "2.6.3",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "requests"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "uv",
           "version": "0.11.3",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pre-commit-uv",
+            "tox-uv"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "uvicorn",
           "version": "0.43.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "sphinx-autobuild"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "virtualenv",
           "version": "21.2.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pre-commit",
+            "tox"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "watchfiles",
           "version": "1.1.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "sphinx-autobuild"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "websockets",
           "version": "16.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "sphinx-autobuild"
+          ]
         }
       ],
       "unresolved": 19,

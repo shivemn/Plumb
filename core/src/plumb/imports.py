@@ -61,8 +61,12 @@ def _unalias(node: Node) -> Node | None:
 def python_imports(source: bytes, *, top_level: bool = False) -> list[Import]:
     """All import statements in a Python file, including ones inside functions."""
     tree = _python_parser().parse(source)
+    return python_tree_imports(tree.root_node, top_level=top_level)
+
+
+def python_tree_imports(root: Node, *, top_level: bool = False) -> list[Import]:
     found: list[Import] = []
-    stack = [tree.root_node]
+    stack = [root]
     while stack:
         node = stack.pop()
         if top_level and node.type in {

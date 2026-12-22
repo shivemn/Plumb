@@ -1083,3 +1083,14 @@ main.report #top-summary { border:none; background:none; padding:0 2px; margin:0
 .release-list span { margin-left:10px; color:var(--muted) }
 .release-list a { display:inline-block; max-width:100%; margin-right:12px; font:12px/1.6 var(--mono) }
 .feed-item .advisory-status { color:var(--brass); font-weight:600 }
+
+.package-match .usage-label { background:var(--store); color:var(--text); padding:2px 7px; border-radius:6px }
+.source-evidence { border-left:3px solid var(--block); padding:3px 12px; margin-block:10px; overflow-wrap:anywhere }
+.source-evidence p { margin:8px 0; font-size:13px }
+.source-evidence ol { padding-left:18px; max-height:300px; overflow:auto }
+.source-evidence li { margin:8px 0; padding:5px 0 }
+.source-evidence .call-steps,.source-evidence .import-site { font:12px/1.8 var(--mono) }
+.source-evidence .call-steps span { margin:0; display:inline }
+.release-list .usage-details { margin:4px 0 }
+.release-list .usage-details a { display:inline; margin:0 }
+.usage-details[open] .source-evidence ol { max-height:none }

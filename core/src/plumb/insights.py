@@ -19,6 +19,7 @@ from plumb.inventory import Category, FileInfo
 from plumb.jsimports import JsResolver
 from plumb.jsmodules import Modules, body_nodes, shadowed
 from plumb.model import FileEvidence
+from plumb.usage import UsageIndex
 from plumb.workspaces import Record
 
 MAX_FILES = 350
@@ -188,6 +189,7 @@ def examples(
     flows: list[Flow],
     edges: list[Edge],
     go_targets: dict[tuple[str, int, str], str] | None = None,
+    usage: UsageIndex | None = None,
 ) -> tuple[list[Record], list[Record]]:
     """One analysis-local index. The byte and file budgets limit additional parsing."""
     supported = {"javascript", "typescript", "python", "java", "go"}
@@ -235,6 +237,7 @@ def examples(
         functions: list[tuple[str, Node]] = []
         if language in {"javascript", "typescript"}:
             module = js.module(path)
+            root = module.root
             functions = list(module.functions.items())
             functions.extend(
                 (text(n.child_by_field_name("name")), n)
@@ -252,6 +255,8 @@ def examples(
             for fn in walk(root):
                 if fn.type in {"function_definition", "function_declaration", "method_declaration"}:
                     functions.append((text(fn.child_by_field_name("name")), fn))
+        if usage and usage.enabled:
+            usage.scan(info, root, resolver)
         for name, fn in functions:
             if not name.isidentifier() or fn.has_error:
                 continue
@@ -299,6 +304,8 @@ def examples(
     for caller, line, other, symbol in go_calls:
         if (other, symbol) in definitions:
             links.append(Link(caller, line, definitions[other, symbol]))
+    if usage and usage.enabled:
+        usage.connect(links)
     chosen: list[Record] = []
     used: set[str] = set()
     for _, record in sorted(rules, key=lambda r: r[0]):

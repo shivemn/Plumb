@@ -2377,314 +2377,1871 @@
  ],
  "views": {
     "packages": {
+      "traces": [
+        {
+          "ecosystem": "PyPI",
+          "name": "fastapi",
+          "manifests": [
+            "core/uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "core/src/plumb/server/app.py",
+                "line": 31
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 117,
+                  "name": "create_app"
+                },
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 123,
+                  "name": "FastAPI"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/server/app.py",
+                "line": 31
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 141,
+                  "name": "finished"
+                },
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 144,
+                  "name": "HTTPException"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/server/app.py",
+                "line": 31
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 141,
+                  "name": "finished"
+                },
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 146,
+                  "name": "HTTPException"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/server/app.py",
+                "line": 31
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 169,
+                  "name": "add_job"
+                },
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 172,
+                  "name": "HTTPException"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/server/app.py",
+                "line": 31
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 169,
+                  "name": "add_job"
+                },
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 178,
+                  "name": "HTTPException"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/server/app.py",
+                "line": 31
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 169,
+                  "name": "add_job"
+                },
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 183,
+                  "name": "HTTPException"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/server/app.py",
+                "line": 31
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 169,
+                  "name": "add_job"
+                },
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 188,
+                  "name": "HTTPException"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/server/app.py",
+                "line": 31
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 197,
+                  "name": "get_job"
+                },
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 200,
+                  "name": "HTTPException"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/server/app.py",
+                "line": 31
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 204,
+                  "name": "get_facts"
+                },
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 205,
+                  "name": "Response"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/server/app.py",
+                "line": 31
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 208,
+                  "name": "get_views"
+                },
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 211,
+                  "name": "HTTPException"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/server/app.py",
+                "line": 31
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 208,
+                  "name": "get_views"
+                },
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 212,
+                  "name": "Response"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/server/app.py",
+                "line": 31
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 224,
+                  "name": "get_report"
+                },
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 227,
+                  "name": "HTTPException"
+                }
+              ]
+            }
+          ],
+          "declaration": {
+            "path": "core/pyproject.toml",
+            "line": 29
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "httpx",
+          "manifests": [
+            "core/uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "core/src/plumb/writer/models.py",
+                "line": 29
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/writer/models.py",
+                  "line": 53,
+                  "name": "_post"
+                },
+                {
+                  "path": "core/src/plumb/writer/models.py",
+                  "line": 57,
+                  "name": "httpx.post"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/github.py",
+                "line": 19
+              },
+              "steps": []
+            }
+          ],
+          "declaration": {
+            "path": "core/pyproject.toml",
+            "line": 10
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "networkx",
+          "manifests": [
+            "core/uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "core/src/plumb/graph.py",
+                "line": 13
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/graph.py",
+                  "line": 32,
+                  "name": "file_graph"
+                },
+                {
+                  "path": "core/src/plumb/graph.py",
+                  "line": 33,
+                  "name": "nx.DiGraph"
+                }
+              ]
+            }
+          ],
+          "declaration": {
+            "path": "core/pyproject.toml",
+            "line": 11
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "psycopg",
+          "manifests": [
+            "core/uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "core/src/plumb/server/postgres.py",
+                "line": 10
+              },
+              "steps": []
+            }
+          ],
+          "declaration": {
+            "path": "core/pyproject.toml",
+            "line": 28
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "pydantic",
+          "manifests": [
+            "core/uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "core/src/plumb/server/app.py",
+                "line": 33
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 66,
+                  "name": "Field"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/server/app.py",
+                "line": 33
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 67,
+                  "name": "Field"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/server/app.py",
+                "line": 33
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 87,
+                  "name": "Field"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/server/app.py",
+                "line": 33
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 88,
+                  "name": "Field"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/server/app.py",
+                "line": 33
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 92,
+                  "name": "Field"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/server/app.py",
+                "line": 33
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 93,
+                  "name": "Field"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/server/app.py",
+                "line": 33
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/server/app.py",
+                  "line": 94,
+                  "name": "Field"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/model.py",
+                "line": 13
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/model.py",
+                  "line": 17,
+                  "name": "ConfigDict"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/model.py",
+                "line": 13
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/model.py",
+                  "line": 55,
+                  "name": "Field"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/model.py",
+                "line": 13
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/model.py",
+                  "line": 56,
+                  "name": "Field"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/model.py",
+                "line": 13
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/model.py",
+                  "line": 57,
+                  "name": "Field"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/writer/write.py",
+                "line": 14
+              },
+              "steps": []
+            }
+          ],
+          "declaration": {
+            "path": "core/pyproject.toml",
+            "line": 12
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "pyyaml",
+          "manifests": [
+            "core/uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "core/src/plumb/contrib.py",
+                "line": 15
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/contrib.py",
+                  "line": 61,
+                  "name": "workflow_steps"
+                },
+                {
+                  "path": "core/src/plumb/contrib.py",
+                  "line": 64,
+                  "name": "yaml.compose"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/openapi.py",
+                "line": 16
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/openapi.py",
+                  "line": 89,
+                  "name": "find_openapi_routes"
+                },
+                {
+                  "path": "core/src/plumb/openapi.py",
+                  "line": 37,
+                  "name": "openapi_routes"
+                },
+                {
+                  "path": "core/src/plumb/openapi.py",
+                  "line": 39,
+                  "name": "yaml.compose"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/springconfig.py",
+                "line": 16
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/springconfig.py",
+                  "line": 82,
+                  "name": "read_yaml"
+                },
+                {
+                  "path": "core/src/plumb/springconfig.py",
+                  "line": 85,
+                  "name": "yaml.compose_all"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/system.py",
+                "line": 16
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/pipeline.py",
+                  "line": 92,
+                  "name": "analyse_repo"
+                },
+                {
+                  "path": "core/src/plumb/system.py",
+                  "line": 258,
+                  "name": "find_system"
+                },
+                {
+                  "path": "core/src/plumb/system.py",
+                  "line": 131,
+                  "name": "compose_parts"
+                },
+                {
+                  "path": "core/src/plumb/system.py",
+                  "line": 100,
+                  "name": "_load_nodes"
+                },
+                {
+                  "path": "core/src/plumb/system.py",
+                  "line": 102,
+                  "name": "yaml.compose"
+                }
+              ]
+            }
+          ],
+          "declaration": {
+            "path": "core/pyproject.toml",
+            "line": 13
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "tree-sitter",
+          "manifests": [
+            "core/uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "core/src/plumb/entrypoints.py",
+                "line": 23
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/pipeline.py",
+                  "line": 87,
+                  "name": "analyse_repo"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 526,
+                  "name": "find_entry_points"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 100,
+                  "name": "python_entry_points"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 57,
+                  "name": "_python_parser"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 58,
+                  "name": "Parser"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/entrypoints.py",
+                "line": 23
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/pipeline.py",
+                  "line": 87,
+                  "name": "analyse_repo"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 528,
+                  "name": "find_entry_points"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 305,
+                  "name": "java_entry_points"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 242,
+                  "name": "_java_parser"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 243,
+                  "name": "Parser"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/golang.py",
+                "line": 10
+              },
+              "steps": [
+                {
+                  "path": "eval/run.py",
+                  "line": 68,
+                  "name": "main"
+                },
+                {
+                  "path": "core/src/plumb/pipeline.py",
+                  "line": 88,
+                  "name": "analyse_repo"
+                },
+                {
+                  "path": "core/src/plumb/golang.py",
+                  "line": 17,
+                  "name": "analyze_go"
+                },
+                {
+                  "path": "core/src/plumb/golang.py",
+                  "line": 23,
+                  "name": "Parser"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/imports.py",
+                "line": 16
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/graph.py",
+                  "line": 29,
+                  "name": "all_edges"
+                },
+                {
+                  "path": "core/src/plumb/imports.py",
+                  "line": 177,
+                  "name": "python_edges"
+                },
+                {
+                  "path": "core/src/plumb/imports.py",
+                  "line": 63,
+                  "name": "python_imports"
+                },
+                {
+                  "path": "core/src/plumb/imports.py",
+                  "line": 43,
+                  "name": "_python_parser"
+                },
+                {
+                  "path": "core/src/plumb/imports.py",
+                  "line": 44,
+                  "name": "Parser"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/imports.py",
+                "line": 16
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/graph.py",
+                  "line": 29,
+                  "name": "all_edges"
+                },
+                {
+                  "path": "core/src/plumb/imports.py",
+                  "line": 227,
+                  "name": "java_edges"
+                },
+                {
+                  "path": "core/src/plumb/imports.py",
+                  "line": 194,
+                  "name": "read_java"
+                },
+                {
+                  "path": "core/src/plumb/imports.py",
+                  "line": 48,
+                  "name": "_java_parser"
+                },
+                {
+                  "path": "core/src/plumb/imports.py",
+                  "line": 49,
+                  "name": "Parser"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/javaflow.py",
+                "line": 22
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/javaflow.py",
+                  "line": 97,
+                  "name": "tree"
+                },
+                {
+                  "path": "core/src/plumb/javaflow.py",
+                  "line": 47,
+                  "name": "_java_parser"
+                },
+                {
+                  "path": "core/src/plumb/javaflow.py",
+                  "line": 48,
+                  "name": "Parser"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/jsimports.py",
+                "line": 22
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 113,
+                  "name": "component_imports"
+                },
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 72,
+                  "name": "js_imports"
+                },
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 53,
+                  "name": "js_parser_for"
+                },
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 42,
+                  "name": "_parser"
+                },
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 44,
+                  "name": "Parser"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/jsimports.py",
+                "line": 22
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 113,
+                  "name": "component_imports"
+                },
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 72,
+                  "name": "js_imports"
+                },
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 53,
+                  "name": "js_parser_for"
+                },
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 42,
+                  "name": "_parser"
+                },
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 46,
+                  "name": "Parser"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/django.py",
+                "line": 17
+              },
+              "steps": []
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/expressflow.py",
+                "line": 8
+              },
+              "steps": []
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/expressmounts.py",
+                "line": 16
+              },
+              "steps": []
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/flow.py",
+                "line": 23
+              },
+              "steps": []
+            }
+          ],
+          "declaration": {
+            "path": "core/pyproject.toml",
+            "line": 14
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "tree-sitter-go",
+          "manifests": [
+            "core/uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "core/src/plumb/golang.py",
+                "line": 9
+              },
+              "steps": [
+                {
+                  "path": "eval/run.py",
+                  "line": 68,
+                  "name": "main"
+                },
+                {
+                  "path": "core/src/plumb/pipeline.py",
+                  "line": 88,
+                  "name": "analyse_repo"
+                },
+                {
+                  "path": "core/src/plumb/golang.py",
+                  "line": 17,
+                  "name": "analyze_go"
+                },
+                {
+                  "path": "core/src/plumb/golang.py",
+                  "line": 23,
+                  "name": "tree_sitter_go.language"
+                }
+              ]
+            }
+          ],
+          "declaration": {
+            "path": "core/pyproject.toml",
+            "line": 15
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "tree-sitter-java",
+          "manifests": [
+            "core/uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "core/src/plumb/entrypoints.py",
+                "line": 21
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/pipeline.py",
+                  "line": 87,
+                  "name": "analyse_repo"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 528,
+                  "name": "find_entry_points"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 305,
+                  "name": "java_entry_points"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 242,
+                  "name": "_java_parser"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 243,
+                  "name": "tree_sitter_java.language"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/imports.py",
+                "line": 14
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/graph.py",
+                  "line": 29,
+                  "name": "all_edges"
+                },
+                {
+                  "path": "core/src/plumb/imports.py",
+                  "line": 227,
+                  "name": "java_edges"
+                },
+                {
+                  "path": "core/src/plumb/imports.py",
+                  "line": 194,
+                  "name": "read_java"
+                },
+                {
+                  "path": "core/src/plumb/imports.py",
+                  "line": 48,
+                  "name": "_java_parser"
+                },
+                {
+                  "path": "core/src/plumb/imports.py",
+                  "line": 49,
+                  "name": "tree_sitter_java.language"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/javaflow.py",
+                "line": 21
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/javaflow.py",
+                  "line": 97,
+                  "name": "tree"
+                },
+                {
+                  "path": "core/src/plumb/javaflow.py",
+                  "line": 47,
+                  "name": "_java_parser"
+                },
+                {
+                  "path": "core/src/plumb/javaflow.py",
+                  "line": 48,
+                  "name": "tree_sitter_java.language"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/libapi.py",
+                "line": 23
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/libapi.py",
+                  "line": 143,
+                  "name": "java_api"
+                },
+                {
+                  "path": "core/src/plumb/libapi.py",
+                  "line": 79,
+                  "name": "_java_types"
+                },
+                {
+                  "path": "core/src/plumb/libapi.py",
+                  "line": 50,
+                  "name": "_java_parser"
+                },
+                {
+                  "path": "core/src/plumb/libapi.py",
+                  "line": 51,
+                  "name": "tree_sitter_java.language"
+                }
+              ]
+            }
+          ],
+          "declaration": {
+            "path": "core/pyproject.toml",
+            "line": 16
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "tree-sitter-javascript",
+          "manifests": [
+            "core/uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "core/src/plumb/jsimports.py",
+                "line": 20
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 113,
+                  "name": "component_imports"
+                },
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 72,
+                  "name": "js_imports"
+                },
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 53,
+                  "name": "js_parser_for"
+                },
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 42,
+                  "name": "_parser"
+                },
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 47,
+                  "name": "tree_sitter_javascript.language"
+                }
+              ]
+            }
+          ],
+          "declaration": {
+            "path": "core/pyproject.toml",
+            "line": 17
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "tree-sitter-python",
+          "manifests": [
+            "core/uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "core/src/plumb/entrypoints.py",
+                "line": 22
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/pipeline.py",
+                  "line": 87,
+                  "name": "analyse_repo"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 526,
+                  "name": "find_entry_points"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 100,
+                  "name": "python_entry_points"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 57,
+                  "name": "_python_parser"
+                },
+                {
+                  "path": "core/src/plumb/entrypoints.py",
+                  "line": 58,
+                  "name": "tree_sitter_python.language"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/imports.py",
+                "line": 15
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/graph.py",
+                  "line": 29,
+                  "name": "all_edges"
+                },
+                {
+                  "path": "core/src/plumb/imports.py",
+                  "line": 177,
+                  "name": "python_edges"
+                },
+                {
+                  "path": "core/src/plumb/imports.py",
+                  "line": 63,
+                  "name": "python_imports"
+                },
+                {
+                  "path": "core/src/plumb/imports.py",
+                  "line": 43,
+                  "name": "_python_parser"
+                },
+                {
+                  "path": "core/src/plumb/imports.py",
+                  "line": 44,
+                  "name": "tree_sitter_python.language"
+                }
+              ]
+            }
+          ],
+          "declaration": {
+            "path": "core/pyproject.toml",
+            "line": 18
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "tree-sitter-typescript",
+          "manifests": [
+            "core/uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "core/src/plumb/jsimports.py",
+                "line": 21
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 113,
+                  "name": "component_imports"
+                },
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 72,
+                  "name": "js_imports"
+                },
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 53,
+                  "name": "js_parser_for"
+                },
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 42,
+                  "name": "_parser"
+                },
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 44,
+                  "name": "tree_sitter_typescript.language_tsx"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/jsimports.py",
+                "line": 21
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 113,
+                  "name": "component_imports"
+                },
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 72,
+                  "name": "js_imports"
+                },
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 53,
+                  "name": "js_parser_for"
+                },
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 42,
+                  "name": "_parser"
+                },
+                {
+                  "path": "core/src/plumb/jsimports.py",
+                  "line": 46,
+                  "name": "tree_sitter_typescript.language_typescript"
+                }
+              ]
+            }
+          ],
+          "declaration": {
+            "path": "core/pyproject.toml",
+            "line": 19
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "typer",
+          "manifests": [
+            "core/uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "core/src/plumb/cli.py",
+                "line": 10
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/cli.py",
+                  "line": 24,
+                  "name": "typer.Typer"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/cli.py",
+                "line": 10
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/cli.py",
+                  "line": 27,
+                  "name": "_show_version"
+                },
+                {
+                  "path": "core/src/plumb/cli.py",
+                  "line": 29,
+                  "name": "typer.echo"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/cli.py",
+                "line": 10
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/cli.py",
+                  "line": 27,
+                  "name": "_show_version"
+                },
+                {
+                  "path": "core/src/plumb/cli.py",
+                  "line": 30,
+                  "name": "typer.Exit"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/cli.py",
+                "line": 10
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/cli.py",
+                  "line": 85,
+                  "name": "analyse"
+                },
+                {
+                  "path": "core/src/plumb/cli.py",
+                  "line": 100,
+                  "name": "_analyse_or_exit"
+                },
+                {
+                  "path": "core/src/plumb/cli.py",
+                  "line": 123,
+                  "name": "typer.echo"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/cli.py",
+                "line": 10
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/cli.py",
+                  "line": 85,
+                  "name": "analyse"
+                },
+                {
+                  "path": "core/src/plumb/cli.py",
+                  "line": 100,
+                  "name": "_analyse_or_exit"
+                },
+                {
+                  "path": "core/src/plumb/cli.py",
+                  "line": 124,
+                  "name": "typer.Exit"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/cli.py",
+                "line": 10
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/cli.py",
+                  "line": 85,
+                  "name": "analyse"
+                },
+                {
+                  "path": "core/src/plumb/cli.py",
+                  "line": 100,
+                  "name": "_analyse_or_exit"
+                },
+                {
+                  "path": "core/src/plumb/cli.py",
+                  "line": 129,
+                  "name": "typer.echo"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/cli.py",
+                "line": 10
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/cli.py",
+                  "line": 85,
+                  "name": "analyse"
+                },
+                {
+                  "path": "core/src/plumb/cli.py",
+                  "line": 100,
+                  "name": "_analyse_or_exit"
+                },
+                {
+                  "path": "core/src/plumb/cli.py",
+                  "line": 131,
+                  "name": "typer.echo"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "core/src/plumb/cli.py",
+                "line": 10
+              },
+              "steps": [
+                {
+                  "path": "core/src/plumb/cli.py",
+                  "line": 319,
+                  "name": "typer.Typer"
+                }
+              ]
+            }
+          ],
+          "declaration": {
+            "path": "core/pyproject.toml",
+            "line": 20
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "uvicorn",
+          "manifests": [
+            "core/uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "core/pyproject.toml",
+            "line": 30
+          }
+        }
+      ],
+      "scanned": 65,
+      "limited": true,
       "pins": [
         {
           "ecosystem": "PyPI",
           "name": "annotated-doc",
           "version": "0.0.6",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "fastapi",
+            "typer"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "annotated-types",
           "version": "0.8.0",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pydantic"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "anyio",
           "version": "4.16.0",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "fastapi",
+            "httpx",
+            "starlette"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "certifi",
           "version": "2026.10.23",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "httpcore",
+            "httpx"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "click",
           "version": "8.5.1",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "uvicorn"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "colorama",
           "version": "0.4.6",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pytest",
+            "typer"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "fastapi",
           "version": "0.165.0",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "h11",
           "version": "0.16.0",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "httpcore",
+            "uvicorn"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "httpcore",
           "version": "1.0.9",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "httpx"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "httpx",
           "version": "0.28.1",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "idna",
           "version": "3.20",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "anyio",
+            "httpx"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "iniconfig",
           "version": "2.3.1",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pytest"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "markdown-it-py",
           "version": "4.3.0",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "rich"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "mdurl",
           "version": "0.1.2",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "markdown-it-py"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "networkx",
           "version": "3.7",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "nodeenv",
           "version": "1.12.0",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pyright"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "opentelemetry-api",
           "version": "1.45.2",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "fastapi"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "packaging",
           "version": "26.3",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pytest"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "pluggy",
           "version": "1.7.0",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pytest"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "psycopg",
           "version": "3.3.10",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "psycopg-binary",
           "version": "3.3.10",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "pydantic",
           "version": "2.14.3",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "fastapi",
+            "typer"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "pydantic-core",
           "version": "2.50.4",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pydantic"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "pygments",
           "version": "2.21.0",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pytest",
+            "rich"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "pyright",
           "version": "1.1.414",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "pytest",
           "version": "9.2.0",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "pyyaml",
           "version": "6.0.3",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "rich",
           "version": "15.0.0",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "typer"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "ruff",
           "version": "0.17.5",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "shellingham",
           "version": "1.5.4",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "typer"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "starlette",
           "version": "1.10.0",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "fastapi"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "tree-sitter",
           "version": "0.26.1",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "tree-sitter-go",
           "version": "0.25.0",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "tree-sitter-java",
           "version": "0.23.5",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "tree-sitter-javascript",
           "version": "0.25.0",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "tree-sitter-python",
           "version": "0.25.0",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "tree-sitter-typescript",
           "version": "0.23.2",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "typer",
           "version": "0.29.1",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "types-networkx",
           "version": "3.6.1.20261114",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "types-pyyaml",
           "version": "6.0.12.20261113",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "typing-extensions",
           "version": "4.16.0",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "anyio",
+            "fastapi",
+            "opentelemetry-api",
+            "psycopg",
+            "pydantic",
+            "pydantic-core"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "typing-inspection",
           "version": "0.4.5",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "fastapi",
+            "pydantic"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "tzdata",
           "version": "2026.6",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "psycopg"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "uvicorn",
           "version": "0.54.0",
           "path": "core/uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         }
       ],
       "unresolved": 22,

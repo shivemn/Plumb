@@ -122,7 +122,12 @@ try {
         return route.fulfill({ headers, json: saved });
       }
       const packages={pins:[{ecosystem:"npm",name:"sample",version:"1.0.0",
-        path:"package-lock.json",locked:true}],unresolved:1,skipped:0,truncated:false};
+        path:"package-lock.json",locked:true}],unresolved:1,skipped:0,truncated:false,
+        scanned:2,traces:[{ecosystem:"npm",name:"sample",manifests:["package-lock.json"],
+          declaration:{path:"package.json",line:7},ambiguous:false,sites:[
+            {imported:{path:"lib.js",line:2},steps:[{path:"app.js",line:8,name:"main"},
+             {path:"lib.js",line:6,name:"run"},{path:"lib.js",line:7,name:"sample.read"}]}
+          ]}]};
       const analysis={...saved,views:{...saved.views,packages}};
       return route.fulfill({ headers, json: u.pathname.endsWith("/analysis") ? analysis : job });
     }
@@ -223,6 +228,17 @@ try {
   await page.getByText("Open ticket").waitFor();
   await page.getByText(/Patched in sample/).waitFor();
   assert.equal(await page.locator(".feed-item").count(),2);
+  await page.locator(".inventory > summary").click();
+  await page.getByRole("searchbox",{name:"Filter dependencies"}).fill("pyyaml");
+  const evidence=page.locator(".usage-details").filter({hasText:"Direct call"}).first();
+  await evidence.locator(":scope > summary").click();
+  const samples=evidence.locator(".trace-files");
+  if (!await samples.evaluate(el=>el.open)) await samples.locator("summary").click();
+  const chain=samples.locator(".call-steps").filter({hasText:"analyse_repo"}).first();
+  assert.equal(await chain.locator("a").count(),5);
+  assert((await chain.locator("a").first().getAttribute("href")).endsWith("/pipeline.py#L92"));
+  assert((await chain.locator("a").last().getAttribute("href")).endsWith("/system.py#L102"));
+  assert((await chain.locator("a").last().getAttribute("href")).includes(saved.repo.commit));
   const guide = page.locator("#tour");
   await guide.getByRole("heading", { name: "File guide" }).waitFor();
   const filter = guide.getByRole("searchbox");
@@ -284,14 +300,21 @@ try {
   assert.equal(await page.locator("#key").count(), 0);
   assert.equal(await page.locator(".package-match").count(),0);
   await page.getByRole("button",{name:"Check 1 version",exact:true}).click();
-  await page.locator(".package-match summary").click();
+  await page.locator(".package-match > summary").click();
   await page.getByText(/Review an upgrade to 1.0.1/).waitFor();
   assert((await page.locator(".package-sources a").getAttribute("href")).includes(saved.repo.commit));
   assert.equal(await page.locator(".advisory-links a").count(),1);
   await page.getByText("Matched · sample 1.0.0").waitFor();
+  const trace=page.locator(".package-match .call-steps a");
+  assert.equal(await trace.count(),3);
+  assert((await trace.first().getAttribute("href")).endsWith("/app.js#L8"));
+  assert((await trace.last().getAttribute("href")).endsWith("/lib.js#L7"));
+  await page.getByText(/Update sample to 1.0.1 in package.json/).waitFor();
   await page.locator(".inventory summary").click();
   await page.getByRole("searchbox",{name:"Filter dependencies"}).fill("sample");
   await page.locator(".release-list").getByText(/Advisory match/).waitFor();
+  await page.locator(".release-list .usage-details > summary").click();
+  assert.equal(await page.locator(".release-list .call-steps a").count(),3);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   const liveURL = page.url();
   job.report_url = "/report";

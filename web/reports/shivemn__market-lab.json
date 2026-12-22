@@ -2407,1308 +2407,2184 @@
  ],
  "views": {
     "packages": {
+      "traces": [
+        {
+          "ecosystem": "npm",
+          "name": "@neon/config",
+          "manifests": [
+            "package-lock.json"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "neon.ts",
+                "line": 1
+              },
+              "steps": [
+                {
+                  "path": "neon.ts",
+                  "line": 3,
+                  "name": "defineConfig"
+                }
+              ]
+            }
+          ],
+          "declaration": {
+            "path": "package.json",
+            "line": 3
+          }
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@neon/env",
+          "manifests": [
+            "package-lock.json"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "package.json",
+            "line": 4
+          }
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@types/react",
+          "manifests": [
+            "web/package-lock.json",
+            "web/package.json"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "web/package.json",
+            "line": 17
+          }
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@types/react-dom",
+          "manifests": [
+            "web/package-lock.json",
+            "web/package.json"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "web/package.json",
+            "line": 18
+          }
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@vitejs/plugin-react",
+          "manifests": [
+            "web/package-lock.json",
+            "web/package.json"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "web/vite.config.ts",
+                "line": 1
+              },
+              "steps": [
+                {
+                  "path": "web/vite.config.ts",
+                  "line": 6,
+                  "name": "react"
+                }
+              ]
+            }
+          ],
+          "declaration": {
+            "path": "web/package.json",
+            "line": 19
+          }
+        },
+        {
+          "ecosystem": "npm",
+          "name": "react",
+          "manifests": [
+            "web/package-lock.json",
+            "web/package.json"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "web/src/App.tsx",
+                "line": 1
+              },
+              "steps": [
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 17,
+                  "name": "App"
+                },
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 21,
+                  "name": "useState"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "web/src/App.tsx",
+                "line": 1
+              },
+              "steps": [
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 17,
+                  "name": "App"
+                },
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 22,
+                  "name": "useState"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "web/src/App.tsx",
+                "line": 1
+              },
+              "steps": [
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 17,
+                  "name": "App"
+                },
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 23,
+                  "name": "useState"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "web/src/App.tsx",
+                "line": 1
+              },
+              "steps": [
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 17,
+                  "name": "App"
+                },
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 25,
+                  "name": "useState"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "web/src/App.tsx",
+                "line": 1
+              },
+              "steps": [
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 17,
+                  "name": "App"
+                },
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 27,
+                  "name": "useEffect"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "web/src/App.tsx",
+                "line": 1
+              },
+              "steps": [
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 17,
+                  "name": "App"
+                },
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 50,
+                  "name": "useMemo"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "web/src/App.tsx",
+                "line": 1
+              },
+              "steps": [
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 17,
+                  "name": "App"
+                },
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 51,
+                  "name": "useMemo"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "web/src/App.tsx",
+                "line": 1
+              },
+              "steps": [
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 17,
+                  "name": "App"
+                },
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 53,
+                  "name": "useMemo"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "web/src/App.tsx",
+                "line": 1
+              },
+              "steps": [
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 17,
+                  "name": "App"
+                },
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 54,
+                  "name": "useMemo"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "web/src/App.tsx",
+                "line": 1
+              },
+              "steps": [
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 17,
+                  "name": "App"
+                },
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 55,
+                  "name": "useMemo"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "web/src/App.tsx",
+                "line": 1
+              },
+              "steps": [
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 17,
+                  "name": "App"
+                },
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 58,
+                  "name": "useMemo"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "web/src/App.tsx",
+                "line": 1
+              },
+              "steps": [
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 17,
+                  "name": "App"
+                },
+                {
+                  "path": "web/src/App.tsx",
+                  "line": 59,
+                  "name": "useMemo"
+                }
+              ]
+            }
+          ],
+          "declaration": {
+            "path": "web/package.json",
+            "line": 13
+          }
+        },
+        {
+          "ecosystem": "npm",
+          "name": "react-dom",
+          "manifests": [
+            "web/package-lock.json",
+            "web/package.json"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "web/src/main.tsx",
+                "line": 2
+              },
+              "steps": [
+                {
+                  "path": "web/src/main.tsx",
+                  "line": 14,
+                  "name": "createRoot"
+                }
+              ]
+            }
+          ],
+          "declaration": {
+            "path": "web/package.json",
+            "line": 14
+          }
+        },
+        {
+          "ecosystem": "npm",
+          "name": "typescript",
+          "manifests": [
+            "web/package-lock.json",
+            "web/package.json"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "web/package.json",
+            "line": 20
+          }
+        },
+        {
+          "ecosystem": "npm",
+          "name": "vite",
+          "manifests": [
+            "web/package-lock.json",
+            "web/package.json"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "web/vite.config.ts",
+                "line": 2
+              },
+              "steps": [
+                {
+                  "path": "web/vite.config.ts",
+                  "line": 5,
+                  "name": "defineConfig"
+                }
+              ]
+            }
+          ],
+          "declaration": {
+            "path": "web/package.json",
+            "line": 21
+          }
+        },
+        {
+          "ecosystem": "npm",
+          "name": "vitest",
+          "manifests": [
+            "web/package-lock.json",
+            "web/package.json"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "web/package.json",
+            "line": 22
+          }
+        }
+      ],
+      "scanned": 94,
+      "limited": true,
       "pins": [
         {
           "ecosystem": "npm",
           "name": "@napi-rs/keyring",
           "version": "1.3.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@napi-rs/keyring-darwin-arm64",
           "version": "1.3.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@napi-rs/keyring-darwin-x64",
           "version": "1.3.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@napi-rs/keyring-freebsd-x64",
           "version": "1.3.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@napi-rs/keyring-linux-arm-gnueabihf",
           "version": "1.3.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@napi-rs/keyring-linux-arm64-gnu",
           "version": "1.3.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@napi-rs/keyring-linux-arm64-musl",
           "version": "1.3.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@napi-rs/keyring-linux-riscv64-gnu",
           "version": "1.3.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@napi-rs/keyring-linux-x64-gnu",
           "version": "1.3.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@napi-rs/keyring-linux-x64-musl",
           "version": "1.3.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@napi-rs/keyring-win32-arm64-msvc",
           "version": "1.3.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@napi-rs/keyring-win32-ia32-msvc",
           "version": "1.3.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@napi-rs/keyring-win32-x64-msvc",
           "version": "1.3.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@neon/config",
           "version": "1.13.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@neon/env"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@neon/env",
           "version": "2.1.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@neon/sdk",
           "version": "7.11.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@neon/config"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "ansi-regex",
           "version": "6.5.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "strip-ansi"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "ansi-styles",
           "version": "6.2.3",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "wrap-ansi"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "cliui",
           "version": "9.0.1",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "yargs"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "string-width",
           "version": "7.2.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "cliui",
+            "wrap-ansi",
+            "yargs"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "emoji-regex",
           "version": "10.6.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "string-width"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "escalade",
           "version": "3.2.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "yargs"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "get-caller-file",
           "version": "2.0.5",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "yargs"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "get-east-asian-width",
           "version": "1.7.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "string-width"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "jiti",
           "version": "2.7.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@neon/config"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "string-width",
           "version": "8.3.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "cliui",
+            "wrap-ansi",
+            "yargs"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "strip-ansi",
           "version": "7.2.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "cliui",
+            "string-width",
+            "wrap-ansi"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "wrap-ansi",
           "version": "9.0.2",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "cliui"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "y18n",
           "version": "5.0.8",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "yargs"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "yargs",
           "version": "18.2.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@neon/env"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "yargs-parser",
           "version": "22.0.0",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "yargs"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "zod",
           "version": "4.6.7",
           "path": "package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@neon/config",
+            "@neon/env"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@babel/code-frame",
           "version": "7.29.7",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/core",
+            "@babel/template",
+            "@babel/traverse"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@babel/compat-data",
           "version": "7.29.7",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/helper-compilation-targets"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@babel/core",
           "version": "7.29.7",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@vitejs/plugin-react"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@babel/generator",
           "version": "7.29.12",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/core",
+            "@babel/traverse"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@babel/helper-compilation-targets",
           "version": "7.29.7",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/core"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@babel/helper-globals",
           "version": "7.29.7",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/traverse"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@babel/helper-module-imports",
           "version": "7.29.7",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/helper-module-transforms"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@babel/helper-module-transforms",
           "version": "7.29.7",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/core"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@babel/helper-plugin-utils",
           "version": "7.29.7",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/plugin-transform-react-jsx-self",
+            "@babel/plugin-transform-react-jsx-source"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@babel/helper-string-parser",
           "version": "7.29.11",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/types"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@babel/helper-validator-identifier",
           "version": "7.29.7",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/code-frame",
+            "@babel/helper-module-transforms",
+            "@babel/types"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@babel/helper-validator-option",
           "version": "7.29.7",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/helper-compilation-targets"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@babel/helpers",
           "version": "7.29.10",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/core"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@babel/parser",
           "version": "7.29.12",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/core",
+            "@babel/generator",
+            "@babel/template",
+            "@babel/traverse",
+            "@types/babel__core",
+            "@types/babel__template"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@babel/plugin-transform-react-jsx-self",
           "version": "7.29.7",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@vitejs/plugin-react"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@babel/plugin-transform-react-jsx-source",
           "version": "7.29.7",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@vitejs/plugin-react"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@babel/template",
           "version": "7.29.7",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/core",
+            "@babel/helpers",
+            "@babel/traverse"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@babel/traverse",
           "version": "7.29.12",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/core",
+            "@babel/helper-module-imports",
+            "@babel/helper-module-transforms"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@babel/types",
           "version": "7.29.11",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/core",
+            "@babel/generator",
+            "@babel/helper-module-imports",
+            "@babel/helpers",
+            "@babel/parser",
+            "@babel/template"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/aix-ppc64",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/android-arm",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/android-arm64",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/android-x64",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/darwin-arm64",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/darwin-x64",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/freebsd-arm64",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/freebsd-x64",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/linux-arm",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/linux-arm64",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/linux-ia32",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/linux-loong64",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/linux-mips64el",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/linux-ppc64",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/linux-riscv64",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/linux-s390x",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/linux-x64",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/netbsd-x64",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/openbsd-x64",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/sunos-x64",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/win32-arm64",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/win32-ia32",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@esbuild/win32-x64",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@jridgewell/gen-mapping",
           "version": "0.3.13",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/generator",
+            "@jridgewell/remapping"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@jridgewell/remapping",
           "version": "2.3.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/core"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@jridgewell/resolve-uri",
           "version": "3.1.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@jridgewell/trace-mapping"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@jridgewell/sourcemap-codec",
           "version": "1.6.0",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@jridgewell/gen-mapping",
+            "@jridgewell/trace-mapping",
+            "magic-string"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@jridgewell/trace-mapping",
           "version": "0.3.31",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/generator",
+            "@jridgewell/gen-mapping",
+            "@jridgewell/remapping"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@napi-rs/lzma-linux-x64-gnu",
           "version": "1.5.1",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-android-arm-eabi",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-android-arm64",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-android-x64",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-darwin-arm64",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-darwin-x64",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-freebsd-arm64",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-freebsd-x64",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-linux-arm-gnueabihf",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-linux-arm-musleabihf",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-linux-arm64-gnu",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-linux-arm64-musl",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-linux-loong64-gnu",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-linux-loong64-musl",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-linux-ppc64-gnu",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-linux-ppc64-musl",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-linux-riscv64-gnu",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-linux-riscv64-musl",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-linux-s390x-gnu",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-linux-x64-gnu",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-linux-x64-musl",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-openbsd-x64",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-openharmony-arm64",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-win32-arm64-msvc",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-win32-ia32-msvc",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-win32-x64-gnu",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@rollup/rollup-win32-x64-msvc",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@types/babel__core",
           "version": "7.20.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@vitejs/plugin-react"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@types/babel__generator",
           "version": "7.27.0",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@types/babel__core"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@types/babel__template",
           "version": "7.4.4",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@types/babel__core"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@types/babel__traverse",
           "version": "7.28.0",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@types/babel__core"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@types/estree",
           "version": "1.0.10",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "estree-walker",
+            "rollup"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@types/prop-types",
           "version": "15.7.15",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@types/react"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@types/react",
           "version": "18.3.12",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@types/react-dom"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@types/react-dom",
           "version": "18.3.1",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@vitejs/plugin-react",
           "version": "4.3.4",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@vitest/expect",
           "version": "2.1.8",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "vitest"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@vitest/mocker",
           "version": "2.1.8",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "vitest"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@vitest/pretty-format",
           "version": "2.1.9",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@vitest/snapshot",
+            "@vitest/utils",
+            "vitest"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@vitest/runner",
           "version": "2.1.8",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "vitest"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@vitest/snapshot",
           "version": "2.1.8",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "vitest"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@vitest/pretty-format",
           "version": "2.1.8",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@vitest/snapshot",
+            "@vitest/utils",
+            "vitest"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@vitest/spy",
           "version": "2.1.8",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@vitest/expect",
+            "@vitest/mocker",
+            "vitest"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "@vitest/utils",
           "version": "2.1.8",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@vitest/expect",
+            "@vitest/runner",
+            "vitest"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "assertion-error",
           "version": "2.0.1",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "chai"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "baseline-browser-mapping",
           "version": "2.11.34",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "browserslist"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "browserslist",
           "version": "4.29.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/helper-compilation-targets"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "cac",
           "version": "6.7.14",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "vite-node"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "caniuse-lite",
           "version": "1.0.30001820",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "browserslist"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "chai",
           "version": "5.3.3",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@vitest/expect",
+            "vitest"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "check-error",
           "version": "2.1.3",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "chai"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "convert-source-map",
           "version": "2.0.0",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/core"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "csstype",
           "version": "3.2.3",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@types/react"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "debug",
           "version": "4.4.3",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/core",
+            "@babel/traverse",
+            "vite-node",
+            "vitest"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "deep-eql",
           "version": "5.0.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "chai"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "electron-to-chromium",
           "version": "1.5.472",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "browserslist"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "es-module-lexer",
           "version": "1.7.0",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "vite-node"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "esbuild",
           "version": "0.21.5",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "vite"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "escalade",
           "version": "3.2.0",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "update-browserslist-db"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "estree-walker",
           "version": "3.0.3",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@vitest/mocker"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "expect-type",
           "version": "1.4.0",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "vitest"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "fsevents",
           "version": "2.3.3",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "gensync",
           "version": "1.0.0-beta.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/core"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "js-tokens",
           "version": "4.0.0",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/code-frame",
+            "loose-envify"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "jsesc",
           "version": "3.1.0",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/generator"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "json5",
           "version": "2.2.3",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/core"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "loose-envify",
           "version": "1.4.0",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "react",
+            "react-dom",
+            "scheduler"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "loupe",
           "version": "3.2.1",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@vitest/utils",
+            "chai"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "lru-cache",
           "version": "5.1.1",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/helper-compilation-targets"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "magic-string",
           "version": "0.30.21",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@vitest/mocker",
+            "@vitest/snapshot",
+            "vitest"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "ms",
           "version": "2.1.3",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "debug"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "nanoid",
           "version": "3.3.20",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "postcss"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "node-releases",
           "version": "2.0.63",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "browserslist"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "pathe",
           "version": "1.1.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@vitest/runner",
+            "@vitest/snapshot",
+            "vite-node",
+            "vitest"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "pathval",
           "version": "2.0.1",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "chai"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "picocolors",
           "version": "1.1.1",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/code-frame",
+            "postcss",
+            "update-browserslist-db"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "postcss",
           "version": "8.5.32",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "vite"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "react",
           "version": "18.3.1",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "react-dom",
           "version": "18.3.1",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "react-refresh",
           "version": "0.14.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@vitejs/plugin-react"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "rollup",
           "version": "4.67.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "vite"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "scheduler",
           "version": "0.23.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "react-dom"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "semver",
           "version": "6.3.1",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@babel/core",
+            "@babel/helper-compilation-targets"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "siginfo",
           "version": "2.0.0",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "why-is-node-running"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "source-map-js",
           "version": "1.2.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "postcss"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "stackback",
           "version": "0.0.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "why-is-node-running"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "std-env",
           "version": "3.10.0",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "vitest"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "tinybench",
           "version": "2.9.0",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "vitest"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "tinyexec",
           "version": "0.3.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "vitest"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "tinypool",
           "version": "1.1.1",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "vitest"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "tinyrainbow",
           "version": "1.2.0",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@vitest/expect",
+            "@vitest/pretty-format",
+            "@vitest/utils",
+            "vitest"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "tinyspy",
           "version": "3.0.2",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "@vitest/spy"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "typescript",
           "version": "5.6.3",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "update-browserslist-db",
           "version": "1.3.4",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "browserslist"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "vite",
           "version": "5.4.11",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "vite-node",
+            "vitest"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "vite-node",
           "version": "2.1.8",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "vitest"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "vitest",
           "version": "2.1.8",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "why-is-node-running",
           "version": "2.3.0",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "vitest"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "yallist",
           "version": "3.1.1",
           "path": "web/package-lock.json",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "lru-cache"
+          ]
         },
         {
           "ecosystem": "npm",
           "name": "react",
           "version": "18.3.1",
           "path": "web/package.json",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "react-dom",
           "version": "18.3.1",
           "path": "web/package.json",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@types/react",
           "version": "18.3.12",
           "path": "web/package.json",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@types/react-dom",
           "version": "18.3.1",
           "path": "web/package.json",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@vitejs/plugin-react",
           "version": "4.3.4",
           "path": "web/package.json",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "typescript",
           "version": "5.6.3",
           "path": "web/package.json",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "vite",
           "version": "5.4.11",
           "path": "web/package.json",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "vitest",
           "version": "2.1.8",
           "path": "web/package.json",
-          "locked": false
+          "locked": false,
+          "parents": []
         }
       ],
       "unresolved": 11,

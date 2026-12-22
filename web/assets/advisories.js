@@ -1,4 +1,5 @@
 // Match exact package releases against public records, without sending repository context.
+import {usageFor,sourceEvidence,remediation} from "./usage.js";
 import {githubFile, h, plural} from "./common.js";
 
 const BASE = "https://api.osv.dev/v1/";
@@ -138,27 +139,19 @@ export async function checkVersions(pins, read=request) {
 }
 
 // Give maintainers a dependency-specific next step without executing an updater.
-const managers = {
-  npm:"npm, pnpm or Yarn", PyPI:"your Python package manager", "crates.io":"Cargo",
-  Go:"Go modules", Packagist:"Composer", Maven:"Maven or Gradle",
-  NuGet:"NuGet", RubyGems:"Bundler",
-};
-
-function guidance(m) {
+function guidance(m,use) {
   const {pin,upgrade,candidates} = m;
   const target = upgrade
     ? "Review an upgrade to " + upgrade + ". OSV returned no matches for this candidate. Check compatibility before upgrading."
     : candidates.length
       ? "No candidate cleared the follow-up check. Review the latest maintained releases and their advisories."
       : "No upgrade verified. Check the advisory for a supported patch, or consider replacing this dependency.";
-  const next = pin.sources.some(s=>s.locked)
-    ? "Update the dependency or the parent that pulls it in with "+managers[pin.ecosystem]+". Regenerate the lockfile."
-    : "Update the declaration using "+managers[pin.ecosystem]+" and refresh the lockfile.";
-  return target + " " + next + " Run tests and recheck the new commit.";
+  return target + " " + remediation(pin,upgrade,use) + " Run tests and recheck the new commit.";
 }
 
 function result(ctx,m) {
   const {pin,active} = m;
+  const use=usageFor(ctx.views.packages,pin);
   const docs = h("div",{class:"advisory-links"});
   for (const doc of active) {
     const cve = doc.aliases?.find?.(s=>typeof s==="string" && s.startsWith("CVE-"));
@@ -171,8 +164,9 @@ function result(ctx,m) {
   return h("details",{class:"package-match"},
     h("summary",{},h("strong",{text:pin.name+" "+pin.version}),
       h("span",{text:pin.ecosystem+" · "+active.length+(m.partial?"+":"")+" records"}),
+      h("span",{class:"usage-label",text:use.label}),
       h("span",{class:"upgrade",text:m.upgrade?"Review "+m.upgrade:"Review manually"})),
-    h("div",{class:"package-sources"},links), h("p",{text:guidance(m)}),docs);
+    h("div",{class:"package-sources"},links), h("p",{text:guidance(m,use)}),sourceEvidence(ctx,pin,use),docs);
 }
 
 function display(ctx, audit, output) {
@@ -192,7 +186,7 @@ function display(ctx, audit, output) {
     output.append(h("p",{class:"note",text:"OSV coverage varies. Unresolved dependencies were not checked."}));
     return;
   }
-  output.append(h("p",{class:"note",text:"These versions match published records. Installation, reachability and runtime exposure are unverified. Select a package for fixes and sources."}));
+  output.append(h("p",{class:"note",text:"Select a package to review source use and upgrade steps. A version match alone does not establish runtime exposure."}));
   const list=h("div");
   const more=h("button",{type:"button",class:"more-text",text:"Show more packages",onclick:append});
   let shown=0;
@@ -220,6 +214,15 @@ export function advisoryIndex(audit) {
 }
 
 // Show every distinct release, including negative and incomplete answers.
+function usageDetails(ctx,pin) {
+  const use=usageFor(ctx.views.packages,pin);
+  const panel=h("details",{class:"usage-details"},h("summary",{text:use.label+" · View evidence"}));
+  panel.addEventListener("toggle",()=>{
+    if (panel.open && panel.childElementCount===1) panel.append(sourceEvidence(ctx,pin,use));
+  });
+  return panel;
+}
+
 function inventoryList(ctx, pins) {
   const rows=h("div",{class:"release-list"});
   const filter=h("input",{class:"filter",type:"search","aria-label":"Filter dependencies",placeholder:"Find a package or version",oninput:draw});
@@ -241,7 +244,8 @@ function inventoryList(ctx, pins) {
         !result || result.partial ? "Incomplete" : "No match returned";
       return h("div",{},h("strong",{text:p.name+" "+p.version}),
         h("span",{text:p.ecosystem+" · "+state}),
-        h("div",{},p.sources.map(s=>h("a",{href:githubFile(ctx.repo,s.path),text:s.path}))));
+        h("div",{},p.sources.map(s=>h("a",{href:githubFile(ctx.repo,s.path),text:s.path}))),
+        usageDetails(ctx,p));
     }));
   }
   panel.addEventListener("toggle",()=>{if(panel.open)draw();});
@@ -265,6 +269,7 @@ export function dependencyCheck(ctx,notify) {
     inventory.unresolved ? inventory.unresolved+" non-exact or unsupported entries" : "",
     inventory.skipped ? inventory.skipped+" skipped files" : "",
     inventory.truncated ? "inventory limit reached" : "",
+    inventory.scanned!=null ? inventory.scanned+" source files traced"+(inventory.limited?" (partial)":"") : "",
   ].filter(Boolean).join(" · ");
   const label = pins.length ? "Check "+plural(pins.length,"version") : "";
   const run=h("button",{type:"button",class:"pill primary",text:label,onclick:async()=>{

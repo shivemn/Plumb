@@ -78,6 +78,32 @@ Self-hosters can keep SQLite on a named volume or configure
 - On mobile, open **Save & export**. Save Markdown or JSON, use the print dialog to save PDF, or copy a link.
   Job URLs can expire. Downloads remain available offline.
 
+## Reviewing dependency use
+
+In **Issues & security**, open **Inspect versions and sources** to see
+evidence offline. Choose **Check versions** for current version matches.
+Expand a match for its import line, call sites, example caller chains,
+declaration, update guidance and related tests when available. The code,
+paths, symbols and test names stay out of OSV requests.
+
+- **Direct call** shows a call through an imported name. Each step opens
+  the analyzed revision. Up to three preceding calls are shown.
+- **Import only** means Plumb found an import without resolving a direct call.
+- **Version uncertain** means several versions are pinned for the package in
+  one project. Check the actual resolution before attributing a call to one.
+- **Lockfile parent found** identifies a package that declares the dependency
+  by name. Verify the selected version in that branch. Parent evidence
+  covers npm locks, uv, Poetry, Cargo and Composer.
+- **No import observed** and **Not traced** do not rule out use.
+
+Source tracing covers common top-level Python, JavaScript, TypeScript and
+Go imports. It uses the nearest matching project folder and the same source
+sample as the call examples. It retains up to 12 sites per package group
+and 600 overall. Import-to-distribution aliases are best effort. Dynamic
+imports, callbacks, re-exports, platform markers and runtime dispatch can
+leave gaps. This is package use evidence, not proof that a particular
+vulnerable operation runs. Other ecosystems retain version checks.
+
 ## What the dependency check covers
 
 Plumb reads npm lockfiles (including common pnpm and Yarn formats), Python pins

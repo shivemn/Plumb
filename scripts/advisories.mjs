@@ -1,4 +1,5 @@
 // Pure fixture tests for OSV query ordering, aliases, remediation and failure states.
+import {usageFor, remediation} from "../web/assets/usage.js";
 import assert from "node:assert/strict";
 import {checkVersions, releases} from "../web/assets/advisories.js";
 
@@ -7,6 +8,19 @@ const other={...pin,ecosystem:"PyPI",path:"requirements.txt",locked:false};
 const pins=releases([pin,other,{...pin,path:"apps/package-lock.json"},{...pin,version:"1.2.3"}]);
 assert.equal(pins.length,3);
 assert.equal(pins[0].sources.length,2);
+const scoped={ecosystem:"npm",name:"demo",manifests:[pin.path],sites:[{steps:[{name:"call"}]}]};
+const inventory={scanned:2,traces:[scoped]};
+assert.equal(usageFor(inventory,pins[0]).label,"Direct call");
+assert.equal(usageFor(inventory,pins[1]).label,"No import observed");
+assert.equal(usageFor({},pins[0]).label,"Not traced");
+const nested={...pins[0],sources:[{...pin,path:"other/package-lock.json",parents:["wrapper"]}]};
+const indirect=usageFor(inventory,nested);
+assert.equal(indirect.label,"Lockfile parent found");
+assert.match(remediation(nested,"2.0.0",indirect),/wrapper.*demo to 2\.0\.0.*other\/package-lock\.json/);
+const uncertain=usageFor({traces:[{...scoped,ambiguous:true}]},pins[0]);
+assert.equal(uncertain.label,"Version uncertain");
+assert.match(remediation(pins[0],"2.0.0",uncertain),/Resolve the version/);
+assert.equal(usageFor({traces:[{...scoped,sites:[{steps:[]}]}]},pins[0]).label,"Import only");
 const issue={id:"GHSA-test-test-test"};
 const record={...issue, affected:[
   {package:{name:"demo",ecosystem:"PyPI"},ranges:[{type:"ECOSYSTEM",events:[{fixed:"1.0.1"}]}]},

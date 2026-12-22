@@ -2825,601 +2825,2267 @@
  ],
  "views": {
     "packages": {
+      "traces": [
+        {
+          "ecosystem": "PyPI",
+          "name": "alembic",
+          "manifests": [
+            "uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "backend/app/alembic/env.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/env.py",
+                  "line": 37,
+                  "name": "run_migrations_offline"
+                },
+                {
+                  "path": "backend/app/alembic/env.py",
+                  "line": 50,
+                  "name": "context.configure"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/alembic/env.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/env.py",
+                  "line": 37,
+                  "name": "run_migrations_offline"
+                },
+                {
+                  "path": "backend/app/alembic/env.py",
+                  "line": 54,
+                  "name": "context.begin_transaction"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/alembic/env.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/env.py",
+                  "line": 37,
+                  "name": "run_migrations_offline"
+                },
+                {
+                  "path": "backend/app/alembic/env.py",
+                  "line": 55,
+                  "name": "context.run_migrations"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/alembic/env.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/env.py",
+                  "line": 58,
+                  "name": "run_migrations_online"
+                },
+                {
+                  "path": "backend/app/alembic/env.py",
+                  "line": 75,
+                  "name": "context.configure"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/alembic/env.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/env.py",
+                  "line": 58,
+                  "name": "run_migrations_online"
+                },
+                {
+                  "path": "backend/app/alembic/env.py",
+                  "line": 79,
+                  "name": "context.begin_transaction"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/alembic/env.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/env.py",
+                  "line": 58,
+                  "name": "run_migrations_online"
+                },
+                {
+                  "path": "backend/app/alembic/env.py",
+                  "line": 80,
+                  "name": "context.run_migrations"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/alembic/env.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/env.py",
+                  "line": 83,
+                  "name": "context.is_offline_mode"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+                "line": 8
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+                  "line": 20,
+                  "name": "upgrade"
+                },
+                {
+                  "path": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+                  "line": 22,
+                  "name": "op.alter_column"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+                "line": 8
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+                  "line": 20,
+                  "name": "upgrade"
+                },
+                {
+                  "path": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+                  "line": 25,
+                  "name": "op.drop_constraint"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+                "line": 8
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+                  "line": 20,
+                  "name": "upgrade"
+                },
+                {
+                  "path": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+                  "line": 26,
+                  "name": "op.create_foreign_key"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+                "line": 8
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+                  "line": 30,
+                  "name": "downgrade"
+                },
+                {
+                  "path": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+                  "line": 32,
+                  "name": "op.drop_constraint"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+                "line": 8
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+                  "line": 30,
+                  "name": "downgrade"
+                },
+                {
+                  "path": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+                  "line": 33,
+                  "name": "op.create_foreign_key"
+                }
+              ]
+            }
+          ],
+          "declaration": null
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "emails",
+          "manifests": [
+            "uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "backend/app/utils.py",
+                "line": 7
+              },
+              "steps": [
+                {
+                  "path": "backend/app/utils.py",
+                  "line": 34,
+                  "name": "send_email"
+                },
+                {
+                  "path": "backend/app/utils.py",
+                  "line": 42,
+                  "name": "emails.message.Message"
+                }
+              ]
+            }
+          ],
+          "declaration": null
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "fastapi",
+          "manifests": [
+            "uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "backend/app/api/routes/items.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 10,
+                  "name": "APIRouter"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/items.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 49,
+                  "name": "read_item"
+                },
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 55,
+                  "name": "HTTPException"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/items.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 49,
+                  "name": "read_item"
+                },
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 57,
+                  "name": "HTTPException"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/items.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 76,
+                  "name": "update_item"
+                },
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 88,
+                  "name": "HTTPException"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/items.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 76,
+                  "name": "update_item"
+                },
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 90,
+                  "name": "HTTPException"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/items.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 100,
+                  "name": "delete_item"
+                },
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 108,
+                  "name": "HTTPException"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/items.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 100,
+                  "name": "delete_item"
+                },
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 110,
+                  "name": "HTTPException"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/login.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/login.py",
+                  "line": 20,
+                  "name": "APIRouter"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/login.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/login.py",
+                  "line": 24,
+                  "name": "login_access_token"
+                },
+                {
+                  "path": "backend/app/api/routes/login.py",
+                  "line": 34,
+                  "name": "HTTPException"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/login.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/login.py",
+                  "line": 24,
+                  "name": "login_access_token"
+                },
+                {
+                  "path": "backend/app/api/routes/login.py",
+                  "line": 36,
+                  "name": "HTTPException"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/login.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/login.py",
+                  "line": 78,
+                  "name": "reset_password"
+                },
+                {
+                  "path": "backend/app/api/routes/login.py",
+                  "line": 84,
+                  "name": "HTTPException"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/login.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/login.py",
+                  "line": 78,
+                  "name": "reset_password"
+                },
+                {
+                  "path": "backend/app/api/routes/login.py",
+                  "line": 88,
+                  "name": "HTTPException"
+                }
+              ]
+            }
+          ],
+          "declaration": null
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "jinja2",
+          "manifests": [
+            "uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "backend/app/utils.py",
+                "line": 9
+              },
+              "steps": [
+                {
+                  "path": "backend/app/utils.py",
+                  "line": 63,
+                  "name": "generate_test_email"
+                },
+                {
+                  "path": "backend/app/utils.py",
+                  "line": 25,
+                  "name": "render_email_template"
+                },
+                {
+                  "path": "backend/app/utils.py",
+                  "line": 29,
+                  "name": "Template"
+                }
+              ]
+            }
+          ],
+          "declaration": null
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "pwdlib",
+          "manifests": [
+            "uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "backend/app/core/security.py",
+                "line": 5
+              },
+              "steps": [
+                {
+                  "path": "backend/app/core/security.py",
+                  "line": 11,
+                  "name": "PasswordHash"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/core/security.py",
+                "line": 6
+              },
+              "steps": [
+                {
+                  "path": "backend/app/core/security.py",
+                  "line": 13,
+                  "name": "Argon2Hasher"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/core/security.py",
+                "line": 7
+              },
+              "steps": [
+                {
+                  "path": "backend/app/core/security.py",
+                  "line": 14,
+                  "name": "BcryptHasher"
+                }
+              ]
+            }
+          ],
+          "declaration": null
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "pydantic",
+          "manifests": [
+            "uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "backend/app/core/config.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/core/config.py",
+                  "line": 33,
+                  "name": "field_validator"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/core/config.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/core/config.py",
+                  "line": 51,
+                  "name": "model_validator"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/core/config.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/core/config.py",
+                  "line": 79,
+                  "name": "model_validator"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/private.py",
+                "line": 4
+              },
+              "steps": []
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/utils.py",
+                "line": 2
+              },
+              "steps": []
+            },
+            {
+              "imported": {
+                "path": "backend/app/models.py",
+                "line": 4
+              },
+              "steps": []
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/deps.py",
+                "line": 8
+              },
+              "steps": []
+            }
+          ],
+          "declaration": null
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "pydantic-settings",
+          "manifests": [
+            "uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "backend/app/core/config.py",
+                "line": 12
+              },
+              "steps": [
+                {
+                  "path": "backend/app/core/config.py",
+                  "line": 16,
+                  "name": "SettingsConfigDict"
+                }
+              ]
+            }
+          ],
+          "declaration": null
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "pyjwt",
+          "manifests": [
+            "uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "backend/app/utils.py",
+                "line": 8
+              },
+              "steps": [
+                {
+                  "path": "backend/app/utils.py",
+                  "line": 105,
+                  "name": "generate_password_reset_token"
+                },
+                {
+                  "path": "backend/app/utils.py",
+                  "line": 110,
+                  "name": "jwt.encode"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/utils.py",
+                "line": 8
+              },
+              "steps": [
+                {
+                  "path": "backend/app/utils.py",
+                  "line": 118,
+                  "name": "verify_password_reset_token"
+                },
+                {
+                  "path": "backend/app/utils.py",
+                  "line": 120,
+                  "name": "jwt.decode"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/core/security.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/core/security.py",
+                  "line": 22,
+                  "name": "create_access_token"
+                },
+                {
+                  "path": "backend/app/core/security.py",
+                  "line": 25,
+                  "name": "jwt.encode"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/deps.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/deps.py",
+                  "line": 30,
+                  "name": "get_current_user"
+                },
+                {
+                  "path": "backend/app/api/deps.py",
+                  "line": 32,
+                  "name": "jwt.decode"
+                }
+              ]
+            }
+          ],
+          "declaration": null
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "sentry-sdk",
+          "manifests": [
+            "uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "backend/app/main.py",
+                "line": 3
+              },
+              "steps": [
+                {
+                  "path": "backend/app/main.py",
+                  "line": 19,
+                  "name": "sentry_sdk.init"
+                }
+              ]
+            }
+          ],
+          "declaration": null
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "sqlalchemy",
+          "manifests": [
+            "uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "backend/app/alembic/env.py",
+                "line": 5
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/env.py",
+                  "line": 58,
+                  "name": "run_migrations_online"
+                },
+                {
+                  "path": "backend/app/alembic/env.py",
+                  "line": 68,
+                  "name": "engine_from_config"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+                "line": 9
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+                  "line": 20,
+                  "name": "upgrade"
+                },
+                {
+                  "path": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+                  "line": 23,
+                  "name": "sa.UUID"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+                "line": 9
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+                  "line": 30,
+                  "name": "downgrade"
+                },
+                {
+                  "path": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+                  "line": 35,
+                  "name": "sa.UUID"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                "line": 9
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                  "line": 20,
+                  "name": "upgrade"
+                },
+                {
+                  "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                  "line": 23,
+                  "name": "sa.String"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                "line": 9
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                  "line": 20,
+                  "name": "upgrade"
+                },
+                {
+                  "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                  "line": 24,
+                  "name": "sa.String"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                "line": 9
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                  "line": 20,
+                  "name": "upgrade"
+                },
+                {
+                  "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                  "line": 29,
+                  "name": "sa.String"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                "line": 9
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                  "line": 20,
+                  "name": "upgrade"
+                },
+                {
+                  "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                  "line": 30,
+                  "name": "sa.String"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                "line": 9
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                  "line": 20,
+                  "name": "upgrade"
+                },
+                {
+                  "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                  "line": 35,
+                  "name": "sa.String"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                "line": 9
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                  "line": 20,
+                  "name": "upgrade"
+                },
+                {
+                  "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                  "line": 36,
+                  "name": "sa.String"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                "line": 9
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                  "line": 20,
+                  "name": "upgrade"
+                },
+                {
+                  "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                  "line": 41,
+                  "name": "sa.String"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                "line": 9
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                  "line": 20,
+                  "name": "upgrade"
+                },
+                {
+                  "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                  "line": 42,
+                  "name": "sa.String"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                "line": 9
+              },
+              "steps": [
+                {
+                  "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                  "line": 46,
+                  "name": "downgrade"
+                },
+                {
+                  "path": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+                  "line": 49,
+                  "name": "sa.String"
+                }
+              ]
+            }
+          ],
+          "declaration": null
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "sqlmodel",
+          "manifests": [
+            "uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "backend/app/crud.py",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "backend/app/crud.py",
+                  "line": 46,
+                  "name": "authenticate"
+                },
+                {
+                  "path": "backend/app/crud.py",
+                  "line": 34,
+                  "name": "get_user_by_email"
+                },
+                {
+                  "path": "backend/app/crud.py",
+                  "line": 35,
+                  "name": "select"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/items.py",
+                "line": 5
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 14,
+                  "name": "read_items"
+                },
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 22,
+                  "name": "select"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/items.py",
+                "line": 5
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 14,
+                  "name": "read_items"
+                },
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 25,
+                  "name": "select"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/items.py",
+                "line": 5
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 14,
+                  "name": "read_items"
+                },
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 30,
+                  "name": "select"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/items.py",
+                "line": 5
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 14,
+                  "name": "read_items"
+                },
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 36,
+                  "name": "select"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/items.py",
+                "line": 5
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 14,
+                  "name": "read_items"
+                },
+                {
+                  "path": "backend/app/api/routes/items.py",
+                  "line": 38,
+                  "name": "col"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/users.py",
+                "line": 5
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/users.py",
+                  "line": 37,
+                  "name": "read_users"
+                },
+                {
+                  "path": "backend/app/api/routes/users.py",
+                  "line": 42,
+                  "name": "select"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/users.py",
+                "line": 5
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/users.py",
+                  "line": 37,
+                  "name": "read_users"
+                },
+                {
+                  "path": "backend/app/api/routes/users.py",
+                  "line": 46,
+                  "name": "select"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/api/routes/users.py",
+                "line": 5
+              },
+              "steps": [
+                {
+                  "path": "backend/app/api/routes/users.py",
+                  "line": 215,
+                  "name": "delete_user"
+                },
+                {
+                  "path": "backend/app/api/routes/users.py",
+                  "line": 228,
+                  "name": "delete"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/models.py",
+                "line": 5
+              },
+              "steps": [
+                {
+                  "path": "backend/app/models.py",
+                  "line": 14,
+                  "name": "Field"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/models.py",
+                "line": 5
+              },
+              "steps": [
+                {
+                  "path": "backend/app/models.py",
+                  "line": 17,
+                  "name": "Field"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "backend/app/models.py",
+                "line": 5
+              },
+              "steps": [
+                {
+                  "path": "backend/app/models.py",
+                  "line": 22,
+                  "name": "Field"
+                }
+              ]
+            }
+          ],
+          "declaration": null
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "starlette",
+          "manifests": [
+            "uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "backend/app/main.py",
+                "line": 6
+              },
+              "steps": []
+            }
+          ],
+          "declaration": null
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "typer",
+          "manifests": [
+            "uv.lock"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "scripts/prepare_release.py",
+                "line": 8
+              },
+              "steps": [
+                {
+                  "path": "scripts/prepare_release.py",
+                  "line": 16,
+                  "name": "typer.Typer"
+                }
+              ]
+            }
+          ],
+          "declaration": null
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@hey-api/openapi-ts",
+          "manifests": [
+            "frontend/package.json"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "frontend/openapi-ts.config.ts",
+                "line": 1
+              },
+              "steps": [
+                {
+                  "path": "frontend/openapi-ts.config.ts",
+                  "line": 3,
+                  "name": "defineConfig"
+                }
+              ]
+            }
+          ],
+          "declaration": {
+            "path": "frontend/package.json",
+            "line": 52
+          }
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@playwright/test",
+          "manifests": [
+            "frontend/package.json"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "frontend/playwright.config.ts",
+                "line": 1
+              },
+              "steps": [
+                {
+                  "path": "frontend/playwright.config.ts",
+                  "line": 14,
+                  "name": "defineConfig"
+                }
+              ]
+            }
+          ],
+          "declaration": {
+            "path": "frontend/package.json",
+            "line": 53
+          }
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@react-email/components",
+          "manifests": [
+            "packages/react-email/package.json"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "packages/react-email/ui/Button.tsx",
+                "line": 1
+              },
+              "steps": []
+            },
+            {
+              "imported": {
+                "path": "packages/react-email/ui/Callout.tsx",
+                "line": 1
+              },
+              "steps": []
+            },
+            {
+              "imported": {
+                "path": "packages/react-email/ui/Heading.tsx",
+                "line": 1
+              },
+              "steps": []
+            },
+            {
+              "imported": {
+                "path": "packages/react-email/ui/Layout.tsx",
+                "line": 1
+              },
+              "steps": []
+            },
+            {
+              "imported": {
+                "path": "packages/react-email/ui/Link.tsx",
+                "line": 1
+              },
+              "steps": []
+            },
+            {
+              "imported": {
+                "path": "packages/react-email/emails/new_account.tsx",
+                "line": 1
+              },
+              "steps": []
+            },
+            {
+              "imported": {
+                "path": "packages/react-email/emails/reset_password.tsx",
+                "line": 1
+              },
+              "steps": []
+            }
+          ],
+          "declaration": {
+            "path": "packages/react-email/package.json",
+            "line": 12
+          }
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@react-email/ui",
+          "manifests": [
+            "packages/react-email/package.json"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "packages/react-email/package.json",
+            "line": 19
+          }
+        },
+        {
+          "ecosystem": "npm",
+          "name": "axios",
+          "manifests": [
+            "frontend/package.json"
+          ],
+          "ambiguous": false,
+          "sites": [
+            {
+              "imported": {
+                "path": "frontend/src/client/client/client.gen.ts",
+                "line": 4
+              },
+              "steps": [
+                {
+                  "path": "frontend/src/client/client/client.gen.ts",
+                  "line": 12,
+                  "name": "createClient"
+                },
+                {
+                  "path": "frontend/src/client/client/client.gen.ts",
+                  "line": 22,
+                  "name": "axios.create"
+                }
+              ]
+            },
+            {
+              "imported": {
+                "path": "frontend/src/utils.ts",
+                "line": 1
+              },
+              "steps": []
+            },
+            {
+              "imported": {
+                "path": "frontend/src/main.tsx",
+                "line": 8
+              },
+              "steps": []
+            }
+          ],
+          "declaration": {
+            "path": "frontend/package.json",
+            "line": 35
+          }
+        },
+        {
+          "ecosystem": "npm",
+          "name": "form-data",
+          "manifests": [
+            "frontend/package.json"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "frontend/package.json",
+            "line": 38
+          }
+        },
+        {
+          "ecosystem": "npm",
+          "name": "react-email",
+          "manifests": [
+            "packages/react-email/package.json"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "packages/react-email/package.json",
+            "line": 15
+          }
+        }
+      ],
+      "scanned": 119,
+      "limited": true,
       "pins": [
         {
           "ecosystem": "PyPI",
           "name": "alembic",
           "version": "1.20.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "annotated-doc",
           "version": "0.0.4",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "fastapi",
+            "typer"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "annotated-types",
           "version": "0.7.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pydantic"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "anyio",
           "version": "4.14.2",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "httpx",
+            "starlette",
+            "watchfiles"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "argon2-cffi",
           "version": "25.1.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "argon2-cffi-bindings",
           "version": "25.1.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "argon2-cffi"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "ast-serialize",
           "version": "0.8.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "mypy"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "bcrypt",
           "version": "5.0.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "certifi",
           "version": "2026.10.19",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "httpcore",
+            "httpx",
+            "sentry-sdk"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "cffi",
           "version": "2.0.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "argon2-cffi-bindings"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "click",
           "version": "8.4.2",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "rich-toolkit",
+            "uvicorn"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "colorama",
           "version": "0.4.6",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "click",
+            "pytest",
+            "typer"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "coverage",
           "version": "7.16.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "detect-installer",
           "version": "0.1.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "fastapi-cloud-cli"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "dkimpy",
           "version": "1.1.8",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "emails"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "dnspython",
           "version": "2.9.2",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "dkimpy",
+            "email-validator"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "email-validator",
           "version": "2.3.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "emails",
           "version": "1.1.2",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "fastapi",
           "version": "0.141.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "fastapi-cli",
           "version": "0.0.32",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "fastapi-cloud-cli",
           "version": "0.21.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "fastar",
           "version": "0.11.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "fastapi-cloud-cli"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "greenlet",
           "version": "3.5.2",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "sqlalchemy"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "h11",
           "version": "0.16.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "httpcore",
+            "uvicorn"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "httpcore",
           "version": "1.0.9",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "httpx"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "httptools",
           "version": "0.8.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "httpx",
           "version": "0.28.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "fastapi-cloud-cli",
+            "smokeshow"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "idna",
           "version": "3.18",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "anyio",
+            "email-validator",
+            "httpx"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "iniconfig",
           "version": "2.3.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pytest"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "jinja2",
           "version": "3.1.6",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "librt",
           "version": "0.15.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "mypy"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "mako",
           "version": "1.4.2",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "alembic"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "markdown-it-py",
           "version": "4.2.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "rich"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "markupsafe",
           "version": "3.0.3",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "jinja2",
+            "mako"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "mdurl",
           "version": "0.1.2",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "markdown-it-py"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "mypy",
           "version": "2.3.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "mypy-extensions",
           "version": "1.1.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "mypy"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "packaging",
           "version": "26.2",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pytest"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "pathspec",
           "version": "1.1.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "mypy"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "pluggy",
           "version": "1.6.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pytest"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "prek",
           "version": "0.5.3",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "psycopg",
           "version": "3.3.6",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "psycopg-binary",
           "version": "3.3.6",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "puremagic",
           "version": "2.2.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "emails"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "pwdlib",
           "version": "0.3.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "pycparser",
           "version": "3.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "cffi"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "pydantic",
           "version": "2.13.5",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "fastapi",
+            "fastapi-cloud-cli",
+            "pydantic-extra-types",
+            "pydantic-settings",
+            "sqlmodel"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "pydantic-core",
           "version": "2.46.5",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pydantic"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "pydantic-extra-types",
           "version": "2.11.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "pydantic-settings",
           "version": "2.15.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "pygments",
           "version": "2.20.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pytest",
+            "rich"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "pyjwt",
           "version": "2.15.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "pytest",
           "version": "9.1.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "python-dotenv",
           "version": "1.2.2",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "pydantic-settings"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "python-multipart",
           "version": "0.0.32",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "pyyaml",
           "version": "6.0.3",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "rich",
           "version": "15.0.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "rich-toolkit",
+            "typer"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "rich-toolkit",
           "version": "0.20.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "fastapi-cli",
+            "fastapi-cloud-cli"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "rignore",
           "version": "0.7.6",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "fastapi-cloud-cli"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "ruff",
           "version": "0.16.9",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "sentry-sdk",
           "version": "2.70.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "fastapi-cloud-cli"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "shellingham",
           "version": "1.5.4",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "typer"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "six",
           "version": "1.17.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "python-dateutil"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "smokeshow",
           "version": "0.5.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "sqlalchemy",
           "version": "2.0.51",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "alembic",
+            "sqlmodel"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "sqlmodel",
           "version": "0.0.47",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "starlette",
           "version": "1.3.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "fastapi"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "ty",
           "version": "0.0.84",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "typer",
           "version": "0.27.2",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "fastapi-cli",
+            "fastapi-cloud-cli",
+            "smokeshow"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "typing-extensions",
           "version": "4.15.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "alembic",
+            "fastapi",
+            "mypy",
+            "pydantic",
+            "pydantic-core",
+            "pydantic-extra-types"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "typing-inspection",
           "version": "0.4.2",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "fastapi",
+            "pydantic",
+            "pydantic-settings"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "tzdata",
           "version": "2026.2",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "psycopg"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "urllib3",
           "version": "2.8.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "sentry-sdk"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "uvicorn",
           "version": "0.49.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": [
+            "fastapi-cli",
+            "fastapi-cloud-cli"
+          ]
         },
         {
           "ecosystem": "PyPI",
           "name": "uvloop",
           "version": "0.22.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "watchfiles",
           "version": "1.2.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "websockets",
           "version": "16.0",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "zizmor",
           "version": "1.30.1",
           "path": "uv.lock",
-          "locked": true
+          "locked": true,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "axios",
           "version": "1.20.0",
           "path": "frontend/package.json",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "form-data",
           "version": "4.0.6",
           "path": "frontend/package.json",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@hey-api/openapi-ts",
           "version": "0.97.3",
           "path": "frontend/package.json",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@playwright/test",
           "version": "1.64.1",
           "path": "frontend/package.json",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@react-email/components",
           "version": "1.0.12",
           "path": "packages/react-email/package.json",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "react-email",
           "version": "6.11.3",
           "path": "packages/react-email/package.json",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "npm",
           "name": "@react-email/ui",
           "version": "6.11.3",
           "path": "packages/react-email/package.json",
-          "locked": false
+          "locked": false,
+          "parents": []
         }
       ],
       "unresolved": 71,

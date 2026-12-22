@@ -1426,6 +1426,9 @@
  ],
  "views": {
     "packages": {
+      "traces": [],
+      "scanned": 0,
+      "limited": false,
       "pins": [],
       "unresolved": 31,
       "skipped": 0,

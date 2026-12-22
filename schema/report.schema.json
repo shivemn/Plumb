@@ -495,6 +495,30 @@
     "PackageInventory": {
       "additionalProperties": false,
       "properties": {
+        "traces": {
+          "items": {
+            "$ref": "#/$defs/PackageTrace"
+          },
+          "title": "Traces",
+          "type": "array"
+        },
+        "scanned": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scanned"
+        },
+        "limited": {
+          "default": false,
+          "title": "Limited",
+          "type": "boolean"
+        },
         "pins": {
           "items": {
             "$ref": "#/$defs/PackagePin"
@@ -545,6 +569,13 @@
         "locked": {
           "title": "Locked",
           "type": "boolean"
+        },
+        "parents": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Parents",
+          "type": "array"
         }
       },
       "required": [
@@ -555,6 +586,56 @@
         "locked"
       ],
       "title": "PackagePin",
+      "type": "object"
+    },
+    "PackageTrace": {
+      "additionalProperties": false,
+      "properties": {
+        "ecosystem": {
+          "$ref": "#/$defs/Ecosystem"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "manifests": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Manifests",
+          "type": "array"
+        },
+        "ambiguous": {
+          "title": "Ambiguous",
+          "type": "boolean"
+        },
+        "sites": {
+          "items": {
+            "$ref": "#/$defs/UsageSite"
+          },
+          "title": "Sites",
+          "type": "array"
+        },
+        "declaration": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Place"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "ecosystem",
+        "name",
+        "manifests",
+        "ambiguous",
+        "sites"
+      ],
+      "title": "PackageTrace",
       "type": "object"
     },
     "Place": {
@@ -856,6 +937,51 @@
       ],
       "title": "Topic",
       "type": "string"
+    },
+    "UsageSite": {
+      "additionalProperties": false,
+      "properties": {
+        "imported": {
+          "$ref": "#/$defs/Place"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/UsageStep"
+          },
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "imported",
+        "steps"
+      ],
+      "title": "UsageSite",
+      "type": "object"
+    },
+    "UsageStep": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "line": {
+          "title": "Line",
+          "type": "integer"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "line",
+        "name"
+      ],
+      "title": "UsageStep",
+      "type": "object"
     },
     "Views": {
       "additionalProperties": false,

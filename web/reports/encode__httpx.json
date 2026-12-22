@@ -1460,111 +1460,325 @@
  ],
  "views": {
     "packages": {
+      "traces": [
+        {
+          "ecosystem": "PyPI",
+          "name": "build",
+          "manifests": [
+            "requirements.txt"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "requirements.txt",
+            "line": 17
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "chardet",
+          "manifests": [
+            "requirements.txt"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "requirements.txt",
+            "line": 9
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "coverage",
+          "manifests": [
+            "requirements.txt"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "requirements.txt",
+            "line": 21
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "cryptography",
+          "manifests": [
+            "requirements.txt"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "requirements.txt",
+            "line": 22
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "mkautodoc",
+          "manifests": [
+            "requirements.txt"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "requirements.txt",
+            "line": 13
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "mkdocs",
+          "manifests": [
+            "requirements.txt"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "requirements.txt",
+            "line": 12
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "mkdocs-material",
+          "manifests": [
+            "requirements.txt"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "requirements.txt",
+            "line": 14
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "mypy",
+          "manifests": [
+            "requirements.txt"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "requirements.txt",
+            "line": 23
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "pytest",
+          "manifests": [
+            "requirements.txt"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "requirements.txt",
+            "line": 24
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "ruff",
+          "manifests": [
+            "requirements.txt"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "requirements.txt",
+            "line": 25
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "trio",
+          "manifests": [
+            "requirements.txt"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "requirements.txt",
+            "line": 26
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "trio-typing",
+          "manifests": [
+            "requirements.txt"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "requirements.txt",
+            "line": 27
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "trustme",
+          "manifests": [
+            "requirements.txt"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "requirements.txt",
+            "line": 28
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "twine",
+          "manifests": [
+            "requirements.txt"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "requirements.txt",
+            "line": 18
+          }
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "uvicorn",
+          "manifests": [
+            "requirements.txt"
+          ],
+          "ambiguous": false,
+          "sites": [],
+          "declaration": {
+            "path": "requirements.txt",
+            "line": 29
+          }
+        }
+      ],
+      "scanned": 23,
+      "limited": false,
       "pins": [
         {
           "ecosystem": "PyPI",
           "name": "chardet",
           "version": "5.2.0",
           "path": "requirements.txt",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "mkdocs",
           "version": "1.6.1",
           "path": "requirements.txt",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "mkautodoc",
           "version": "0.2.0",
           "path": "requirements.txt",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "mkdocs-material",
           "version": "9.6.18",
           "path": "requirements.txt",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "build",
           "version": "1.3.0",
           "path": "requirements.txt",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "twine",
           "version": "7.0.0",
           "path": "requirements.txt",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "coverage",
           "version": "7.10.6",
           "path": "requirements.txt",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "cryptography",
           "version": "45.0.7",
           "path": "requirements.txt",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "mypy",
           "version": "1.17.1",
           "path": "requirements.txt",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "pytest",
           "version": "8.4.1",
           "path": "requirements.txt",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "ruff",
           "version": "0.12.11",
           "path": "requirements.txt",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "trio",
           "version": "0.31.0",
           "path": "requirements.txt",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "trio-typing",
           "version": "0.10.0",
           "path": "requirements.txt",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "trustme",
           "version": "1.2.1",
           "path": "requirements.txt",
-          "locked": false
+          "locked": false,
+          "parents": []
         },
         {
           "ecosystem": "PyPI",
           "name": "uvicorn",
           "version": "0.38.0",
           "path": "requirements.txt",
-          "locked": false
+          "locked": false,
+          "parents": []
         }
       ],
       "unresolved": 12,
