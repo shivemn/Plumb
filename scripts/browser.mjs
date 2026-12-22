@@ -314,7 +314,10 @@ try {
   await page.getByRole("searchbox",{name:"Filter dependencies"}).fill("sample");
   await page.locator(".release-list").getByText(/Advisory match/).waitFor();
   await page.locator(".release-list .usage-details > summary").click();
-  assert.equal(await page.locator(".release-list .call-steps a").count(),3);
+  // The details toggle event mounts the evidence asynchronously.
+  const inventorySteps=page.locator(".release-list .call-steps a");
+  await inventorySteps.first().waitFor();
+  assert.equal(await inventorySteps.count(),3);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   const liveURL = page.url();
   job.report_url = "/report";
