@@ -254,7 +254,28 @@ class ImportLink(Strict):
     line: int
 
 
+type Ecosystem = Literal[
+    "npm", "PyPI", "crates.io", "Packagist", "Go", "Maven", "NuGet", "RubyGems"
+]
+
+
+class PackagePin(Strict):
+    ecosystem: Ecosystem
+    name: str
+    version: str
+    path: str
+    locked: bool
+
+
+class PackageInventory(Strict):
+    pins: list[PackagePin]
+    unresolved: int
+    skipped: int
+    truncated: bool
+
+
 class Views(Strict):
+    packages: PackageInventory | None = None
     imports: list[ImportLink] = Field(default_factory=list[ImportLink])
     tests: list[str] = Field(default_factory=list[str])
     routes_total: int | None = None

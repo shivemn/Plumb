@@ -22,7 +22,8 @@ from plumb.inventory import Category, FileInfo, build_inventory
 from plumb.jsimports import project_resolver
 from plumb.kind import KindDecision, decide_kind
 from plumb.libapi import find_public_api, js_api
-from plumb.model import FactSet, RepoKind, Topic
+from plumb.model import FactSet, PackageInventory, RepoKind, Topic
+from plumb.packages import package_inventory
 from plumb.publicapi import PublicApi
 from plumb.source import Checkout, Limits, fetch
 from plumb.system import Clue, Migrations, System, find_migrations, find_settings, find_system
@@ -46,6 +47,7 @@ class Analysis:
     flows: list[Flow] = field(default_factory=list[Flow])
 
     oversized: int = 0
+    packages: PackageInventory | None = None
 
     @property
     def first_party(self) -> set[str]:
@@ -153,4 +155,5 @@ def analyse_repo(
         api,
         flows,
         oversized=oversized,
+        packages=package_inventory(checkout.path, inventory),
     )

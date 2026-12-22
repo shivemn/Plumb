@@ -121,6 +121,19 @@
       "title": "CommitEvidence",
       "type": "object"
     },
+    "Ecosystem": {
+      "enum": [
+        "npm",
+        "PyPI",
+        "crates.io",
+        "Packagist",
+        "Go",
+        "Maven",
+        "NuGet",
+        "RubyGems"
+      ],
+      "type": "string"
+    },
     "Fact": {
       "additionalProperties": false,
       "description": "Something Plumb found without AI, with the evidence for it.",
@@ -479,6 +492,71 @@
       "title": "IssueEvidence",
       "type": "object"
     },
+    "PackageInventory": {
+      "additionalProperties": false,
+      "properties": {
+        "pins": {
+          "items": {
+            "$ref": "#/$defs/PackagePin"
+          },
+          "title": "Pins",
+          "type": "array"
+        },
+        "unresolved": {
+          "title": "Unresolved",
+          "type": "integer"
+        },
+        "skipped": {
+          "title": "Skipped",
+          "type": "integer"
+        },
+        "truncated": {
+          "title": "Truncated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "pins",
+        "unresolved",
+        "skipped",
+        "truncated"
+      ],
+      "title": "PackageInventory",
+      "type": "object"
+    },
+    "PackagePin": {
+      "additionalProperties": false,
+      "properties": {
+        "ecosystem": {
+          "$ref": "#/$defs/Ecosystem"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "locked": {
+          "title": "Locked",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ecosystem",
+        "name",
+        "version",
+        "path",
+        "locked"
+      ],
+      "title": "PackagePin",
+      "type": "object"
+    },
     "Place": {
       "additionalProperties": false,
       "properties": {
@@ -782,6 +860,17 @@
     "Views": {
       "additionalProperties": false,
       "properties": {
+        "packages": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PackageInventory"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "imports": {
           "items": {
             "$ref": "#/$defs/ImportLink"

@@ -117,6 +117,7 @@ def build_views(analysis: Analysis) -> Views:
     flows = analysis.flows
     return Views(
         stats=_stats(analysis),
+        packages=analysis.packages,
         imports=[ImportLink(source=e.source, target=e.target, line=e.line) for e in analysis.edges],
         tests=[f.path for f in analysis.files if f.category == Category.TEST],
         routes_total=len(analysis.entry_points),

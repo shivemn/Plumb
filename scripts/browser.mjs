@@ -1,4 +1,5 @@
 // Run with the installed Chrome. All API and provider traffic stays mocked.
+import "./advisories.mjs";
 import axe from "../.plumb/a11y/node_modules/axe-core/axe.js";
 import { chromium } from "../.plumb/node_modules/playwright-core/index.mjs";
 import { readFileSync } from "node:fs";
@@ -57,6 +58,21 @@ try {
   await page.route("**/*", async (route) => {
     const req = route.request(),
       u = new URL(req.url());
+    if (u.hostname === "api.osv.dev") {
+      assert(!req.headers().authorization && !req.headers().cookie && !req.headers().referer);
+      if(req.method()==="OPTIONS")return route.fulfill({headers,status:204});
+      if (u.pathname.endsWith("/querybatch")) {
+        const {queries}=req.postDataJSON();
+        assert.equal(queries.length,1);
+        assert.deepEqual(queries[0].package,{name:"sample",ecosystem:"npm"});
+        assert.deepEqual(Object.keys(queries[0]).sort(),["package","version"]);
+        const vulns=queries[0].version==="1.0.0"?[{id:"GHSA-aaaa-bbbb-cccc"}]:[];
+        return route.fulfill({headers,json:{results:[{vulns}]}});
+      }
+      return route.fulfill({headers,json:{id:"GHSA-aaaa-bbbb-cccc", summary:"Mock dependency advisory",
+        affected:[{package:{name:"sample",ecosystem:"npm"},
+          ranges:[{type:"SEMVER",events:[{introduced:"0"},{fixed:"1.0.1"}]}]}]}});
+    }
     if (u.hostname === "api.github.com") {
       assert(!req.headers().authorization);
       assert(!req.headers().cookie);
@@ -105,7 +121,10 @@ try {
         answers.push(req.postDataJSON());
         return route.fulfill({ headers, json: saved });
       }
-      return route.fulfill({ headers, json: u.pathname.endsWith("/analysis") ? saved : job });
+      const packages={pins:[{ecosystem:"npm",name:"sample",version:"1.0.0",
+        path:"package-lock.json",locked:true}],unresolved:1,skipped:0,truncated:false};
+      const analysis={...saved,views:{...saved.views,packages}};
+      return route.fulfill({ headers, json: u.pathname.endsWith("/analysis") ? analysis : job });
     }
     const file = u.pathname === "/" ? "/index.html" : u.pathname;
     const mime = {
@@ -263,6 +282,17 @@ try {
   await page.locator('.enhance[data-ready="true"]').waitFor();
   await page.getByText("Code summary · TextRank").waitFor();
   assert.equal(await page.locator("#key").count(), 0);
+  assert.equal(await page.locator(".package-match").count(),0);
+  await page.getByRole("button",{name:"Check 1 version",exact:true}).click();
+  await page.locator(".package-match summary").click();
+  await page.getByText(/Review an upgrade to 1.0.1/).waitFor();
+  assert((await page.locator(".package-sources a").getAttribute("href")).includes(saved.repo.commit));
+  assert.equal(await page.locator(".advisory-links a").count(),1);
+  await page.getByText("Matched · sample 1.0.0").waitFor();
+  await page.locator(".inventory summary").click();
+  await page.getByRole("searchbox",{name:"Filter dependencies"}).fill("sample");
+  await page.locator(".release-list").getByText(/Advisory match/).waitFor();
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   const liveURL = page.url();
   job.report_url = "/report";
   hosted = { ...saved, mode: "model", model: "openrouter:openrouter/free",

@@ -1062,3 +1062,24 @@ main.report #top-summary { border:none; background:none; padding:0 2px; margin:0
  .report .explorer .explore-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px }
  .report .explorer .explore-tabs .pill { width:100%; min-width:0; padding-inline:4px; white-space:normal; overflow-wrap:anywhere }
 }
+
+.dependency-check { border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:14px }
+.dependency-check .check-row { flex-wrap:wrap }
+.dependency-check .note { margin-top:6px }
+.check-results:not(:empty) { margin-top:14px; font-size:14px; line-height:1.6 }
+.package-match { border-top:1px solid var(--line); padding:9px 0 }
+.package-match summary { cursor:pointer; overflow-wrap:anywhere }
+.package-match summary span { margin-left:10px; color:var(--muted); display:inline-block }
+.package-match .upgrade { background:var(--brass-soft); color:var(--brass); border-radius:6px; padding:2px 7px }
+.package-match p { margin:9px 0 }
+.package-sources,.advisory-links { display:grid; gap:7px; margin-top:8px }
+.package-sources a { font:12px/1.6 var(--mono) }
+.check-results [hidden] { display:none }
+
+.inventory .filter { margin:10px 12px 8px 0; max-width:min(100%,340px) }
+.inventory [hidden] { display:none }
+.release-list { max-height:320px; overflow:auto; font-size:13px; line-height:1.6 }
+.release-list>div { border-top:1px solid var(--line); padding:7px 0 }
+.release-list span { margin-left:10px; color:var(--muted) }
+.release-list a { display:inline-block; max-width:100%; margin-right:12px; font:12px/1.6 var(--mono) }
+.feed-item .advisory-status { color:var(--brass); font-weight:600 }

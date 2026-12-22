@@ -51,8 +51,11 @@ Self-hosters can keep SQLite on a named volume or configure
   or example. Live results stay separate from the commit snapshot and exports.
   Verify affected versions in the linked advisory. An empty list does not
   establish that a revision is secure.
-
-
+- **Dependency versions** checks exact releases against [OSV](https://osv.dev/)
+  when you choose **Check versions**. Your browser sends ecosystem, package name
+  and version, including candidate upgrades. This requires no API key. The JSON
+  report contains the source inventory. The results are live and can change.
+  Select a match to see the manifest or lockfile, advisory and remediation.
 - **File guide** lets you filter source paths, README sections, build files,
   package declarations, test locations and workflows. Starting files are
   suggestions based on filenames. Open any link to inspect the exact revision.
@@ -74,6 +77,28 @@ Self-hosters can keep SQLite on a named volume or configure
   Review changes to routes, public signatures, components and imports.
 - On mobile, open **Save & export**. Save Markdown or JSON, use the print dialog to save PDF, or copy a link.
   Job URLs can expire. Downloads remain available offline.
+
+## What the dependency check covers
+
+Plumb reads npm lockfiles (including common pnpm and Yarn formats), Python pins
+and uv, Poetry and Pipenv locks, Cargo, Go module requirements, Composer, Maven,
+Gradle, NuGet lockfiles and RubyGems locks. It checks exact versions only.
+Conditional, test, development or indirect dependencies may never be deployed.
+A manifest pin is a declaration. A lockfile shows a resolution. Neither proves
+that the code is installed, reachable or exploitable.
+
+The inventory prioritizes lockfiles, then checks manifests. It is bounded to
+160 files, 4 MiB per file, 16 MiB total and 2,000 recorded releases with paths.
+Custom registries, workspace aliases, platform overrides and unsupported formats
+can leave gaps. OSV matches public package identities. Verify the origin when
+a private package shares a public name. Plumb never runs package managers.
+
+The browser uses [OSV batch queries](https://google.github.io/osv.dev/post-v1-querybatch/).
+It opens up to 40 advisory records, considers up to eight higher numeric fixes
+per release and rechecks up to 200 candidates against OSV. Complex versions,
+missing details and partial results may require manual review. A proposed
+release still needs a compatibility check, lockfile refresh and project tests.
+Rerun the check on the updated commit. No matches is not a security guarantee.
 
 ## How analysis works
 

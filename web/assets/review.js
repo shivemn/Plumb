@@ -1,4 +1,5 @@
 // Repository-level public data is kept separate from the selected revision.
+import { dependencyCheck } from "./advisories.js";
 import { githubFile, githubIssue, h } from "./common.js";
 
 export function reciprocalImports(imports) {
@@ -40,11 +41,19 @@ function feed(repo, base, advisories) {
   const url = base + (advisories ? "/security/advisories" : "/issues");
   const list = h("div", {class:"feed-list", "aria-live":"polite"});
   const panel = h("div", {class:"feed"},
-    h("a", {href:url, class:"feed-title", text:advisories ? "Security advisories ↗" : "Open issues ↗"}), list);
+    h("a", {href:url, class:"feed-title", text:advisories ? "Project advisories ↗" : "Open issues ↗"}), list);
   const query = advisories
     ? "security-advisories?state=published&sort=published&direction=desc&per_page=10"
     : "issues?state=open&sort=updated&direction=desc&per_page=50";
+  let index=null;
+  let shown=[];
+  function mark(matches) {
+    if (!advisories) return;
+    index=matches;
+    if (shown.length) list.replaceChildren(...shown.map(row));
+  }
   function row(item) {
+    const affected = index?.get(item.ghsa_id) || index?.get(item.cve_id);
     const href = advisories ? url+"/"+item.ghsa_id : githubIssue(repo,item.number);
     const badge = advisories ? item.severity || "Advisory" : "#"+item.number;
     const fixed = advisories && [...new Set((item.vulnerabilities || []).flatMap(v =>
@@ -52,9 +61,11 @@ function feed(repo, base, advisories) {
     return h("a", {href, class:"feed-item"},
       h("span",{class:"feed-label",text:badge}),
       h("span",{},h("span",{text:advisories ? item.summary : item.title}),
-        advisories ? h("small",{text:[item.cve_id || item.ghsa_id, fixed.length ? "Patched in "+fixed.slice(0,2).join(", ") : ""].filter(Boolean).join(" · ")}) : null));
+        advisories ? h("small",{text:[item.cve_id || item.ghsa_id, fixed.length ? "Patched in "+fixed.slice(0,2).join(", ") : ""].filter(Boolean).join(" · ")}) : null,
+        advisories && index ? h("small",{class:"advisory-status",text:affected ? "Matched · "+[...affected].join(", ") : "No linked OSV record in this check"}) : null));
   }
   async function load() {
+    shown=[];
     list.replaceChildren("Checking GitHub…");
     const controller = new AbortController();
     const timer = setTimeout(()=>controller.abort(),10000);
@@ -63,6 +74,7 @@ function feed(repo, base, advisories) {
         {signal:controller.signal, credentials:"omit", referrerPolicy:"no-referrer"});
       if (!response.ok) throw Error("Unavailable");
       const items = publicItems(await response.json(), advisories);
+      shown=items;
       list.replaceChildren(...(items.length ? items.map(row) : [
         advisories ? "No active advisories in the latest results." : "No issues in the latest results."
       ]));
@@ -72,7 +84,7 @@ function feed(repo, base, advisories) {
       clearTimeout(timer);
     }
   }
-  return {panel,load};
+  return {panel,load,mark};
 }
 
 export function review(ctx, live) {
@@ -89,7 +101,7 @@ export function review(ctx, live) {
     check.disabled = false;
   }
   if (live) refresh();
-  return h("div",{},local,
-    h("div",{class:"check-row"},h("span",{class:"note",text:"Latest public reports from GitHub. Advisories may apply to other versions. No vulnerability scan is performed."}),check),
+  return h("div",{},dependencyCheck(ctx,feeds[1].mark),local,
+    h("div",{class:"check-row"},h("span",{class:"note",text:"Repository activity on GitHub. These advisories are published by the project and may cover other releases."}),check),
     h("div",{class:"feeds"},feeds.map(f=>f.panel)));
 }

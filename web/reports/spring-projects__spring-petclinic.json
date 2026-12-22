@@ -1425,6 +1425,12 @@
   }
  ],
  "views": {
+    "packages": {
+      "pins": [],
+      "unresolved": 31,
+      "skipped": 0,
+      "truncated": false
+    },
   "imports": [
    {
     "source": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",

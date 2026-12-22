@@ -2824,6 +2824,608 @@
   }
  ],
  "views": {
+    "packages": {
+      "pins": [
+        {
+          "ecosystem": "PyPI",
+          "name": "alembic",
+          "version": "1.20.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "annotated-doc",
+          "version": "0.0.4",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "annotated-types",
+          "version": "0.7.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "anyio",
+          "version": "4.14.2",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "argon2-cffi",
+          "version": "25.1.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "argon2-cffi-bindings",
+          "version": "25.1.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "ast-serialize",
+          "version": "0.8.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "bcrypt",
+          "version": "5.0.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "certifi",
+          "version": "2026.10.19",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "cffi",
+          "version": "2.0.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "click",
+          "version": "8.4.2",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "colorama",
+          "version": "0.4.6",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "coverage",
+          "version": "7.16.1",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "detect-installer",
+          "version": "0.1.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "dkimpy",
+          "version": "1.1.8",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "dnspython",
+          "version": "2.9.2",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "email-validator",
+          "version": "2.3.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "emails",
+          "version": "1.1.2",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "fastapi",
+          "version": "0.141.1",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "fastapi-cli",
+          "version": "0.0.32",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "fastapi-cloud-cli",
+          "version": "0.21.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "fastar",
+          "version": "0.11.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "greenlet",
+          "version": "3.5.2",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "h11",
+          "version": "0.16.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "httpcore",
+          "version": "1.0.9",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "httptools",
+          "version": "0.8.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "httpx",
+          "version": "0.28.1",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "idna",
+          "version": "3.18",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "iniconfig",
+          "version": "2.3.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "jinja2",
+          "version": "3.1.6",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "librt",
+          "version": "0.15.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "mako",
+          "version": "1.4.2",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "markdown-it-py",
+          "version": "4.2.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "markupsafe",
+          "version": "3.0.3",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "mdurl",
+          "version": "0.1.2",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "mypy",
+          "version": "2.3.1",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "mypy-extensions",
+          "version": "1.1.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "packaging",
+          "version": "26.2",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "pathspec",
+          "version": "1.1.1",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "pluggy",
+          "version": "1.6.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "prek",
+          "version": "0.5.3",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "psycopg",
+          "version": "3.3.6",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "psycopg-binary",
+          "version": "3.3.6",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "puremagic",
+          "version": "2.2.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "pwdlib",
+          "version": "0.3.1",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "pycparser",
+          "version": "3.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "pydantic",
+          "version": "2.13.5",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "pydantic-core",
+          "version": "2.46.5",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "pydantic-extra-types",
+          "version": "2.11.1",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "pydantic-settings",
+          "version": "2.15.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "pygments",
+          "version": "2.20.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "pyjwt",
+          "version": "2.15.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "pytest",
+          "version": "9.1.1",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "python-dotenv",
+          "version": "1.2.2",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "python-multipart",
+          "version": "0.0.32",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "pyyaml",
+          "version": "6.0.3",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "rich",
+          "version": "15.0.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "rich-toolkit",
+          "version": "0.20.1",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "rignore",
+          "version": "0.7.6",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "ruff",
+          "version": "0.16.9",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "sentry-sdk",
+          "version": "2.70.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "shellingham",
+          "version": "1.5.4",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "six",
+          "version": "1.17.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "smokeshow",
+          "version": "0.5.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "sqlalchemy",
+          "version": "2.0.51",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "sqlmodel",
+          "version": "0.0.47",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "starlette",
+          "version": "1.3.1",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "ty",
+          "version": "0.0.84",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "typer",
+          "version": "0.27.2",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "typing-extensions",
+          "version": "4.15.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "typing-inspection",
+          "version": "0.4.2",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "tzdata",
+          "version": "2026.2",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "urllib3",
+          "version": "2.8.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "uvicorn",
+          "version": "0.49.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "uvloop",
+          "version": "0.22.1",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "watchfiles",
+          "version": "1.2.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "websockets",
+          "version": "16.0",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "PyPI",
+          "name": "zizmor",
+          "version": "1.30.1",
+          "path": "uv.lock",
+          "locked": true
+        },
+        {
+          "ecosystem": "npm",
+          "name": "axios",
+          "version": "1.20.0",
+          "path": "frontend/package.json",
+          "locked": false
+        },
+        {
+          "ecosystem": "npm",
+          "name": "form-data",
+          "version": "4.0.6",
+          "path": "frontend/package.json",
+          "locked": false
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@hey-api/openapi-ts",
+          "version": "0.97.3",
+          "path": "frontend/package.json",
+          "locked": false
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@playwright/test",
+          "version": "1.64.1",
+          "path": "frontend/package.json",
+          "locked": false
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@react-email/components",
+          "version": "1.0.12",
+          "path": "packages/react-email/package.json",
+          "locked": false
+        },
+        {
+          "ecosystem": "npm",
+          "name": "react-email",
+          "version": "6.11.3",
+          "path": "packages/react-email/package.json",
+          "locked": false
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@react-email/ui",
+          "version": "6.11.3",
+          "path": "packages/react-email/package.json",
+          "locked": false
+        }
+      ],
+      "unresolved": 71,
+      "skipped": 0,
+      "truncated": false
+    },
   "imports": [
    {
     "source": "backend/app/alembic/env.py",
