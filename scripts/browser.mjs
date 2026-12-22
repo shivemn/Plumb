@@ -215,6 +215,7 @@ try {
   await page.locator(".saved-row button").click();
   await page.getByText("No saved reports.").waitFor();
   await page.goto("http://localhost:8080/report.html?r=shivemn__Plumb");
+  await page.locator(".blueprint #review").waitFor({state:"attached"});
   assert.deepEqual(await page.locator(".blueprint > section").evaluateAll(ns=>ns.map(n=>n.id)),["structure","system","review"]);
   assert(await page.locator("#structure").evaluate(n=>n.getBoundingClientRect().top < innerHeight));
   await page.locator("#structure .folder").first().click();
@@ -307,6 +308,7 @@ try {
   await page.getByText("Matched · sample 1.0.0").waitFor();
   const trace=page.locator(".package-match .call-steps a");
   assert.equal(await trace.count(),3);
+  assert.match(await trace.first().innerText(),/app\.js.*main/);
   assert((await trace.first().getAttribute("href")).endsWith("/app.js#L8"));
   assert((await trace.last().getAttribute("href")).endsWith("/lib.js#L7"));
   await page.getByText(/Update sample to 1.0.1 in package.json/).waitFor();

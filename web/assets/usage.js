@@ -29,7 +29,8 @@ function traceRow(ctx,site) {
     h("div",{class:"import-site"},"Import ",link(ctx,site.imported)),
     last ? h("div",{class:"call-steps"},site.steps.map((s,i)=>[
       i ? h("span",{"aria-hidden":"true",text:" → "}) : null,
-      link(ctx,s,s.name+" · L"+s.line)
+      link(ctx,s,(s.path!==site.steps[i-1]?.path && s.path!==site.imported.path
+        ? s.path+" · " : "")+s.name+" · L"+s.line)
     ])) : h("span",{class:"note",text:"No direct call resolved in this file."}));
 }
 
